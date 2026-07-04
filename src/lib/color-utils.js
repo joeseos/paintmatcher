@@ -1,6 +1,6 @@
 /**
  * Color utility functions for perceptual paint matching.
- * Uses CIELAB color space and Delta E (CIE76) for distance.
+ * Uses CIELAB color space and Delta E 2000 (CIEDE2000) for distance.
  */
 
 /**
@@ -54,7 +54,7 @@ export function hexToLab(hex) {
 }
 
 /**
- * CIEDE2000 color difference between two LAB colors.
+ * Delta E 2000 (CIEDE2000) color difference between two LAB colors.
  * More perceptually accurate than CIE76, especially for blues and low-chroma colors.
  * Based on public domain implementation by Michel Leonard.
  * @param {{ L: number, a: number, b: number }} lab1
@@ -112,7 +112,7 @@ export function getContrastColor(hex) {
  */
 
 /**
- * Classify a Delta E value.
+ * Classify a Delta E 2000 value.
  * @param {number} de
  * @returns {MatchQuality}
  */
@@ -144,7 +144,7 @@ export function buildLabCache(paints) {
 }
 
 /**
- * Find matching paints sorted by Delta E.
+ * Find matching paints sorted by Delta E 2000.
  * @param {Paint} target - The paint to match against
  * @param {Paint[]} allPaints - Full paint list
  * @param {Map<Paint, {L: number, a: number, b: number}>} labCache - Precomputed LAB values

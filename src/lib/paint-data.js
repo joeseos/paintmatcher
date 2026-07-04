@@ -1,6 +1,6 @@
 /**
  * Flat paint database. Each paint has its own hex value.
- * Equivalents are computed at search time using Delta E color distance.
+ * Equivalents are computed at search time using Delta E 2000 (CIEDE2000) color distance.
  *
  * Hex sources:
  *   - Citadel, Vallejo Game/Model, Army Painter, P3: RedGrimm paint-conversion

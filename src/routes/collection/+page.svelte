@@ -9,6 +9,7 @@
 
   /** @type {'owned' | 'wishlist'} */
   let tab = $state('owned');
+  let scanning = $state(false);
 
   const tabs = $derived([
     { id: /** @type {const} */ ('owned'), label: 'My paints', count: collection.owned.length },
@@ -35,7 +36,13 @@
 <SiteHeader />
 
 <main>
-  <h1>My collection</h1>
+  <div class="title">
+    <h1>My collection</h1>
+    <button class="scan" onclick={() => (scanning = true)}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5v14M7 5v14M11 5v14M14 5v14M18 5v14M21 5v14"></path></svg>
+      Scan barcodes
+    </button>
+  </div>
 
   <SyncPanel providers={data.providers} connectResult={page.url.searchParams.get('connect')} />
 
@@ -65,11 +72,20 @@
       <p>{tab === 'owned' ? 'You have not added any paints yet.' : 'Your wish list is empty.'}</p>
       <p>
         <a href="/">Search for a paint</a> and press
-        {tab === 'owned' ? 'the check mark to add it here.' : 'the heart to add it here.'}
+        {tab === 'owned'
+          ? 'the check mark to add it here, or scan the barcodes on your paints.'
+          : 'the heart to add it here.'}
       </p>
     </div>
   {/each}
 </main>
+
+{#if scanning}
+  <!-- The barcode reader is large, so it is loaded only when someone scans. -->
+  {#await import('$lib/components/BarcodeScanner.svelte') then { default: BarcodeScanner }}
+    <BarcodeScanner onclose={() => (scanning = false)} />
+  {/await}
+{/if}
 
 <style>
   main {
@@ -85,6 +101,26 @@
     font-size: 20px;
     font-weight: 600;
     letter-spacing: -0.01em;
+  }
+
+  .title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .scan {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .scan:hover {
+    background: var(--bg-hover);
   }
 
   .tabs {

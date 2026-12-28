@@ -23,6 +23,14 @@ Visitors can mark paints as owned or put them on a wish list. The collection is 
 
 A saved paint is identified by its range and name, and carries its own copy of the hex value. If the catalog later renames or removes a paint, the saved one still shows and can still be matched, but it is not linked to the renamed paint.
 
+### Scanning barcodes
+
+On the collection page, visitors can scan the barcodes on their paints with the camera to mark them as owned. The barcodes are in `src/lib/barcodes.js`, which lists its source and the ranges that have none. The camera picture is read in the browser by [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) and never leaves the device.
+
+When a paint is renamed in `paint-data.js`, rename it in `barcodes.js` too. `npm test` fails if the two do not fit.
+
+Browsers only allow the camera on `https://` addresses and on `localhost`.
+
 ### Turning on sync
 
 Each provider is offered only when both of its environment variables are set (see `.env.example`). Set them in Netlify, and in a local `.env` for development.

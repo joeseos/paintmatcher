@@ -1,6 +1,6 @@
 <script>
   import SaveButtons from '$lib/components/SaveButtons.svelte';
-  import { getContrastColor } from '$lib/color-utils.js';
+  import { getContrastColor, kindLabel } from '$lib/color-utils.js';
 
   let { paint, matches, query } = $props();
 
@@ -29,6 +29,7 @@
   const textColor = $derived(getContrastColor(paint.hex));
   const closeMatches = $derived(matches.filter((m) => m.quality === 'match'));
   const nearMatches = $derived(matches.filter((m) => m.quality === 'near'));
+  const farMatches = $derived(matches.filter((m) => m.quality === 'poor'));
 </script>
 
 <div class="result-card">
@@ -39,7 +40,7 @@
   >
     <div class="header-info">
       <span class="header-name">{nameParts.before}{#if nameParts.match}<mark>{nameParts.match}</mark>{/if}{nameParts.after}</span>
-      <span class="header-range">{paint.range}</span>
+      <span class="header-range">{paint.range} · {kindLabel(paint)}</span>
     </div>
     <div class="header-actions">
       <button class="copy-btn" onclick={() => copyHex(paint.hex)} style="color: {textColor};" aria-label="Copy hex code #{paint.hex}">
@@ -56,59 +57,44 @@
   </div>
 
   <!-- Match sections -->
-  {#if closeMatches.length > 0}
-    <div class="match-section">
-      <div class="section-header">
-        <span class="section-label match-label">Match</span>
-        <span class="section-count">{closeMatches.length}</span>
-      </div>
-      {#each closeMatches as m (m.paint.range + m.paint.name)}
-        <div class="equiv-row">
-          <span class="equiv-swatch" style="background-color: #{m.paint.hex};" aria-hidden="true"></span>
-          <div class="equiv-info">
-            <span class="equiv-name">{m.paint.name}</span>
-            <span class="equiv-range">{m.paint.range}</span>
-          </div>
-          <div class="equiv-meta">
-            <span class="equiv-hex">#{m.paint.hex}</span>
-            <span class="delta-badge match-badge" title="ΔE {m.deltaE.toFixed(1)}">
-              {Math.round(Math.max(0, 100 - (m.deltaE / 10) * 100))}%
-            </span>
-          </div>
-          <SaveButtons paint={m.paint} />
+  {#snippet section(label, kind, items)}
+    {#if items.length > 0}
+      <div class="match-section">
+        <div class="section-header">
+          <span class="section-label {kind}-label">{label}</span>
+          <span class="section-count">{items.length}</span>
         </div>
-      {/each}
-    </div>
-  {/if}
-
-  {#if nearMatches.length > 0}
-    <div class="match-section">
-      <div class="section-header">
-        <span class="section-label near-label">Near match</span>
-        <span class="section-count">{nearMatches.length}</span>
+        {#each items as m (m.paint.range + m.paint.name)}
+          <div class="equiv-row">
+            <span class="equiv-swatch" style="background-color: #{m.paint.hex};" aria-hidden="true"></span>
+            <div class="equiv-info">
+              <span class="equiv-name">{m.paint.name}</span>
+              <span class="equiv-range">{m.paint.range} · {kindLabel(m.paint)}</span>
+            </div>
+            <div class="equiv-meta">
+              <span class="equiv-hex">#{m.paint.hex}</span>
+              <span class="delta-badge {kind}-badge" title="ΔE {m.deltaE.toFixed(1)}">
+                {#if kind === 'far'}
+                  ΔE {Math.round(m.deltaE)}
+                {:else}
+                  {Math.round(Math.max(0, 100 - (m.deltaE / 10) * 100))}%
+                {/if}
+              </span>
+            </div>
+            <SaveButtons paint={m.paint} />
+          </div>
+        {/each}
       </div>
-      {#each nearMatches as m (m.paint.range + m.paint.name)}
-        <div class="equiv-row">
-          <span class="equiv-swatch" style="background-color: #{m.paint.hex};" aria-hidden="true"></span>
-          <div class="equiv-info">
-            <span class="equiv-name">{m.paint.name}</span>
-            <span class="equiv-range">{m.paint.range}</span>
-          </div>
-          <div class="equiv-meta">
-            <span class="equiv-hex">#{m.paint.hex}</span>
-            <span class="delta-badge near-badge" title="ΔE {m.deltaE.toFixed(1)}">
-              {Math.round(Math.max(0, 100 - (m.deltaE / 10) * 100))}%
-            </span>
-          </div>
-          <SaveButtons paint={m.paint} />
-        </div>
-      {/each}
-    </div>
-  {/if}
+    {/if}
+  {/snippet}
 
-  {#if closeMatches.length === 0 && nearMatches.length === 0}
+  {@render section('Match', 'match', closeMatches)}
+  {@render section('Near match', 'near', nearMatches)}
+  {@render section('Closest available, visibly different', 'far', farMatches)}
+
+  {#if matches.length === 0}
     <div class="no-matches">
-      <p>No equivalent paints found within ΔE 10</p>
+      <p>No similar paints found</p>
     </div>
   {/if}
 </div>
@@ -207,6 +193,10 @@
     color: #facc15;
   }
 
+  .far-label {
+    color: var(--fg-muted);
+  }
+
   .section-count {
     font-size: 11px;
     color: var(--fg-subtle);
@@ -283,6 +273,11 @@
   .near-badge {
     color: #facc15;
     background: rgba(250, 204, 21, 0.1);
+  }
+
+  .far-badge {
+    color: var(--fg-muted);
+    background: var(--bg-hover);
   }
 
   .no-matches {

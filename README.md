@@ -1,6 +1,8 @@
 # Paint Matcher
 
-Find equivalent paints across miniature paint ranges. Matches are computed using Delta E 2000 (CIEDE2000) perceptual color distance.
+Find equivalent paints across miniature paint ranges. Matches are computed using Delta E 2000 (CIEDE2000) perceptual color distance,
+between paints of the same type (opaque, wash, contrast, ink...) and finish (metallic, fluorescent).
+A switch in the app shows matches across all types.
 
 ## Tech
 

@@ -1,6 +1,10 @@
 <script>
   import { onMount } from 'svelte';
+  import { page } from '$app/state';
   import PaintResult from '$lib/components/PaintResult.svelte';
+  import SiteHeader from '$lib/components/SiteHeader.svelte';
+  import { collection } from '$lib/collection.svelte.js';
+  import { paintKey } from '$lib/collection-data.js';
   import { buildLabCache, findMatches } from '$lib/color-utils.js';
 
   // --- State ---
@@ -26,12 +30,24 @@
       if (!response.ok) throw new Error(`Server responded with ${response.status}`);
       allPaints = await response.json();
       labCache = buildLabCache(allPaints);
+      openLinkedPaint();
     } catch (e) {
       console.error("Failed to load paint data:", e);
     } finally {
       isLoading = false;
     }
   });
+
+  /** Open the paint that a link from the collection page points to. */
+  function openLinkedPaint() {
+    const range = page.url.searchParams.get('range');
+    const name = page.url.searchParams.get('name');
+    if (!range || !name) return;
+    const key = paintKey({ range, name });
+    // A saved paint that has left the catalog can still be matched by its saved color.
+    const paint = allPaints.find((p) => paintKey(p) === key) ?? collection.entries[key];
+    if (paint) selectPaint(paint);
+  }
 
   // --- Search suggestions ---
   /** Former range names that people still search for. */
@@ -91,18 +107,9 @@
 </script>
 
 <main>
+  <h1 class="visually-hidden">Paint Matcher</h1>
   <div class="sticky-wrapper">
-    <header>
-      <div class="header-inner">
-        <div class="logo-icon" aria-hidden="true">
-          <img src="/web-app-manifest-192x192.png" alt="" width="38" height="38" />
-        </div>
-        <div>
-          <h1>Paint Matcher</h1>
-          <p class="subtitle">Find matching paints across miniature paint ranges</p>
-        </div>
-      </div>
-    </header>
+    <SiteHeader />
 
     <section class="search-section">
       <div class="search-wrapper">
@@ -197,54 +204,21 @@
     flex-direction: column;
   }
 
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   .sticky-wrapper {
     position: sticky;
     top: 0;
     z-index: 100;
     background: var(--bg);
     border-bottom: 1px solid var(--border);
-  }
-
-  header {
-    background: var(--bg-card);
-  }
-
-  .header-inner {
-    max-width: 680px;
-    margin: 0 auto;
-    padding: 16px 16px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
-
-  .logo-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    overflow: hidden;
-  }
-
-  .logo-icon img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-
-  h1 {
-    font-size: 16px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    line-height: 1.2;
-  }
-
-  .subtitle {
-    font-size: 11px;
-    color: var(--fg-muted);
   }
 
   .search-section {

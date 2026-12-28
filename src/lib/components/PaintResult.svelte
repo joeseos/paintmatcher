@@ -1,19 +1,18 @@
 <script>
+  import SaveButtons from '$lib/components/SaveButtons.svelte';
   import { getContrastColor } from '$lib/color-utils.js';
 
   let { paint, matches, query } = $props();
 
   let copiedHex = $state(false);
 
-  function highlightName(name, q) {
-    if (!q || !q.trim()) return name;
-    const norm = q.toLowerCase().trim();
-    const idx = name.toLowerCase().indexOf(norm);
-    if (idx === -1) return name;
-    const before = name.slice(0, idx);
-    const match = name.slice(idx, idx + q.trim().length);
-    const after = name.slice(idx + q.trim().length);
-    return `${before}<mark>${match}</mark>${after}`;
+  /** Split a name around the part that matches the search. */
+  function splitName(name, q) {
+    const norm = (q ?? '').toLowerCase().trim();
+    const idx = norm ? name.toLowerCase().indexOf(norm) : -1;
+    if (idx === -1) return { before: name, match: '', after: '' };
+    const end = idx + norm.length;
+    return { before: name.slice(0, idx), match: name.slice(idx, end), after: name.slice(end) };
   }
 
   async function copyHex(hex) {
@@ -26,6 +25,7 @@
     }
   }
 
+  const nameParts = $derived(splitName(paint.name, query));
   const textColor = $derived(getContrastColor(paint.hex));
   const closeMatches = $derived(matches.filter((m) => m.quality === 'match'));
   const nearMatches = $derived(matches.filter((m) => m.quality === 'near'));
@@ -38,18 +38,21 @@
     style="background-color: #{paint.hex}; color: {textColor};"
   >
     <div class="header-info">
-      <span class="header-name">{@html highlightName(paint.name, query)}</span>
+      <span class="header-name">{nameParts.before}{#if nameParts.match}<mark>{nameParts.match}</mark>{/if}{nameParts.after}</span>
       <span class="header-range">{paint.range}</span>
     </div>
-    <button class="copy-btn" onclick={() => copyHex(paint.hex)} style="color: {textColor};" aria-label="Copy hex code #{paint.hex}">
-      {#if copiedHex}
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-        <span>Copied</span>
-      {:else}
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
-        <span>#{paint.hex}</span>
-      {/if}
-    </button>
+    <div class="header-actions">
+      <button class="copy-btn" onclick={() => copyHex(paint.hex)} style="color: {textColor};" aria-label="Copy hex code #{paint.hex}">
+        {#if copiedHex}
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <span>Copied</span>
+        {:else}
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
+          <span>#{paint.hex}</span>
+        {/if}
+      </button>
+      <SaveButtons {paint} />
+    </div>
   </div>
 
   <!-- Match sections -->
@@ -72,6 +75,7 @@
               {Math.round(Math.max(0, 100 - (m.deltaE / 10) * 100))}%
             </span>
           </div>
+          <SaveButtons paint={m.paint} />
         </div>
       {/each}
     </div>
@@ -96,6 +100,7 @@
               {Math.round(Math.max(0, 100 - (m.deltaE / 10) * 100))}%
             </span>
           </div>
+          <SaveButtons paint={m.paint} />
         </div>
       {/each}
     </div>
@@ -139,7 +144,7 @@
     white-space: nowrap;
   }
 
-  .header-name :global(mark) {
+  .header-name mark {
     background: rgba(255, 255, 255, 0.2);
     color: inherit;
     font-weight: 700;
@@ -150,6 +155,13 @@
   .header-range {
     font-size: 12px;
     opacity: 0.75;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
   }
 
   .copy-btn {

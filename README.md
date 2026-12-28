@@ -13,6 +13,36 @@ npm install
 npm run dev
 ```
 
+Run the tests with `npm test`.
+
+## Collections and sync
+
+Visitors can mark paints as owned or put them on a wish list. The collection is saved in their browser, and they can connect Google Drive or Dropbox to have it on all their devices. It is then kept as `paint-matcher-collection.json` in their own storage, and the site keeps no copy.
+
+A saved paint is identified by its range and name, and carries its own copy of the hex value. If the catalog later renames or removes a paint, the saved one still shows and can still be matched, but it is not linked to the renamed paint.
+
+### Turning on sync
+
+Each provider is offered only when both of its environment variables are set (see `.env.example`). Set them in Netlify, and in a local `.env` for development.
+
+**Google Drive**, in the [Google Cloud console](https://console.cloud.google.com/):
+
+1. Create a project and enable the Google Drive API.
+2. Set up the OAuth consent screen for external users, and add the scope `https://www.googleapis.com/auth/drive.file`.
+3. Create an OAuth client of type "Web application" with the redirect URI `https://<your site>/auth/google/callback`. For development, also add `http://localhost:5173/auth/google/callback`.
+4. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+5. Change the publishing status from "Testing" to "In production". While it is in testing, only listed test users can connect, and they are signed out after 7 days.
+
+**Dropbox**, in the [Dropbox App Console](https://www.dropbox.com/developers/apps):
+
+1. Create an app with scoped access and the access type "App folder".
+2. On the Permissions tab, turn on `files.content.read` and `files.content.write`.
+3. Add the redirect URI `https://<your site>/auth/dropbox/callback`. For development, also add `http://localhost:5173/auth/dropbox/callback`.
+4. Set `DROPBOX_APP_KEY` and `DROPBOX_APP_SECRET`.
+5. Allow more users on the Settings tab. Once 50 people have connected, apply for production within two weeks, or no one new can connect.
+
+Deploy previews have their own address, so connecting works there only if that address is registered too.
+
 ## Paint data
 
 All paints live in `src/lib/paint-data.js`, with sources and known exceptions listed at the top of the file.

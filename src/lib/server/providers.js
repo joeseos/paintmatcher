@@ -8,6 +8,8 @@
 import { env } from '$env/dynamic/private';
 
 /**
+ * `revoke` ends the access of this browser only. A provider that cannot do that has none.
+ *
  * @typedef {{
  *   authorizeUrl: string,
  *   tokenUrl: string,
@@ -15,7 +17,7 @@ import { env } from '$env/dynamic/private';
  *   authorizeParams: Record<string, string>,
  *   clientId: string | undefined,
  *   clientSecret: string | undefined,
- *   revoke: (refreshToken: string, accessToken: () => Promise<string>) => Promise<unknown>
+ *   revoke?: (accessToken: string) => Promise<unknown>
  * }} Provider
  */
 
@@ -29,12 +31,8 @@ const providers = {
     // Google only returns a refresh token when it asks for consent.
     authorizeParams: { access_type: 'offline', prompt: 'consent' },
     get clientId() { return env.GOOGLE_CLIENT_ID; },
-    get clientSecret() { return env.GOOGLE_CLIENT_SECRET; },
-    revoke: (refreshToken) =>
-      fetch('https://oauth2.googleapis.com/revoke', {
-        method: 'POST',
-        body: new URLSearchParams({ token: refreshToken })
-      })
+    get clientSecret() { return env.GOOGLE_CLIENT_SECRET; }
+    // No `revoke`: at Google it ends the app's access on all of the visitor's devices.
   },
   dropbox: {
     authorizeUrl: 'https://www.dropbox.com/oauth2/authorize',
@@ -44,10 +42,10 @@ const providers = {
     authorizeParams: { token_access_type: 'offline' },
     get clientId() { return env.DROPBOX_APP_KEY; },
     get clientSecret() { return env.DROPBOX_APP_SECRET; },
-    revoke: async (_refreshToken, accessToken) =>
+    revoke: (accessToken) =>
       fetch('https://api.dropboxapi.com/2/auth/token/revoke', {
         method: 'POST',
-        headers: { Authorization: `Bearer ${await accessToken()}` }
+        headers: { Authorization: `Bearer ${accessToken}` }
       })
   }
 };
@@ -68,6 +66,14 @@ export function getProvider(name) {
   const provider = Object.hasOwn(providers, name) ? providers[name] : null;
   return provider && isConfigured(provider) ? provider : null;
 }
+
+/**
+ * Where the provider sends the visitor back to. It must be the same when asking for access
+ * and when trading the code for a token.
+ * @param {URL} url
+ * @param {string} name
+ */
+export const callbackUrl = (url, name) => `${url.origin}/auth/${name}/callback`;
 
 /**
  * @param {Provider} provider

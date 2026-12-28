@@ -48,31 +48,6 @@
  * @typedef {{ range: string, name: string, hex: string, type?: PaintType, finish?: PaintFinish }} Paint
  */
 
-export const PAINT_RANGES = [
-  "Army Painter",
-  "Army Painter Fanatic",
-  "Army Painter Speedpaint",
-  "Coat D'arms",
-  "INSTAR",
-  "INSTAR Vintage",
-  "Old Citadel",
-  "Privateer Press P3",
-  "Rackham",
-  "Reaper Bones",
-  "Reaper Master",
-  "Reaper Pathfinder",
-  "Scale 75",
-  "Scale 75 Artist",
-  "Scale 75 Fantasy & Games",
-  "Scale 75 Instant Colors",
-  "Two Thin Coats",
-  "Vallejo Game Color",
-  "Vallejo Model Color",
-  "Vallejo Xpress Color",
-  "Warhammer Colour",
-  "Warhammer Tone Pro"
-];
-
 /** @type {Paint[]} */
 export const paintData = [
   { range: "Army Painter", name: "Abomination Gore (WP1401)", hex: "A32F26" },
@@ -1011,7 +986,7 @@ export const paintData = [
   { range: "Privateer Press P3", name: "Thrall Flesh", hex: "CFD7AC" },
   { range: "Privateer Press P3", name: "Traitor Green", hex: "808F65" },
   { range: "Privateer Press P3", name: "Troll Tongue", hex: "B65E77" },
-  { range: "Privateer Press P3", name: "Trollblod Highlight", hex: "BBB4A2" },
+  { range: "Privateer Press P3", name: "Trollblood Highlight", hex: "BBB4A2" },
   { range: "Privateer Press P3", name: "Trollblood Base", hex: "178799" },
   { range: "Privateer Press P3", name: "Trollblood Blue", hex: "1F6A77" },
   { range: "Privateer Press P3", name: "Turquoise Ink", hex: "006669", type: "ink" },

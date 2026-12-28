@@ -34,16 +34,22 @@
   });
 
   // --- Search suggestions ---
+  /** Former range names that people still search for. */
+  const RANGE_ALIASES = { 'Warhammer Colour': 'New Citadel' };
+
+  /** Lowercase, and treat "colour" and "color" as the same word. */
+  const normalizeSearch = (text) => text.toLowerCase().trim().replaceAll('colour', 'color');
+
   const suggestions = $derived.by(() => {
     if (isLoading || !query || query.trim().length < 2) return [];
     if (selectedPaint && query === selectedName) return [];
 
-    const norm = query.toLowerCase().trim();
+    const norm = normalizeSearch(query);
     const results = [];
 
     for (const paint of allPaints) {
-      const combined = `${paint.range} ${paint.name}`.toLowerCase();
-      if (paint.name.toLowerCase().includes(norm) || combined.includes(norm)) {
+      const labels = [paint.range, RANGE_ALIASES[paint.range]].filter(Boolean);
+      if (labels.some((label) => normalizeSearch(`${label} ${paint.name}`).includes(norm))) {
         results.push(paint);
         if (results.length >= 8) break;
       }

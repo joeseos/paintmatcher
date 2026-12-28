@@ -29,7 +29,8 @@
   // --- Load data ---
   onMount(async () => {
     try {
-      const response = await fetch('api/paints');
+      // Always check for a newer list: the browser may hold one from before an update.
+      const response = await fetch('api/paints', { cache: 'no-cache' });
       if (!response.ok) throw new Error(`Server responded with ${response.status}`);
       allPaints = await response.json();
       labCache = buildLabCache(allPaints);
@@ -406,7 +407,6 @@
   footer { border-top: 1px solid var(--border); margin-top: auto; }
   .footer-inner { max-width: 680px; margin: 0 auto; padding: 20px 16px 28px; text-align: center; }
   .footer-note { font-size: 12px; color: var(--fg-subtle); line-height: 1.6; }
-  .footer-note a { color: var(--fg-muted); text-decoration: underline; text-underline-offset: 2px; }
   .coffee { margin-top: 16px; }
   .coffee-text { font-size: 11px; color: var(--fg-muted); margin-bottom: 10px; }
   .coffee-link { display: inline-block; transition: opacity 0.15s ease; }

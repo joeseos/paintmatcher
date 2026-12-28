@@ -17,7 +17,8 @@
 
   /** @type {import('$lib/paint-data.js').Paint[]} */
   let allPaints = $state.raw([]);
-  let failed = $state(false);
+  /** @type {'loading' | 'ready' | 'failed'} */
+  let status = $state('loading');
   let query = $state('');
   /** @type {HTMLInputElement | undefined} */
   let input = $state();
@@ -26,9 +27,10 @@
     input?.focus();
     try {
       allPaints = await loadPaints();
+      status = 'ready';
     } catch (e) {
       console.error('Failed to load paint data:', e);
-      failed = true;
+      status = 'failed';
     }
   });
 
@@ -80,14 +82,16 @@
         </span>
       </button>
     {/each}
-    {#if typed}
+    {#if typed && status === 'loading'}
+      <p class="hint" role="status">Loading the paint list…</p>
+    {:else if typed}
       <button class="result" onclick={() => onpick({ range: '', name: typed, hex: null, parts: 1 })}>
         <ColorSwatch hex={null} size={18} />
         <span class="name">Add “{typed}” as written</span>
         <span class="range">Primer, medium, other</span>
       </button>
     {/if}
-    {#if failed}
+    {#if status === 'failed'}
       <p class="hint" role="alert">The paint list could not be loaded. You can still add a paint as written.</p>
     {/if}
   </div>

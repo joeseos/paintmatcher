@@ -59,10 +59,11 @@ export function hexToLab(hex) {
  * Based on public domain implementation by Michel Leonard.
  * @param {{ L: number, a: number, b: number }} lab1
  * @param {{ L: number, a: number, b: number }} lab2
+ * @param {number} [k_l] - How much to discount lightness: 2 makes it count half
  * @returns {number}
  */
-export function deltaE(lab1, lab2) {
-  const k_l = 1.0, k_c = 1.0, k_h = 1.0;
+export function deltaE(lab1, lab2, k_l = 1.0) {
+  const k_c = 1.0, k_h = 1.0;
   let n = (Math.sqrt(lab1.a * lab1.a + lab1.b * lab1.b) + Math.sqrt(lab2.a * lab2.a + lab2.b * lab2.b)) * 0.5;
   n = n * n * n * n * n * n * n;
   n = 1.0 + 0.5 * (1.0 - Math.sqrt(n / (n + 6103515625.0)));
@@ -107,6 +108,48 @@ export function getContrastColor(hex) {
   return luminance > 0.5 ? "#111111" : "#FFFFFF";
 }
 
+const TYPE_LABELS = {
+  opaque: 'Opaque',
+  wash: 'Wash',
+  contrast: 'Contrast',
+  ink: 'Ink',
+  glaze: 'Glaze',
+  effect: 'Effect',
+  texture: 'Texture',
+  varnish: 'Varnish',
+};
+
+const FINISH_LABELS = {
+  standard: '',
+  metallic: 'Metallic',
+  fluorescent: 'Fluorescent',
+  gloss: 'Gloss',
+};
+
+/**
+ * Type and finish as text, e.g. "Wash", "Metallic" or "Contrast, metallic".
+ * @param {Paint} paint
+ * @returns {string}
+ */
+export function kindLabel(paint) {
+  const type = TYPE_LABELS[paint.type ?? 'opaque'];
+  const finish = FINISH_LABELS[paint.finish ?? 'standard'];
+  if (!finish) return type;
+  return paint.type ? `${type}, ${finish.toLowerCase()}` : finish;
+}
+
+/**
+ * Paints in the same group can stand in for each other. A metallic or fluorescent finish
+ * matters more than the type, so those are groups of their own. Gloss does not split a type:
+ * a gloss wash is still a fair match for a wash.
+ * @param {Paint} paint
+ * @returns {string}
+ */
+export function matchGroup(paint) {
+  if (paint.finish === 'metallic' || paint.finish === 'fluorescent') return paint.finish;
+  return paint.type ?? 'opaque';
+}
+
 /**
  * @typedef {'match' | 'near' | 'poor'} MatchQuality
  */
@@ -143,28 +186,46 @@ export function buildLabCache(paints) {
   return cache;
 }
 
+/** Some groups are small, so a paint with fewer matches than this also gets its closest misses. */
+const MIN_RESULTS = 3;
+
+/** Beyond this distance a paint is a different color, and not worth showing as a miss either. */
+const MAX_MISS_DELTA_E = 20;
+
+/**
+ * How light a metallic looks depends on the angle it was photographed at, so the brands' hex
+ * values disagree on lightness far more than on hue. Lightness counts half between metallics.
+ */
+const METALLIC_K_L = 2;
+
 /**
  * Find matching paints sorted by Delta E 2000.
  * @param {Paint} target - The paint to match against
  * @param {Paint[]} allPaints - Full paint list
  * @param {Map<Paint, {L: number, a: number, b: number}>} labCache - Precomputed LAB values
- * @param {{ maxDeltaE?: number, excludeSameRange?: boolean }} [opts]
+ * @param {{ maxDeltaE?: number, excludeSameRange?: boolean, sameGroup?: boolean }} [opts]
+ *   sameGroup: only match paints of the same type and finish (see matchGroup)
  * @returns {PaintMatch[]}
  */
 export function findMatches(target, allPaints, labCache, opts = {}) {
-  const { maxDeltaE = 10, excludeSameRange = false } = opts;
+  const { maxDeltaE = 10, excludeSameRange = false, sameGroup = true } = opts;
 
   const targetLab = labCache.get(target) ?? hexToLab(target.hex);
+  const targetGroup = matchGroup(target);
   const results = [];
 
   for (const paint of allPaints) {
     if (paint === target) continue;
     if (excludeSameRange && paint.range === target.range) continue;
 
-    const paintLab = labCache.get(paint) ?? hexToLab(paint.hex);
-    const de = deltaE(targetLab, paintLab);
+    const inGroup = matchGroup(paint) === targetGroup;
+    if (sameGroup && !inGroup) continue;
 
-    if (de <= maxDeltaE) {
+    const paintLab = labCache.get(paint) ?? hexToLab(paint.hex);
+    const bothMetallic = inGroup && targetGroup === 'metallic';
+    const de = deltaE(targetLab, paintLab, bothMetallic ? METALLIC_K_L : 1);
+
+    if (de <= Math.max(maxDeltaE, MAX_MISS_DELTA_E)) {
       results.push({
         paint,
         deltaE: de,
@@ -174,5 +235,6 @@ export function findMatches(target, allPaints, labCache, opts = {}) {
   }
 
   results.sort((a, b) => a.deltaE - b.deltaE);
-  return results;
+  const matchCount = results.filter((m) => m.deltaE <= maxDeltaE).length;
+  return results.slice(0, Math.max(matchCount, MIN_RESULTS));
 }

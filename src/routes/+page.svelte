@@ -20,8 +20,11 @@
   let selectedPaint = $state(null);
   let selectedName = $state('');
 
-  /** @type {import('$lib/color-utils.js').PaintMatch[]} */
-  let matches = $state([]);
+  /** Only match paints of the same type and finish. */
+  let sameGroup = $state(true);
+
+  const matches = $derived(selectedPaint ? findMatches(selectedPaint, allPaints, labCache, { sameGroup }) : []);
+  const equivalentCount = $derived(matches.filter((m) => m.quality !== 'poor').length);
 
   // --- Load data ---
   onMount(async () => {
@@ -80,7 +83,6 @@
     query = paint.name;
     selectedName = paint.name;
     selectedPaint = paint;
-    matches = findMatches(paint, allPaints, labCache);
     isFocused = false;
     inputRef?.blur();
   }
@@ -89,7 +91,6 @@
     query = '';
     selectedPaint = null;
     selectedName = '';
-    matches = [];
     inputRef?.focus();
   }
 
@@ -97,7 +98,6 @@
     if (selectedPaint && query !== selectedName) {
       selectedPaint = null;
       selectedName = '';
-      matches = [];
     }
   }
 
@@ -158,8 +158,12 @@
   <section class="results-section">
     {#if selectedPaint}
       <p class="result-count">
-        {matches.length} equivalent{matches.length !== 1 ? 's' : ''} found for <strong>{selectedPaint.name}</strong>
+        {equivalentCount} equivalent{equivalentCount !== 1 ? 's' : ''} found for <strong>{selectedPaint.name}</strong>
       </p>
+      <label class="group-switch">
+        <input type="checkbox" role="switch" bind:checked={sameGroup} />
+        Only show paints of the same type and finish
+      </label>
       <div class="results-list">
         <PaintResult paint={selectedPaint} {matches} query={selectedName} />
       </div>
@@ -185,6 +189,7 @@
     <div class="footer-inner">
       <p class="footer-note">
         Equivalents computed using Delta E 2000 (CIEDE2000) perceptual color distance.
+        Between metallics, lightness counts half, since it changes with the angle of the light.
         Hex data from several different sources. Always test before committing to a project.
       </p>
       <div class="coffee">
@@ -245,7 +250,7 @@
     pointer-events: none;
   }
 
-  input {
+  .search-input-container input {
     width: 100%;
     height: 48px;
     padding: 0 48px 0 48px;
@@ -260,7 +265,7 @@
     -webkit-appearance: none;
   }
 
-  input:focus {
+  .search-input-container input:focus {
     border-color: var(--ring);
     box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.04);
   }
@@ -329,6 +334,50 @@
     color: var(--fg-muted);
     margin-bottom: 16px;
     padding-left: 4px;
+  }
+
+  .group-switch {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-left: 4px;
+    font-size: 13px;
+    color: var(--fg);
+    cursor: pointer;
+  }
+
+  .group-switch input {
+    appearance: none;
+    position: relative;
+    width: 34px;
+    height: 20px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: var(--border);
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  .group-switch input::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--fg);
+    transition: transform 0.15s;
+  }
+  .group-switch input:checked {
+    background: #15803d;
+  }
+  .group-switch input:checked::after {
+    transform: translateX(14px);
+  }
+  .group-switch input:focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
   }
 
   .results-list {

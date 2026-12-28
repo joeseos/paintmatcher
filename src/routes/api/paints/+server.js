@@ -1,10 +1,11 @@
-import { json } from '@sveltejs/kit';
+import { createHash } from 'node:crypto';
 import { paintData } from '$lib/paint-data.js';
 
-export const GET = async ({ setHeaders }) => {
-  setHeaders({
-    'cache-control': 'public, max-age=86400, stale-while-revalidate=3600',
-  });
+const body = JSON.stringify(paintData);
+const etag = `"${createHash('sha256').update(body).digest('base64url')}"`;
 
-  return json(paintData);
-};
+/** Browsers keep the list, but ask each time if it changed, so that it always fits the page's code. */
+export const GET = () =>
+  new Response(body, {
+    headers: { 'content-type': 'application/json', 'cache-control': 'public, no-cache', etag }
+  });

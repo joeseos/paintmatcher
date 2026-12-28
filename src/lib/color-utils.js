@@ -235,12 +235,12 @@ const METALLIC_K_L = 2;
  * @param {Paint} target - The paint to match against
  * @param {Paint[]} allPaints - Full paint list
  * @param {Map<Paint, {L: number, a: number, b: number}>} labCache - Precomputed LAB values
- * @param {{ maxDeltaE?: number, excludeSameRange?: boolean, sameGroup?: boolean }} [opts]
+ * @param {{ maxDeltaE?: number, sameGroup?: boolean }} [opts]
  *   sameGroup: only match paints of the same type and finish (see matchGroup)
  * @returns {PaintMatch[]}
  */
 export function findMatches(target, allPaints, labCache, opts = {}) {
-  const { maxDeltaE = 10, excludeSameRange = false, sameGroup = true } = opts;
+  const { maxDeltaE = 10, sameGroup = true } = opts;
 
   const targetLab = labCache.get(target) ?? hexToLab(target.hex);
   const targetGroup = matchGroup(target);
@@ -248,7 +248,6 @@ export function findMatches(target, allPaints, labCache, opts = {}) {
 
   for (const paint of allPaints) {
     if (paint === target) continue;
-    if (excludeSameRange && paint.range === target.range) continue;
 
     const inGroup = matchGroup(paint) === targetGroup;
     if (sameGroup && !inGroup) continue;

@@ -2,7 +2,7 @@
  * Flat paint database. Each paint has its own hex value.
  * Equivalents are computed at search time using Delta E 2000 (CIEDE2000) color distance.
  *
- * Last checked against the manufacturers' ranges: 2026-12-28
+ * Last updated: 2026-12-28
  *
  * Hex sources:
  *   - Army Painter, Coat D'arms, Citadel, P3, Reaper, Scale 75, Vallejo:

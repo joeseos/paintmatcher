@@ -1,8 +1,17 @@
 <script>
   import { page } from '$app/state';
   import { collection } from '$lib/collection.svelte.js';
+  import { recipes } from '$lib/recipes.svelte.js';
 
-  const saved = $derived(collection.owned.length + collection.wishlist.length);
+  const links = $derived([
+    { href: '/', label: 'Search', count: 0 },
+    { href: '/collection', label: 'My paints', count: collection.owned.length + collection.wishlist.length },
+    { href: '/recipes', label: 'Recipes', count: recipes.list.length }
+  ]);
+
+  /** @param {string} href */
+  const isCurrent = (href) =>
+    href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href);
 </script>
 
 <header>
@@ -17,13 +26,11 @@
       </span>
     </a>
     <nav>
-      {#if page.url.pathname === '/collection'}
-        <a class="nav-link" href="/">Search</a>
-      {:else}
-        <a class="nav-link" href="/collection">
-          My paints{#if saved > 0}<span class="nav-count">{saved}</span>{/if}
+      {#each links as { href, label, count } (href)}
+        <a class="nav-link" {href} aria-current={isCurrent(href) ? 'page' : undefined}>
+          {label}{#if count > 0}<span class="nav-count">{count}</span>{/if}
         </a>
-      {/if}
+      {/each}
     </nav>
   </div>
 </header>
@@ -83,14 +90,19 @@
     color: var(--fg-muted);
   }
 
+  nav {
+    display: flex;
+    gap: 2px;
+  }
+
   .nav-link {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 12px;
-    border: 1px solid var(--border);
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 10px;
     border-radius: var(--radius-sm);
-    color: var(--fg);
+    color: var(--fg-muted);
     font-size: 13px;
     font-weight: 500;
     text-decoration: none;
@@ -99,10 +111,26 @@
   .nav-link:hover {
     background: var(--bg-hover);
   }
+  .nav-link[aria-current] {
+    background: var(--bg-hover);
+    color: var(--fg);
+  }
 
   .nav-count {
     font-family: var(--font-mono);
     font-size: 11px;
     color: var(--fg-muted);
+  }
+
+  @media (max-width: 640px) {
+    .header-inner {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      padding: 12px 16px 8px;
+    }
+    .nav-link {
+      flex: 1;
+    }
   }
 </style>

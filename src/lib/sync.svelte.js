@@ -1,9 +1,11 @@
 /**
- * Keeps the collection in this browser and the copy in the visitor's cloud storage the same.
+ * Keeps what is saved in this browser and the copy in the visitor's cloud storage the same.
  */
-import { collection } from './collection.svelte.js';
-import { mergeCollections, parseCollection, serializeCollection } from './collection-data.js';
 import { AuthError, ConflictError, cloudStores } from './cloud-files.js';
+import { collectionDocument } from './collection.svelte.js';
+import { photos } from './photos.svelte.js';
+import { usedPhotos } from './recipe-data.js';
+import { recipesDocument } from './recipes.svelte.js';
 
 /**
  * - idle: not connected, or connected and not synced yet
@@ -13,6 +15,8 @@ import { AuthError, ConflictError, cloudStores } from './cloud-files.js';
 
 /** @type {Record<string, string>} */
 export const PROVIDER_NAMES = { google: 'Google Drive', dropbox: 'Dropbox' };
+
+const documents = [collectionDocument, recipesDocument];
 
 const CHANGE_DELAY = 1500;
 const REFOCUS_DELAY = 60_000;
@@ -44,21 +48,51 @@ async function accessToken() {
   return value;
 }
 
+/** The visitor disconnected while we were waiting for an answer. */
+class DisconnectedError extends Error {}
+
 /** @param {string} provider */
 async function syncOnce(provider) {
   const cloud = cloudStores[provider];
   const value = await accessToken();
 
-  const file = await cloud.read(value);
-  // An empty file is what remains if a first upload to Drive was cut off.
-  const remote = file?.text.trim() ? parseCollection(file.text) : {};
-  // The visitor may have disconnected while we were waiting.
-  if (state.provider !== provider) return;
-  collection.merge(remote);
+  const checkConnected = () => {
+    if (state.provider !== provider) throw new DisconnectedError();
+  };
 
-  const text = serializeCollection(mergeCollections(remote, collection.entries));
-  if (file && text === serializeCollection(remote)) return;
-  await cloud.write(value, text, file);
+  // Listing the photos before reading the recipes matters. A device saves a recipe before
+  // it uploads the photos, so any photo in this list has its recipe in what we read next.
+  // The other way around, a photo that just arrived could look unused and be removed.
+  const cloudPhotos = await cloud.listPhotos(value);
+
+  for (const document of documents) {
+    const file = await cloud.read(value, document.fileName);
+    // An empty file is what remains if a first upload to Drive was cut off.
+    const remote = file?.text.trim() ? document.parse(file.text) : {};
+    checkConnected();
+    document.mergeIn(remote);
+
+    const text = document.serialize(document.merge(remote, document.entries));
+    if (file && text === document.serialize(remote)) continue;
+    await cloud.write(value, document.fileName, text, file);
+  }
+
+  const used = usedPhotos(recipesDocument.entries);
+  const local = await photos.ids();
+  for (const id of used) {
+    const ref = cloudPhotos.get(id);
+    checkConnected();
+    if (ref && !local.has(id)) {
+      await photos.store(id, await cloud.readPhoto(value, ref));
+    } else if (!ref && local.has(id)) {
+      const photo = await photos.get(id);
+      if (photo) await cloud.writePhoto(value, id, photo);
+    }
+  }
+  for (const [id, ref] of cloudPhotos) {
+    checkConnected();
+    if (!used.has(id)) await cloud.removePhoto(value, ref);
+  }
 }
 
 async function sync() {
@@ -88,7 +122,7 @@ async function sync() {
     lastSync = Date.now();
     result = 'synced';
   } catch (e) {
-    console.error('Could not sync the collection:', e);
+    if (!(e instanceof DisconnectedError)) console.error('Could not sync:', e);
     if (e instanceof AuthError) result = 'signed-out';
   } finally {
     running = false;
@@ -125,11 +159,11 @@ export const cloud = {
     state.provider = connectedProvider();
     sync();
 
-    const stopListening = collection.onChange(() => {
+    const stopListening = documents.map((document) => document.onChange(() => {
       if (!state.provider) return;
       clearTimeout(timer);
       timer = setTimeout(sync, CHANGE_DELAY);
-    });
+    }));
     const onVisible = () => {
       if (document.visibilityState === 'visible' && Date.now() - lastSync > REFOCUS_DELAY) sync();
     };
@@ -138,7 +172,7 @@ export const cloud = {
 
     return () => {
       clearTimeout(timer);
-      stopListening();
+      for (const stop of stopListening) stop();
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('online', sync);
     };

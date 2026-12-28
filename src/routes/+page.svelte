@@ -6,6 +6,7 @@
   import { collection } from '$lib/collection.svelte.js';
   import { paintKey } from '$lib/collection-data.js';
   import { buildLabCache, findMatches } from '$lib/color-utils.js';
+  import { loadPaints, searchPaints } from '$lib/paint-search.js';
 
   // --- State ---
   /** @type {import('$lib/paint-data.js').Paint[]} */
@@ -26,9 +27,7 @@
   // --- Load data ---
   onMount(async () => {
     try {
-      const response = await fetch('api/paints');
-      if (!response.ok) throw new Error(`Server responded with ${response.status}`);
-      allPaints = await response.json();
+      allPaints = await loadPaints();
       labCache = buildLabCache(allPaints);
       openLinkedPaint();
     } catch (e) {
@@ -50,27 +49,9 @@
   }
 
   // --- Search suggestions ---
-  /** Former range names that people still search for. */
-  const RANGE_ALIASES = { 'Warhammer Colour': 'New Citadel' };
-
-  /** Lowercase, and treat "colour" and "color" as the same word. */
-  const normalizeSearch = (text) => text.toLowerCase().trim().replaceAll('colour', 'color');
-
   const suggestions = $derived.by(() => {
-    if (isLoading || !query || query.trim().length < 2) return [];
-    if (selectedPaint && query === selectedName) return [];
-
-    const norm = normalizeSearch(query);
-    const results = [];
-
-    for (const paint of allPaints) {
-      const labels = [paint.range, RANGE_ALIASES[paint.range]].filter(Boolean);
-      if (labels.some((label) => normalizeSearch(`${label} ${paint.name}`).includes(norm))) {
-        results.push(paint);
-        if (results.length >= 8) break;
-      }
-    }
-    return results;
+    if (isLoading || (selectedPaint && query === selectedName)) return [];
+    return searchPaints(allPaints, query);
   });
 
   const showSuggestions = $derived(isFocused && suggestions.length > 0 && query.length >= 2);

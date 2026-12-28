@@ -1,6 +1,7 @@
 <script>
   import { cloud, PROVIDER_NAMES } from '$lib/sync.svelte.js';
-  import { collection } from '$lib/collection.svelte.js';
+  import { collectionDocument } from '$lib/collection.svelte.js';
+  import { recipesDocument } from '$lib/recipes.svelte.js';
 
   /** @type {{ providers: string[], connectResult: string | null }} */
   let { providers, connectResult } = $props();
@@ -21,7 +22,7 @@
 </script>
 
 <section class="sync" aria-label="Where your collection is saved">
-  {#if collection.storageFailed}
+  {#if collectionDocument.storageFailed || recipesDocument.storageFailed}
     <p class="problem" role="alert">This browser is not letting the site save anything, so changes will be lost when you close the page.</p>
   {/if}
 
@@ -31,9 +32,9 @@
         {#if cloud.status === 'syncing'}
           Syncing with {name}…
         {:else if cloud.status === 'signed-out'}
-          {name} needs you to sign in again. Your paints are still saved in this browser.
+          {name} needs you to sign in again. Everything is still saved in this browser.
         {:else if cloud.status === 'error'}
-          Could not sync with {name}. Your paints are still saved in this browser.
+          Could not sync with {name}. Everything is still saved in this browser.
         {:else if cloud.status === 'synced'}
           Saved to your {name}.
         {:else}
@@ -54,7 +55,7 @@
     {/if}
   {:else if providers.length > 0}
     <p>
-      Your paints are saved in this browser. Connect your own cloud storage to have them on all your devices.
+      Your paints and recipes are saved in this browser. Connect your own cloud storage to have them on all your devices.
     </p>
     <div class="actions">
       {#each providers as provider (provider)}
@@ -62,7 +63,7 @@
       {/each}
     </div>
     <p class="fine-print">
-      The collection is kept as one file in your storage. Paint Matcher cannot see your other files.
+      They are kept as files in your storage. Paint Matcher cannot see your other files.
     </p>
     {#if connectResult === 'cancelled'}
       <p class="problem" role="alert">Connecting was cancelled. Nothing has changed.</p>
@@ -70,7 +71,7 @@
       <p class="problem" role="alert">Could not connect. Try again, and allow access to files when asked.</p>
     {/if}
   {:else}
-    <p>Your paints are saved in this browser.</p>
+    <p>Your paints and recipes are saved in this browser.</p>
   {/if}
 </section>
 

@@ -14,6 +14,7 @@
  * @typedef {Paint & { list: ListName | null, updatedAt: number }} Entry
  * @typedef {Record<string, Entry>} Entries
  */
+import { changeTime, mergeLatest } from './merge.js';
 
 export const FILE_VERSION = 1;
 
@@ -75,19 +76,7 @@ export function serializeCollection(entries) {
  * @returns {Entries}
  */
 export function mergeCollections(a, b) {
-  const merged = { ...a };
-  for (const [key, entry] of Object.entries(b)) {
-    const current = merged[key];
-    // On a tie, compare the lists, so that every device picks the same winner.
-    if (
-      !current ||
-      entry.updatedAt > current.updatedAt ||
-      (entry.updatedAt === current.updatedAt && String(entry.list) > String(current.list))
-    ) {
-      merged[key] = entry;
-    }
-  }
-  return merged;
+  return mergeLatest(a, b, (entry) => String(entry.list));
 }
 
 /**
@@ -100,8 +89,7 @@ export function mergeCollections(a, b) {
  */
 export function withPaint(entries, paint, list, now) {
   const key = paintKey(paint);
-  // A change must be newer than the one it replaces, even if another device's clock is ahead.
-  const updatedAt = Math.max(now, (entries[key]?.updatedAt ?? 0) + 1);
+  const updatedAt = changeTime(entries[key], now);
   const { range, name, hex } = paint;
   return { ...entries, [key]: { range, name, hex, list, updatedAt } };
 }

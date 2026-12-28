@@ -2,8 +2,12 @@
   import Photo from '$lib/components/Photo.svelte';
   import { photos, UnreadablePhotoError } from '$lib/photos.svelte.js';
 
-  /** @type {{ ids: string[], label: string }} `label` says what the photos show. */
-  let { ids = $bindable(), label } = $props();
+  /**
+   * `label` says what the photos show. `onadd` can be called after this component is gone,
+   * when the visitor leaves the page while a photo is being added.
+   * @type {{ ids: string[], label: string, onadd: (id: string) => void, onremove: (id: string) => void }}
+   */
+  let { ids, label, onadd, onremove } = $props();
 
   let adding = $state(false);
   let problem = $state('');
@@ -16,7 +20,7 @@
     problem = '';
     for (const file of files) {
       try {
-        ids.push(await photos.add(file));
+        onadd(await photos.add(file));
       } catch (e) {
         console.error('Could not add a photo:', e);
         problem = e instanceof UnreadablePhotoError
@@ -31,7 +35,7 @@
 
   /** @param {string} id */
   function remove(id) {
-    if (confirm('Remove this photo?')) ids = ids.filter((other) => other !== id);
+    if (confirm('Remove this photo?')) onremove(id);
   }
 </script>
 

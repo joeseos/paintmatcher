@@ -1,6 +1,7 @@
 /** The visitor's painting recipes. */
+import { paintKey } from './paint.js';
 import {
-  mergeRecipes, parseRecipes, recipeList, serializeRecipes, withRecipe, withoutRecipe
+  mergeRecipes, paintsIn, parseRecipes, recipeList, serializeRecipes, withRecipe, withoutRecipe
 } from './recipe-data.js';
 import { savedDocument } from './saved-document.svelte.js';
 
@@ -26,6 +27,16 @@ export const recipes = {
   get(id) {
     const recipe = recipesDocument.entries[id];
     return recipe && !recipe.deleted ? recipe : null;
+  },
+
+  /** @param {string} id */
+  isDeleted(id) {
+    return Boolean(recipesDocument.entries[id]?.deleted);
+  },
+
+  /** A paint with a known color that is used in a recipe. @param {string} key */
+  findPaint(key) {
+    return recipes.list.flatMap(paintsIn).find((paint) => paint.hex && paintKey(paint) === key);
   },
 
   /**

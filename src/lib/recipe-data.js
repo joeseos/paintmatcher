@@ -6,20 +6,25 @@
  * Deleting one keeps a marker, so that a second device does not bring it back.
  *
  * Photos are kept apart from the recipes (see photos.svelte.js), which only hold their ids.
+ * A recipe also remembers which photos were taken out of it. Only those are ever removed
+ * from cloud storage, so a photo is not lost because the recipe it is in went missing.
  *
- * Paints carry their own copy of the hex, like in the collection. `hex` is null for
+ * Paints carry their own copy of the color, like in the collection. `hex` is null for
  * something the visitor typed in themselves, such as a primer or a medium.
  *
- * @typedef {{ range: string, name: string, hex: string | null, parts: number }} Ingredient
+ * @typedef {Omit<import('./paint-data.js').Paint, 'hex'> & { hex: string | null, parts: number }} Ingredient
  * @typedef {{ id: string, paints: Ingredient[] }} Color One paint, or several mixed together.
  * @typedef {{ id: string, title: string, notes: string, colors: Color[], photos: string[] }} Step
  * @typedef {{ name: string, notes: string, photos: string[], steps: Step[] }} RecipeContent
- * @typedef {RecipeContent & { id: string, createdAt: number, updatedAt: number, deleted?: false }} Recipe
- * @typedef {{ id: string, updatedAt: number, deleted: true }} DeletedRecipe
+ * @typedef {RecipeContent & {
+ *   id: string, createdAt: number, updatedAt: number, removedPhotos: string[], deleted?: false
+ * }} Recipe
+ * @typedef {{ id: string, updatedAt: number, removedPhotos: string[], deleted: true }} DeletedRecipe
  * @typedef {Record<string, Recipe | DeletedRecipe>} Recipes
  */
 import { mixHex } from './color-utils.js';
 import { changeTime, mergeLatest } from './merge.js';
+import { copyPaint, isHex, paintKey } from './paint.js';
 
 export const FILE_VERSION = 1;
 export const MAX_PARTS = 99;
@@ -59,9 +64,14 @@ const partCount = (value) => {
  * @returns {(T & { id: string })[]}
  */
 function withIds(items, prefix) {
+  const taken = new Set(items.map((item) => item.id));
   const seen = new Set();
-  return items.map((item, index) => {
-    const id = isId(item.id) && !seen.has(item.id) ? String(item.id) : `${prefix}-${index}`;
+  let next = 0;
+  return items.map((item) => {
+    let id = String(item.id);
+    if (!isId(item.id) || seen.has(id)) {
+      do id = `${prefix}-${next++}`; while (taken.has(id));
+    }
     seen.add(id);
     return { ...item, id };
   });
@@ -83,9 +93,11 @@ export function cleanContent(data) {
           paints: list(color.paints)
             .filter((paint) => text(paint.name) !== '')
             .map((paint) => ({
-              range: text(paint.range),
-              name: paint.name,
-              hex: /^[0-9a-f]{6}$/i.test(text(paint.hex)) ? paint.hex : null,
+              ...copyPaint({
+                ...paint,
+                range: text(paint.range),
+                hex: isHex(paint.hex) ? paint.hex : null
+              }),
               parts: partCount(paint.parts)
             }))
         }))
@@ -111,12 +123,14 @@ export function parseRecipes(source) {
   for (const item of list(data.recipes)) {
     const { id, updatedAt } = item;
     if (!isId(id) || !Number.isFinite(updatedAt)) continue;
+    const removedPhotos = photoIds(item.removedPhotos);
     recipes[id] = item.deleted === true
-      ? { id, updatedAt, deleted: true }
+      ? { id, updatedAt, removedPhotos, deleted: true }
       : {
           id,
           createdAt: Number.isFinite(item.createdAt) ? item.createdAt : updatedAt,
           updatedAt,
+          removedPhotos,
           ...cleanContent(item)
         };
   }
@@ -142,6 +156,16 @@ export function mergeRecipes(a, b) {
 }
 
 /**
+ * @param {Recipe | DeletedRecipe | undefined} previous
+ * @param {string[]} kept
+ */
+function removedFrom(previous, kept) {
+  if (!previous) return [];
+  const before = previous.deleted ? [] : photosIn(previous);
+  return [...new Set([...previous.removedPhotos, ...before])].filter((id) => !kept.includes(id));
+}
+
+/**
  * @param {Recipes} recipes
  * @param {string} id
  * @param {RecipeContent} content
@@ -152,7 +176,9 @@ export function withRecipe(recipes, id, content, now) {
   const previous = recipes[id];
   const createdAt = previous && !previous.deleted ? previous.createdAt : now;
   const updatedAt = changeTime(previous, now);
-  return { ...recipes, [id]: { id, createdAt, updatedAt, ...cleanContent(content) } };
+  const cleaned = cleanContent(content);
+  const removedPhotos = removedFrom(previous, photosIn(cleaned));
+  return { ...recipes, [id]: { id, createdAt, updatedAt, removedPhotos, ...cleaned } };
 }
 
 /**
@@ -162,7 +188,9 @@ export function withRecipe(recipes, id, content, now) {
  * @returns {Recipes}
  */
 export function withoutRecipe(recipes, id, now) {
-  return { ...recipes, [id]: { id, updatedAt: changeTime(recipes[id], now), deleted: true } };
+  const previous = recipes[id];
+  const updatedAt = changeTime(previous, now);
+  return { ...recipes, [id]: { id, updatedAt, removedPhotos: removedFrom(previous, []), deleted: true } };
 }
 
 /** The recipes that are not deleted, latest edit first. @param {Recipes} recipes */
@@ -190,12 +218,22 @@ export function usedPhotos(recipes) {
   return new Set(recipeList(recipes).flatMap(photosIn));
 }
 
+/**
+ * Photos that were taken out of a recipe, and that no other recipe uses.
+ * @param {Recipes} recipes
+ */
+export function discardedPhotos(recipes) {
+  const used = usedPhotos(recipes);
+  const removed = new Set(Object.values(recipes).flatMap((recipe) => recipe.removedPhotos));
+  return [...removed].filter((id) => !used.has(id));
+}
+
 /** Every paint in a recipe, once, in the order they are used. @param {RecipeContent} recipe */
 export function paintsIn(recipe) {
   /** @type {Map<string, Ingredient>} */
   const paints = new Map();
   for (const paint of recipe.steps.flatMap((s) => s.colors).flatMap((c) => c.paints)) {
-    const key = `${paint.range}|${paint.name}`;
+    const key = paintKey(paint);
     if (!paints.has(key)) paints.set(key, paint);
   }
   return [...paints.values()];

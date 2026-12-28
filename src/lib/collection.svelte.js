@@ -1,7 +1,8 @@
 /** The paints the visitor owns or wants. */
 import {
-  mergeCollections, paintKey, paintsOn, parseCollection, serializeCollection, withPaint
+  mergeCollections, paintsOn, parseCollection, serializeCollection, withPaint
 } from './collection-data.js';
+import { paintKey } from './paint.js';
 import { savedDocument } from './saved-document.svelte.js';
 
 /**

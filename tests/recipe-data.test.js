@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { mixHex } from '../src/lib/color-utils.js';
 import {
-  colorHex, emptyRecipe, isBlank, mergeRecipes, paintsIn, parseRecipes, recipeList,
+  colorHex, discardedPhotos, emptyRecipe, isBlank, mergeRecipes, paintsIn, parseRecipes, recipeList,
   serializeRecipes, usedPhotos, withRecipe, withoutRecipe
 } from '../src/lib/recipe-data.js';
 
@@ -63,6 +63,7 @@ test('a recipe with broken parts keeps the rest', () => {
     id: 'a',
     createdAt: 1,
     updatedAt: 1,
+    removedPhotos: [],
     name: '',
     notes: '',
     photos: ['ok'],
@@ -76,10 +77,28 @@ test('a recipe with broken parts keeps the rest', () => {
   });
 });
 
-test('steps that share an id are told apart', () => {
+test('steps with a missing or repeated id are told apart', () => {
   const [prime] = recipe().steps;
-  const { a } = withRecipe({}, 'a', recipe({ steps: [prime, prime] }), 1);
-  assert.equal(new Set(a.steps.map((/** @type {any} */ s) => s.id)).size, 2);
+  const steps = [{ ...prime, id: 'step-0' }, { ...prime, id: '' }, { ...prime, id: 'step-0' }, { ...prime, id: 'step-1' }];
+  const { a } = withRecipe({}, 'a', recipe({ steps }), 1);
+  assert.equal(new Set(a.steps.map((/** @type {any} */ s) => s.id)).size, 4);
+});
+
+test('photos taken out of a recipe are discarded, unless another recipe uses them', () => {
+  const both = withRecipe(withRecipe({}, 'a', recipe(), 1), 'b', recipe({ steps: [] }), 1);
+  assert.deepEqual(discardedPhotos(both), []);
+  const edited = withRecipe(both, 'a', recipe({ photos: [], steps: [] }), 2);
+  assert.deepEqual(discardedPhotos(edited), ['cloak']);
+  const deleted = withoutRecipe(edited, 'b', 3);
+  assert.deepEqual(discardedPhotos(parseRecipes(serializeRecipes(deleted))).sort(), ['cloak', 'done']);
+  assert.deepEqual(discardedPhotos(withRecipe(deleted, 'a', recipe(), 4)), []);
+});
+
+test('paints keep the type and finish that they are matched by', () => {
+  const gold = { ...red, finish: 'metallic', type: 'made up' };
+  const steps = [{ id: 's', title: '', notes: '', colors: [{ id: 'c', paints: [gold] }], photos: [] }];
+  const { a } = withRecipe({}, 'a', recipe({ steps }), 1);
+  assert.deepEqual(paintsIn(a), [{ ...red, finish: 'metallic' }]);
 });
 
 test('a file that does not hold recipes is refused, so it is never overwritten', () => {

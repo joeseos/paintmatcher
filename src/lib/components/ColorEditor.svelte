@@ -10,9 +10,9 @@
 
   const isMix = $derived(color.paints.length > 1);
 
-  /** @param {{ range: string, name: string, hex: string | null }} paint */
-  function addToMix({ range, name, hex }) {
-    color.paints.push({ range, name, hex, parts: 1 });
+  /** @param {import('$lib/recipe-data.js').Ingredient} paint */
+  function addToMix(paint) {
+    color.paints.push(paint);
     mixing = false;
   }
 

@@ -6,10 +6,9 @@
   import RecipeMissing from '$lib/components/RecipeMissing.svelte';
   import SaveButtons from '$lib/components/SaveButtons.svelte';
   import SiteHeader from '$lib/components/SiteHeader.svelte';
+  import { matchLink, paintKey } from '$lib/paint.js';
   import { colorHex, paintsIn } from '$lib/recipe-data.js';
   import { recipes } from '$lib/recipes.svelte.js';
-
-  /** @typedef {import('$lib/recipe-data.js').Ingredient} Ingredient */
 
   const id = $derived(page.params.id);
   const recipe = $derived(recipes.get(id));
@@ -20,9 +19,6 @@
   let openPhoto = $state(null);
   /** @type {HTMLDialogElement | undefined} */
   let dialog = $state();
-
-  /** @param {Ingredient} paint */
-  const matchLink = (paint) => `/?${new URLSearchParams({ range: paint.range, name: paint.name })}`;
 
   /** @param {string} photoId @param {string} alt */
   function show(photoId, alt) {
@@ -95,7 +91,7 @@
     {#if paints.length > 0}
       <section class="card">
         <h2>Paints used</h2>
-        {#each paints as paint (paint.range + paint.name)}
+        {#each paints as paint (paintKey(paint))}
           <div class="paint">
             {#if paint.hex !== null}
               <a href={matchLink(paint)} title="Find matches for {paint.name}">
@@ -105,7 +101,7 @@
                   <span class="muted">{paint.range}</span>
                 </span>
               </a>
-              <SaveButtons paint={{ range: paint.range, name: paint.name, hex: paint.hex }} />
+              <SaveButtons {paint} />
             {:else}
               <ColorSwatch hex={null} />
               <span>{paint.name}</span>

@@ -140,7 +140,7 @@ export function getContrastColor(hex) {
   return luminance > 0.5 ? "#111111" : "#FFFFFF";
 }
 
-const TYPE_LABELS = {
+export const TYPE_LABELS = {
   opaque: 'Opaque',
   wash: 'Wash',
   contrast: 'Contrast',
@@ -151,7 +151,7 @@ const TYPE_LABELS = {
   varnish: 'Varnish',
 };
 
-const FINISH_LABELS = {
+export const FINISH_LABELS = {
   standard: '',
   metallic: 'Metallic',
   fluorescent: 'Fluorescent',

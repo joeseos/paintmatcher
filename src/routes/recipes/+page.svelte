@@ -2,8 +2,10 @@
   import ColorSwatch from '$lib/components/ColorSwatch.svelte';
   import Photo from '$lib/components/Photo.svelte';
   import SiteHeader from '$lib/components/SiteHeader.svelte';
+  import StorageWarning from '$lib/components/StorageWarning.svelte';
+  import { paintKey } from '$lib/paint.js';
   import { paintsIn, photosIn } from '$lib/recipe-data.js';
-  import { recipes, recipesDocument } from '$lib/recipes.svelte.js';
+  import { recipes } from '$lib/recipes.svelte.js';
   import { cloud, PROVIDER_NAMES } from '$lib/sync.svelte.js';
 
   let { data } = $props();
@@ -23,9 +25,7 @@
     <a class="button" href="/recipes/new">New recipe</a>
   </div>
 
-  {#if recipesDocument.storageFailed}
-    <p class="problem" role="alert">This browser is not letting the site save anything, so changes will be lost when you close the page.</p>
-  {/if}
+  <StorageWarning />
 
   {#if recipes.list.length > 0}
     <ul>
@@ -45,7 +45,7 @@
               </span>
               {#if paints.length > 0}
                 <span class="swatches">
-                  {#each paints.slice(0, SWATCHES) as paint (paint.range + paint.name)}
+                  {#each paints.slice(0, SWATCHES) as paint (paintKey(paint))}
                     <ColorSwatch hex={paint.hex} size={18} />
                   {/each}
                   {#if paints.length > SWATCHES}<span class="meta">+{paints.length - SWATCHES}</span>{/if}
@@ -151,10 +151,5 @@
   }
   .fine-print a {
     color: var(--fg);
-  }
-
-  .problem {
-    font-size: 13px;
-    color: #facc15;
   }
 </style>

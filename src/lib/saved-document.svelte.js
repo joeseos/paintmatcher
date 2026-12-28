@@ -17,30 +17,44 @@
 export function savedDocument({ storageKey, fileName, parse, serialize, merge }) {
   let entries = $state.raw(/** @type {Record<string, T>} */ ({}));
   let loaded = $state(false);
-  let storageFailed = $state(false);
+  /** @type {'blocked' | 'unreadable' | null} */
+  let problem = $state(null);
 
   /** @type {Set<() => void>} */
   const changeListeners = new Set();
 
-  /** @returns {Record<string, T>} */
-  function readStorage() {
+  /**
+   * Add what is saved in this browser, where another tab may have changed it.
+   * Returns false when it could not be read.
+   */
+  function load() {
+    let text;
     try {
-      const text = localStorage.getItem(storageKey);
-      return text ? parse(text) : {};
+      text = localStorage.getItem(storageKey);
     } catch {
-      return {};
+      problem = 'blocked';
+      return false;
+    }
+    try {
+      if (text) entries = merge(entries, parse(text));
+      problem = null;
+      return true;
+    } catch (e) {
+      console.error(`Could not read ${storageKey}:`, e);
+      problem = 'unreadable';
+      return false;
     }
   }
 
   /** @param {Record<string, T>} changed */
   function store(changed) {
-    // Another tab may have saved something since this one last looked.
-    entries = merge(readStorage(), changed);
+    entries = changed;
+    // What cannot be read must not be overwritten: a newer version may have written it.
+    if (!load()) return;
     try {
       localStorage.setItem(storageKey, serialize(entries));
-      storageFailed = false;
     } catch {
-      storageFailed = true;
+      problem = 'blocked';
     }
   }
 
@@ -58,9 +72,12 @@ export function savedDocument({ storageKey, fileName, parse, serialize, merge })
     get loaded() {
       return loaded;
     },
-    /** True when the browser refused to save, for example in some private windows. */
-    get storageFailed() {
-      return storageFailed;
+    /**
+     * Why changes are not being saved: the browser refuses, for example in some private
+     * windows, or what was saved before cannot be read.
+     */
+    get problem() {
+      return problem;
     },
 
     /** Save a change the visitor made. @param {Record<string, T>} changed */
@@ -82,11 +99,11 @@ export function savedDocument({ storageKey, fileName, parse, serialize, merge })
 
     /** Load the saved copy and follow changes from other tabs. Returns a cleanup function. */
     start() {
-      entries = merge(entries, readStorage());
+      load();
       loaded = true;
       /** @param {StorageEvent} event */
       const onStorage = (event) => {
-        if (event.key === storageKey) entries = merge(entries, readStorage());
+        if (event.key === storageKey) load();
       };
       window.addEventListener('storage', onStorage);
       return () => window.removeEventListener('storage', onStorage);

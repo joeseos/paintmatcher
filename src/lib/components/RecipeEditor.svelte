@@ -3,15 +3,16 @@
   import ColorEditor from '$lib/components/ColorEditor.svelte';
   import PaintPicker from '$lib/components/PaintPicker.svelte';
   import PhotoPicker from '$lib/components/PhotoPicker.svelte';
+  import StorageWarning from '$lib/components/StorageWarning.svelte';
   import { cleanContent, emptyRecipe, emptyStep, isBlank, newId } from '$lib/recipe-data.js';
   import { recipes } from '$lib/recipes.svelte.js';
 
   /**
    * There is no save button. Changes are saved as they are made, because a phone can close
    * the page while the camera is open.
-   * @type {{ id: string, onfirstsave?: () => void }}
+   * @type {{ id: string }}
    */
-  let { id, onfirstsave } = $props();
+  let { id } = $props();
 
   const SAVE_DELAY = 400;
 
@@ -19,24 +20,21 @@
   let savedContent = $state.raw(untrack(() => JSON.stringify(draft)));
   /** The step that a paint is being added to. @type {string | null} */
   let pickingFor = $state(null);
+  let closed = false;
 
   const content = $derived(JSON.stringify(draft));
   const stored = $derived(recipes.get(id));
 
-  /** Returns true when this made a new recipe. */
   function save() {
-    if (content === savedContent) return false;
-    const isNew = !recipes.get(id);
-    if (isNew && isBlank(draft)) return false;
+    if (content === savedContent) return;
+    if (!recipes.get(id) && isBlank(draft)) return;
     savedContent = content;
     recipes.save(id, $state.snapshot(draft));
-    return isNew;
   }
 
   $effect(() => {
     if (content === savedContent) return;
-    // Only here, because the other calls to `save` happen as the visitor leaves the page.
-    const timer = setTimeout(() => save() && onfirstsave?.(), SAVE_DELAY);
+    const timer = setTimeout(save, SAVE_DELAY);
     return () => clearTimeout(timer);
   });
 
@@ -61,8 +59,36 @@
       document.removeEventListener('visibilitychange', onHide);
       window.removeEventListener('pagehide', save);
       save();
+      closed = true;
     };
   });
+
+  /**
+   * The photos of a step, or of the finished miniature when `stepId` is null.
+   * @param {import('$lib/recipe-data.js').RecipeContent} recipe
+   * @param {string | null} stepId
+   */
+  const holder = (recipe, stepId) =>
+    stepId === null ? recipe : recipe.steps.find((step) => step.id === stepId);
+
+  /** @param {string | null} stepId @param {string} photoId */
+  function addPhoto(stepId, photoId) {
+    if (!closed) {
+      holder(draft, stepId)?.photos.push(photoId);
+      return;
+    }
+    // The visitor left while the photo was being added, and may have changed the recipe since.
+    if (recipes.isDeleted(id)) return;
+    const latest = cleanContent(recipes.get(id) ?? $state.snapshot(draft));
+    holder(latest, stepId)?.photos.push(photoId);
+    recipes.save(id, latest);
+  }
+
+  /** @param {string | null} stepId @param {string} photoId */
+  function removePhoto(stepId, photoId) {
+    const from = holder(draft, stepId);
+    if (from) from.photos = from.photos.filter((other) => other !== photoId);
+  }
 
   async function addStep() {
     const step = emptyStep();
@@ -86,15 +112,17 @@
 
   /**
    * @param {import('$lib/recipe-data.js').Step} step
-   * @param {{ range: string, name: string, hex: string | null }} paint
+   * @param {import('$lib/recipe-data.js').Ingredient} paint
    */
-  function addColor(step, { range, name, hex }) {
-    step.colors.push({ id: newId(), paints: [{ range, name, hex, parts: 1 }] });
+  function addColor(step, paint) {
+    step.colors.push({ id: newId(), paints: [paint] });
     pickingFor = null;
   }
 </script>
 
 <div class="editor">
+  <StorageWarning />
+
   <section class="card">
     <label class="field">
       <span>Miniature</span>
@@ -102,7 +130,12 @@
     </label>
     <div class="field">
       <span>Photos of the finished miniature</span>
-      <PhotoPicker bind:ids={draft.photos} label="Finished miniature" />
+      <PhotoPicker
+        ids={draft.photos}
+        label="Finished miniature"
+        onadd={(photoId) => addPhoto(null, photoId)}
+        onremove={(photoId) => removePhoto(null, photoId)}
+      />
     </div>
     <label class="field">
       <span>Notes</span>
@@ -149,7 +182,12 @@
 
       <div class="field">
         <span>Photos</span>
-        <PhotoPicker bind:ids={step.photos} label="Step {index + 1}" />
+        <PhotoPicker
+          ids={step.photos}
+          label="Step {index + 1}"
+          onadd={(photoId) => addPhoto(step.id, photoId)}
+          onremove={(photoId) => removePhoto(step.id, photoId)}
+        />
       </div>
     </section>
   {/each}

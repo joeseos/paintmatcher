@@ -4,7 +4,7 @@
 import { AuthError, ConflictError, cloudStores } from './cloud-files.js';
 import { collectionDocument } from './collection.svelte.js';
 import { photos } from './photos.svelte.js';
-import { usedPhotos } from './recipe-data.js';
+import { discardedPhotos, usedPhotos } from './recipe-data.js';
 import { recipesDocument } from './recipes.svelte.js';
 
 /**
@@ -16,8 +16,6 @@ import { recipesDocument } from './recipes.svelte.js';
 /** @type {Record<string, string>} */
 export const PROVIDER_NAMES = { google: 'Google Drive', dropbox: 'Dropbox' };
 
-const documents = [collectionDocument, recipesDocument];
-
 const CHANGE_DELAY = 1500;
 const REFOCUS_DELAY = 60_000;
 
@@ -26,8 +24,13 @@ const state = $state({ provider: null, status: 'idle' });
 
 /** @type {{ value: string, expiresAt: number } | null} */
 let token = null;
+/** @type {Promise<string> | null} */
+let tokenRequest = null;
+let disconnecting = false;
 /** @type {ReturnType<typeof setTimeout> | undefined} */
 let timer;
+/** There is a change that no sync has picked up yet. */
+let waiting = false;
 let lastSync = 0;
 let running = false;
 let runAgain = false;
@@ -38,8 +41,13 @@ function connectedProvider() {
   return value && value in cloudStores ? value : null;
 }
 
-async function accessToken() {
+function accessToken() {
   if (token && token.expiresAt > Date.now() + 60_000) return token.value;
+  tokenRequest = requestToken();
+  return tokenRequest;
+}
+
+async function requestToken() {
   const response = await fetch('/auth/token', { method: 'POST' });
   if (response.status === 401) throw new AuthError('Not connected');
   if (!response.ok) throw new Error(`Server responded with ${response.status}`);
@@ -60,43 +68,83 @@ async function syncOnce(provider) {
     if (state.provider !== provider) throw new DisconnectedError();
   };
 
-  // Listing the photos before reading the recipes matters. A device saves a recipe before
-  // it uploads the photos, so any photo in this list has its recipe in what we read next.
-  // The other way around, a photo that just arrived could look unused and be removed.
-  const cloudPhotos = await cloud.listPhotos(value);
-
-  for (const document of documents) {
+  /**
+   * @template T
+   * @param {ReturnType<typeof import('./saved-document.svelte.js').savedDocument<T>>} document
+   * @returns the entries that are now both here and in the cloud
+   */
+  async function syncDocument(document) {
     const file = await cloud.read(value, document.fileName);
     // An empty file is what remains if a first upload to Drive was cut off.
     const remote = file?.text.trim() ? document.parse(file.text) : {};
     checkConnected();
     document.mergeIn(remote);
 
-    const text = document.serialize(document.merge(remote, document.entries));
-    if (file && text === document.serialize(remote)) continue;
-    await cloud.write(value, document.fileName, text, file);
+    const entries = document.merge(remote, document.entries);
+    const text = document.serialize(entries);
+    if (!file || text !== document.serialize(remote)) {
+      await cloud.write(value, document.fileName, text, file);
+    }
+    return entries;
   }
 
-  const used = usedPhotos(recipesDocument.entries);
-  const local = await photos.ids();
-  for (const id of used) {
-    const ref = cloudPhotos.get(id);
-    checkConnected();
-    if (ref && !local.has(id)) {
-      await photos.store(id, await cloud.readPhoto(value, ref));
-    } else if (!ref && local.has(id)) {
+  await syncDocument(collectionDocument);
+  const recipes = await syncDocument(recipesDocument);
+  await syncPhotos(cloud, value, recipes, checkConnected);
+}
+
+/**
+ * One photo that fails does not hold up the others.
+ * @param {import('./cloud-files.js').CloudStore} cloud
+ * @param {string} accessToken
+ * @param {import('./recipe-data.js').Recipes} recipes As they are in the cloud. Anything
+ *   changed here since then waits for the next sync.
+ * @param {() => void} checkConnected
+ */
+async function syncPhotos(cloud, accessToken, recipes, checkConnected) {
+  const inCloud = await cloud.listPhotos(accessToken);
+  const inBrowser = await photos.ids();
+  /** @type {unknown} */
+  let failure = null;
+
+  /** @param {string} id @param {boolean} discarded */
+  async function syncPhoto(id, discarded) {
+    const ref = inCloud.get(id);
+    if (discarded) {
+      if (ref) await cloud.removePhoto(accessToken, ref);
+    } else if (ref && !inBrowser.has(id)) {
+      await photos.store(id, await cloud.readPhoto(accessToken, ref));
+    } else if (!ref && inBrowser.has(id)) {
       const photo = await photos.get(id);
-      if (photo) await cloud.writePhoto(value, id, photo);
+      if (photo) await cloud.writePhoto(accessToken, id, photo);
     }
   }
-  for (const [id, ref] of cloudPhotos) {
+
+  const jobs = [
+    ...[...usedPhotos(recipes)].map((id) => ({ id, discarded: false })),
+    ...discardedPhotos(recipes).map((id) => ({ id, discarded: true }))
+  ];
+  for (const { id, discarded } of jobs) {
     checkConnected();
-    if (!used.has(id)) await cloud.removePhoto(value, ref);
+    try {
+      await syncPhoto(id, discarded);
+    } catch (e) {
+      if (e instanceof AuthError) throw e;
+      failure ??= e;
+    }
   }
+  if (failure) throw failure;
 }
 
 async function sync() {
-  const provider = state.provider;
+  if (disconnecting) return;
+  // The visitor may have disconnected or switched to another provider in another tab.
+  const provider = connectedProvider();
+  if (provider !== state.provider) {
+    token = null;
+    state.provider = provider;
+    state.status = 'idle';
+  }
   if (!provider || state.status === 'signed-out') return;
   if (running) {
     runAgain = true;
@@ -104,6 +152,7 @@ async function sync() {
   }
 
   clearTimeout(timer);
+  waiting = false;
   running = true;
   state.status = 'syncing';
   /** @type {SyncStatus} */
@@ -147,11 +196,18 @@ export const cloud = {
 
   async disconnect() {
     clearTimeout(timer);
-    const response = await fetch('/auth/disconnect', { method: 'POST' });
-    if (!response.ok) throw new Error(`Server responded with ${response.status}`);
-    token = null;
-    state.provider = null;
-    state.status = 'idle';
+    disconnecting = true;
+    try {
+      // Its answer would set the cookies again that disconnecting clears.
+      await tokenRequest?.catch(() => {});
+      const response = await fetch('/auth/disconnect', { method: 'POST' });
+      if (!response.ok) throw new Error(`Server responded with ${response.status}`);
+      token = null;
+      state.provider = null;
+      state.status = 'idle';
+    } finally {
+      disconnecting = false;
+    }
   },
 
   /** Sync now, after each change, and when the visitor returns. Returns a cleanup function. */
@@ -159,21 +215,26 @@ export const cloud = {
     state.provider = connectedProvider();
     sync();
 
-    const stopListening = documents.map((document) => document.onChange(() => {
+    const stopListening = [collectionDocument, recipesDocument].map((document) => document.onChange(() => {
       if (!state.provider) return;
+      // Not "synced" any more, and it will be syncing in a moment.
+      if (state.status === 'synced') state.status = 'syncing';
+      waiting = true;
       clearTimeout(timer);
       timer = setTimeout(sync, CHANGE_DELAY);
     }));
-    const onVisible = () => {
-      if (document.visibilityState === 'visible' && Date.now() - lastSync > REFOCUS_DELAY) sync();
+    // Leaving the page may close it, so do not wait any longer to send a change.
+    const onVisibility = () => {
+      const returned = document.visibilityState === 'visible' && Date.now() - lastSync > REFOCUS_DELAY;
+      if (waiting || returned) sync();
     };
-    document.addEventListener('visibilitychange', onVisible);
+    document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('online', sync);
 
     return () => {
       clearTimeout(timer);
       for (const stop of stopListening) stop();
-      document.removeEventListener('visibilitychange', onVisible);
+      document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('online', sync);
     };
   }

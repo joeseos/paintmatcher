@@ -1,7 +1,6 @@
 <script>
+  import StorageWarning from '$lib/components/StorageWarning.svelte';
   import { cloud, PROVIDER_NAMES } from '$lib/sync.svelte.js';
-  import { collectionDocument } from '$lib/collection.svelte.js';
-  import { recipesDocument } from '$lib/recipes.svelte.js';
 
   /** @type {{ providers: string[], connectResult: string | null }} */
   let { providers, connectResult } = $props();
@@ -22,9 +21,7 @@
 </script>
 
 <section class="sync" aria-label="Where your collection is saved">
-  {#if collectionDocument.storageFailed || recipesDocument.storageFailed}
-    <p class="problem" role="alert">This browser is not letting the site save anything, so changes will be lost when you close the page.</p>
-  {/if}
+  <StorageWarning />
 
   {#if cloud.provider}
     <div class="row">
@@ -65,13 +62,13 @@
     <p class="fine-print">
       They are kept as files in your storage. Paint Matcher cannot see your other files.
     </p>
-    {#if connectResult === 'cancelled'}
-      <p class="problem" role="alert">Connecting was cancelled. Nothing has changed.</p>
-    {:else if connectResult === 'failed'}
-      <p class="problem" role="alert">Could not connect. Try again, and allow access to files when asked.</p>
-    {/if}
   {:else}
     <p>Your paints and recipes are saved in this browser.</p>
+  {/if}
+  {#if connectResult === 'cancelled'}
+    <p class="problem" role="alert">Connecting was cancelled. Nothing has changed.</p>
+  {:else if connectResult === 'failed'}
+    <p class="problem" role="alert">Could not connect. Try again, and allow access to files when asked.</p>
   {/if}
 </section>
 

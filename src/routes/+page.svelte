@@ -4,9 +4,10 @@
   import PaintResult from '$lib/components/PaintResult.svelte';
   import SiteHeader from '$lib/components/SiteHeader.svelte';
   import { collection } from '$lib/collection.svelte.js';
-  import { paintKey } from '$lib/collection-data.js';
   import { buildLabCache, findMatches } from '$lib/color-utils.js';
+  import { paintKey } from '$lib/paint.js';
   import { loadPaints, searchPaints } from '$lib/paint-search.js';
+  import { recipes } from '$lib/recipes.svelte.js';
 
   // --- State ---
   /** @type {import('$lib/paint-data.js').Paint[]} */
@@ -40,14 +41,15 @@
     }
   });
 
-  /** Open the paint that a link from the collection page points to. */
+  /** Open the paint that a link from the collection or a recipe points to. */
   function openLinkedPaint() {
     const range = page.url.searchParams.get('range');
     const name = page.url.searchParams.get('name');
     if (!range || !name) return;
     const key = paintKey({ range, name });
     // A saved paint that has left the catalog can still be matched by its saved color.
-    const paint = allPaints.find((p) => paintKey(p) === key) ?? collection.entries[key];
+    const paint =
+      allPaints.find((p) => paintKey(p) === key) ?? collection.entries[key] ?? recipes.findPaint(key);
     if (paint) selectPaint(paint);
   }
 
@@ -123,7 +125,7 @@
 
         {#if showSuggestions}
           <div class="suggestions-dropdown">
-            {#each suggestions as paint (paint.range + paint.name)}
+            {#each suggestions as paint (paintKey(paint))}
               <button class="suggestion-item" onclick={() => selectPaint(paint)}>
                 <span class="suggestion-swatch" style="background-color: #{paint.hex};" aria-hidden="true"></span>
                 <span class="suggestion-name">{paint.name}</span>

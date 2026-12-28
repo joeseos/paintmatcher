@@ -19,10 +19,10 @@ export function searchPaints(paints, query, limit = 8) {
   const norm = normalizeSearch(query);
   const results = [];
   for (const paint of paints) {
+    if (results.length >= limit) break;
     const labels = [paint.range, RANGE_ALIASES[paint.range]].filter(Boolean);
     if (labels.some((label) => normalizeSearch(`${label} ${paint.name}`).includes(norm))) {
       results.push(paint);
-      if (results.length >= limit) break;
     }
   }
   return results;
@@ -31,9 +31,12 @@ export function searchPaints(paints, query, limit = 8) {
 /** @type {Promise<Paint[]> | null} */
 let catalog = null;
 
-/** Every paint the site knows. Fetched once, and again only if that failed. */
+/**
+ * Every paint the site knows. Fetched once for each visit, and again only if that failed.
+ * The browser checks its cached copy first, so that an update of the list shows at once.
+ */
 export function loadPaints() {
-  catalog ??= fetch('/api/paints').then((response) => {
+  catalog ??= fetch('/api/paints', { cache: 'no-cache' }).then((response) => {
     if (!response.ok) throw new Error(`Server responded with ${response.status}`);
     return response.json();
   }).catch((e) => {

@@ -1,6 +1,7 @@
 <script>
   import SaveButtons from '$lib/components/SaveButtons.svelte';
   import { getContrastColor, kindLabel } from '$lib/color-utils.js';
+  import { paintKey } from '$lib/paint.js';
 
   let { paint, matches, query } = $props();
 
@@ -64,7 +65,7 @@
           <span class="section-label {kind}-label">{label}</span>
           <span class="section-count">{items.length}</span>
         </div>
-        {#each items as m (m.paint.range + m.paint.name)}
+        {#each items as m (paintKey(m.paint))}
           <div class="equiv-row">
             <span class="equiv-swatch" style="background-color: #{m.paint.hex};" aria-hidden="true"></span>
             <div class="equiv-info">

@@ -2,15 +2,18 @@
   import { onMount } from 'svelte';
   import ColorSwatch from '$lib/components/ColorSwatch.svelte';
   import { collection } from '$lib/collection.svelte.js';
+  import { copyPaint, paintKey } from '$lib/paint.js';
   import { loadPaints, searchPaints } from '$lib/paint-search.js';
 
   /**
    * @type {{
-   *   onpick: (paint: { range: string, name: string, hex: string | null }) => void,
+   *   onpick: (paint: import('$lib/recipe-data.js').Ingredient) => void,
    *   onclose: () => void
    * }}
    */
   let { onpick, onclose } = $props();
+
+  const MAX_RESULTS = 30;
 
   /** @type {import('$lib/paint-data.js').Paint[]} */
   let allPaints = $state.raw([]);
@@ -34,10 +37,13 @@
   /** What the visitor owns comes first, and is offered before they type anything. */
   const results = $derived.by(() => {
     if (!typed) return collection.owned;
-    const owned = searchPaints(collection.owned, typed);
-    const others = searchPaints(allPaints, typed, 20)
-      .filter((paint) => collection.listOf(paint) !== 'owned');
-    return [...owned, ...others].slice(0, 20);
+    const owned = searchPaints(collection.owned, typed, MAX_RESULTS);
+    const others = searchPaints(
+      allPaints.filter((paint) => collection.listOf(paint) !== 'owned'),
+      typed,
+      MAX_RESULTS - owned.length
+    );
+    return [...owned, ...others];
   });
 
   /** @param {KeyboardEvent} event */
@@ -65,8 +71,8 @@
     {#if !typed && results.length > 0}
       <p class="hint">My paints</p>
     {/if}
-    {#each results as paint (paint.range + paint.name)}
-      <button class="result" onclick={() => onpick(paint)}>
+    {#each results as paint (paintKey(paint))}
+      <button class="result" onclick={() => onpick({ ...copyPaint(paint), parts: 1 })}>
         <ColorSwatch hex={paint.hex} size={18} />
         <span class="name">{paint.name}</span>
         <span class="range">
@@ -75,7 +81,7 @@
       </button>
     {/each}
     {#if typed}
-      <button class="result" onclick={() => onpick({ range: '', name: typed, hex: null })}>
+      <button class="result" onclick={() => onpick({ range: '', name: typed, hex: null, parts: 1 })}>
         <ColorSwatch hex={null} size={18} />
         <span class="name">Add “{typed}” as written</span>
         <span class="range">Primer, medium, other</span>

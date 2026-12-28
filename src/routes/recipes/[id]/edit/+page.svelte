@@ -6,20 +6,23 @@
   import { recipes } from '$lib/recipes.svelte.js';
 
   const id = $derived(page.params.id);
+  const exists = $derived(recipes.get(id) !== null);
+  const isNew = $derived(page.url.searchParams.has('new'));
+  const title = $derived(isNew ? 'New recipe' : 'Edit recipe');
 </script>
 
 <svelte:head>
-  <title>Edit recipe | Paint Matcher</title>
+  <title>{title} | Paint Matcher</title>
 </svelte:head>
 
 <SiteHeader />
 
 <main>
-  {#if recipes.get(id)}
+  {#if recipes.loaded && (exists || (isNew && !recipes.isDeleted(id)))}
     <div class="heading">
-      <h1>Edit recipe</h1>
+      <h1>{title}</h1>
       <span class="hint">Saved as you go</span>
-      <a class="button" href="/recipes/{id}">Done</a>
+      <a class="button" href={exists ? `/recipes/${id}` : '/recipes'}>Done</a>
     </div>
     {#key id}
       <RecipeEditor {id} />

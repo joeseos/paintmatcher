@@ -23,7 +23,7 @@
     If you choose to connect Dropbox or Google Drive, your paints, recipes and photos are also copied to
     your own storage there. They go straight from your device to Dropbox or Google, whose own privacy
     policies apply. Paint Matcher can only open the files that it made. The access is kept on your device,
-    and you can end it with Disconnect on the My paints page. The files stay in your storage until you delete them.
+    and you can end it with Disconnect on the settings page. The files stay in your storage until you delete them.
   </p>
 
   <h2>Camera and pictures</h2>

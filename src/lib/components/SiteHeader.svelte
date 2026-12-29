@@ -34,6 +34,12 @@
         {/each}
       </nav>
     {/if}
+    <a class="settings" href="/settings" aria-label="Settings" title="Settings" aria-current={page.url.pathname === '/settings' ? 'page' : undefined}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-2.88-1.2l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 3.09 14H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.3-2.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.88 1.2l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </a>
   </div>
 </header>
 
@@ -59,7 +65,6 @@
     padding: 16px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 14px;
   }
 
@@ -67,6 +72,7 @@
     display: flex;
     align-items: center;
     gap: 14px;
+    flex: 1;
     min-width: 0;
     color: inherit;
     text-decoration: none;
@@ -139,6 +145,22 @@
     color: var(--fg);
   }
 
+  .settings {
+    display: flex;
+    padding: 9px;
+    border-radius: var(--radius-sm);
+    color: var(--fg-muted);
+  }
+  @media (hover: hover) {
+    .settings:hover {
+      background: var(--bg-hover);
+    }
+  }
+  .settings[aria-current] {
+    background: var(--bg-hover);
+    color: var(--fg);
+  }
+
   .nav-count {
     font-family: var(--font-mono);
     font-size: 11px;
@@ -153,10 +175,14 @@
 
   @media (max-width: 640px) {
     .header-inner {
-      flex-direction: column;
-      align-items: stretch;
+      flex-wrap: wrap;
       gap: 10px;
       padding: 12px 16px 8px;
+    }
+    /* The tabs get a row of their own, below the name and the settings. */
+    nav {
+      order: 1;
+      width: 100%;
     }
     .nav-link {
       flex: 1;

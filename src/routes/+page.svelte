@@ -1,13 +1,21 @@
+<script module>
+  /** The paint opened last, to return to from another page. @type {import('$lib/paint-data.js').Paint | null} */
+  let lastPaint = null;
+</script>
+
 <script>
   import { onMount } from 'svelte';
   import { page } from '$app/state';
+  import { BRANDS, brandOf } from '$lib/brands.js';
   import PaintResult from '$lib/components/PaintResult.svelte';
+  import Switch from '$lib/components/Switch.svelte';
   import XIcon from '$lib/components/XIcon.svelte';
   import { collection } from '$lib/collection.svelte.js';
   import { buildLabCache, findMatches } from '$lib/color-utils.js';
   import { paintKey } from '$lib/paint.js';
   import { loadPaints, searchPaints } from '$lib/paint-search.js';
   import { recipes } from '$lib/recipes.svelte.js';
+  import { settings } from '$lib/settings.svelte.js';
 
   // --- State ---
   /** @type {import('$lib/paint-data.js').Paint[]} */
@@ -27,7 +35,17 @@
   let sameGroup = $state(true);
 
   const labCache = $derived(buildLabCache(allPaints));
-  const matches = $derived(selectedPaint ? findMatches(selectedPaint, allPaints, labCache, { sameGroup }) : []);
+
+  /** The brands to look for matches in, which can be fewer than the visitor chose. */
+  const skippedBrands = $derived(
+    selectedPaint && !settings.sameBrand
+      ? [...settings.hiddenBrands, brandOf(selectedPaint.range)]
+      : settings.hiddenBrands
+  );
+  const brandCount = $derived(BRANDS.filter((brand) => !skippedBrands.includes(brand)).length);
+  const candidates = $derived(allPaints.filter((paint) => !skippedBrands.includes(brandOf(paint.range))));
+
+  const matches = $derived(selectedPaint ? findMatches(selectedPaint, candidates, labCache, { sameGroup }) : []);
   const equivalentCount = $derived(matches.filter((m) => m.quality !== 'poor').length);
 
   // --- Load data ---
@@ -45,11 +63,14 @@
     }
   }
 
-  /** Open the paint that a link from the collection or a recipe points to. */
+  /** Open the paint that a link from the collection or a recipe points to, or else the last one. */
   function openLinkedPaint() {
     const range = page.url.searchParams.get('range');
     const name = page.url.searchParams.get('name');
-    if (!range || !name) return;
+    if (!range || !name) {
+      if (lastPaint) selectPaint(lastPaint);
+      return;
+    }
     const key = paintKey({ range, name });
     // A saved paint that has left the catalog can still be matched by its saved color.
     const paint =
@@ -71,6 +92,7 @@
     query = paint.name;
     selectedName = paint.name;
     selectedPaint = paint;
+    lastPaint = paint;
     isFocused = false;
     inputRef?.blur();
   }
@@ -78,6 +100,7 @@
   function clearQuery() {
     query = '';
     selectedPaint = null;
+    lastPaint = null;
     selectedName = '';
     inputRef?.focus();
   }
@@ -148,10 +171,12 @@
       <p class="result-count">
         {equivalentCount} equivalent{equivalentCount !== 1 ? 's' : ''} found for <strong>{selectedPaint.name}</strong>
       </p>
-      <label class="group-switch">
-        <input type="checkbox" role="switch" bind:checked={sameGroup} />
-        Only show paints of the same type and finish
-      </label>
+      <div class="filters">
+        <Switch bind:checked={sameGroup}>Only show paints of the same type and finish</Switch>
+        {#if brandCount < BRANDS.length}
+          <p>Showing matches from {brandCount} of {BRANDS.length} brands. <a href="/settings">Change</a></p>
+        {/if}
+      </div>
       <div class="results-list">
         <PaintResult paint={selectedPaint} {matches} query={selectedName} />
       </div>
@@ -299,48 +324,17 @@
     padding-left: 4px;
   }
 
-  .group-switch {
+  .filters {
     display: flex;
-    align-items: center;
-    gap: 10px;
+    flex-direction: column;
+    gap: 12px;
     margin-bottom: 16px;
     padding-left: 4px;
     font-size: 13px;
+    color: var(--fg-muted);
+  }
+  .filters a {
     color: var(--fg);
-    cursor: pointer;
-  }
-
-  .group-switch input {
-    appearance: none;
-    position: relative;
-    width: 34px;
-    height: 20px;
-    flex-shrink: 0;
-    border-radius: 10px;
-    background: var(--border);
-    cursor: pointer;
-    transition: background-color 0.15s;
-  }
-  .group-switch input::after {
-    content: '';
-    position: absolute;
-    top: 3px;
-    left: 3px;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: var(--fg);
-    transition: transform 0.15s;
-  }
-  .group-switch input:checked {
-    background: #15803d;
-  }
-  .group-switch input:checked::after {
-    transform: translateX(14px);
-  }
-  .group-switch input:focus-visible {
-    outline: 2px solid var(--fg);
-    outline-offset: 2px;
   }
 
   .results-list {

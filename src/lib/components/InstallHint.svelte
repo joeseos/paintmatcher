@@ -34,7 +34,7 @@
 <svelte:window onbeforeinstallprompt={keepOffer} onappinstalled={() => (offer = null)} />
 
 {#if offer}
-  <button onclick={install}>Install Paint Matcher as an app</button>
+  <button class="button" onclick={install}>Install Paint Matcher as an app</button>
 {:else if onIphone}
   <p>
     To install Paint Matcher as an app, open the Share menu and choose <strong>Add to Home Screen</strong>.
@@ -47,15 +47,6 @@
 <style>
   button {
     margin-top: 16px;
-    padding: 8px 14px;
-    border: 1px solid var(--ring);
-    border-radius: var(--radius-sm);
-    background: var(--bg-hover);
-    font-size: 13px;
-    font-weight: 500;
-  }
-  button:hover {
-    border-color: var(--fg-muted);
   }
 
   p {

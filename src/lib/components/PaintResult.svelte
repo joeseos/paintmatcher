@@ -1,28 +1,36 @@
 <script>
+  import ColorSwatch from '$lib/components/ColorSwatch.svelte';
   import SaveButtons from '$lib/components/SaveButtons.svelte';
   import { getContrastColor, kindLabel } from '$lib/color-utils.js';
   import { paintKey } from '$lib/paint.js';
 
+  /**
+   * @type {{
+   *   paint: import('$lib/paint-data.js').Paint,
+   *   matches: import('$lib/color-utils.js').PaintMatch[],
+   *   query: string
+   * }}
+   */
   let { paint, matches, query } = $props();
 
   let copiedHex = $state(false);
 
-  /** Split a name around the part that matches the search. */
+  /** Split a name around the part that matches the search. @param {string} name @param {string} q */
   function splitName(name, q) {
-    const norm = (q ?? '').toLowerCase().trim();
+    const norm = q.toLowerCase().trim();
     const idx = norm ? name.toLowerCase().indexOf(norm) : -1;
     if (idx === -1) return { before: name, match: '', after: '' };
     const end = idx + norm.length;
     return { before: name.slice(0, idx), match: name.slice(idx, end), after: name.slice(end) };
   }
 
-  async function copyHex(hex) {
+  async function copyHex() {
     try {
-      await navigator.clipboard.writeText(`#${hex}`);
+      await navigator.clipboard.writeText(`#${paint.hex}`);
       copiedHex = true;
       setTimeout(() => copiedHex = false, 2000);
     } catch {
-      // fallback
+      // The browser refused. The button still shows the hex.
     }
   }
 
@@ -44,7 +52,7 @@
       <span class="header-range">{paint.range} · {kindLabel(paint)}</span>
     </div>
     <div class="header-actions">
-      <button class="copy-btn" onclick={() => copyHex(paint.hex)} style="color: {textColor};" aria-label="Copy hex code #{paint.hex}">
+      <button class="copy-btn" onclick={copyHex} style="color: {textColor};" aria-label="Copy hex code #{paint.hex}">
         {#if copiedHex}
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
           <span>Copied</span>
@@ -58,7 +66,7 @@
   </div>
 
   <!-- Match sections -->
-  {#snippet section(label, kind, items)}
+  {#snippet section(/** @type {string} */ label, /** @type {'match' | 'near' | 'far'} */ kind, /** @type {typeof matches} */ items)}
     {#if items.length > 0}
       <div class="match-section">
         <div class="section-header">
@@ -67,7 +75,7 @@
         </div>
         {#each items as m (paintKey(m.paint))}
           <div class="equiv-row">
-            <span class="equiv-swatch" style="background-color: #{m.paint.hex};" aria-hidden="true"></span>
+            <ColorSwatch hex={m.paint.hex} />
             <div class="equiv-info">
               <span class="equiv-name">{m.paint.name}</span>
               <span class="equiv-range">{m.paint.range} · {kindLabel(m.paint)}</span>
@@ -187,11 +195,11 @@
   }
 
   .match-label {
-    color: #4ade80;
+    color: var(--good);
   }
 
   .near-label {
-    color: #facc15;
+    color: var(--warning);
   }
 
   .far-label {
@@ -212,14 +220,6 @@
   }
   .equiv-row:hover {
     background-color: var(--bg-hover);
-  }
-
-  .equiv-swatch {
-    width: 28px;
-    height: 28px;
-    border-radius: 6px;
-    flex-shrink: 0;
-    border: 1px solid var(--border);
   }
 
   .equiv-info {
@@ -267,12 +267,12 @@
   }
 
   .match-badge {
-    color: #4ade80;
+    color: var(--good);
     background: rgba(74, 222, 128, 0.1);
   }
 
   .near-badge {
-    color: #facc15;
+    color: var(--warning);
     background: rgba(250, 204, 21, 0.1);
   }
 

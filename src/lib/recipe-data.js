@@ -26,7 +26,7 @@ import { mixHex } from './color-utils.js';
 import { changeTime, mergeLatest } from './merge.js';
 import { copyPaint, isHex, paintKey } from './paint.js';
 
-export const FILE_VERSION = 1;
+const FILE_VERSION = 1;
 export const MAX_PARTS = 99;
 
 /** Ids end up in file names, so nothing else is let through. @param {unknown} value */
@@ -200,13 +200,13 @@ export function recipeList(recipes) {
     .sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
+/** @param {Step} step */
+export const isBlankStep = ({ title, notes, colors, photos }) =>
+  !title.trim() && !notes.trim() && !colors.length && !photos.length;
+
 /** Whether nothing has been filled in yet. @param {RecipeContent} content */
-export function isBlank({ name, notes, photos, steps }) {
-  return (
-    !name.trim() && !notes.trim() && !photos.length &&
-    steps.every((s) => !s.title.trim() && !s.notes.trim() && !s.colors.length && !s.photos.length)
-  );
-}
+export const isBlank = ({ name, notes, photos, steps }) =>
+  !name.trim() && !notes.trim() && !photos.length && steps.every(isBlankStep);
 
 /** Every photo in a recipe: the finished miniature first, then step by step. @param {RecipeContent} recipe */
 export function photosIn(recipe) {

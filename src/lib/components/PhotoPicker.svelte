@@ -1,5 +1,6 @@
 <script>
   import Photo from '$lib/components/Photo.svelte';
+  import XIcon from '$lib/components/XIcon.svelte';
   import { photos, UnreadablePhotoError } from '$lib/photos.svelte.js';
 
   /**
@@ -44,7 +45,7 @@
     <div class="photo">
       <Photo {id} alt="{label}, photo {index + 1}" />
       <button onclick={() => remove(id)} aria-label="Remove photo {index + 1}" title="Remove photo">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        <XIcon size={14} strokeWidth={2.5} />
       </button>
     </div>
   {/each}
@@ -116,7 +117,7 @@
 
   .problem {
     margin-top: 8px;
-    color: #facc15;
+    color: var(--warning);
     font-size: 13px;
   }
 </style>

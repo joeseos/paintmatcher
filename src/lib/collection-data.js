@@ -17,7 +17,7 @@
 import { changeTime, mergeLatest } from './merge.js';
 import { copyPaint, isHex, paintKey } from './paint.js';
 
-export const FILE_VERSION = 1;
+const FILE_VERSION = 1;
 
 /**
  * @param {unknown} value

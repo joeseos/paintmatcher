@@ -1,6 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   import { page } from '$app/state';
+  import ColorSwatch from '$lib/components/ColorSwatch.svelte';
   import SaveButtons from '$lib/components/SaveButtons.svelte';
   import SyncPanel from '$lib/components/SyncPanel.svelte';
   import { collection } from '$lib/collection.svelte.js';
@@ -59,7 +60,7 @@
       {#each paints as paint (paint.name)}
         <div class="row">
           <a class="paint" href={matchLink(paint)} title="Find matches for {paint.name}">
-            <span class="swatch" style="background-color: #{paint.hex};" aria-hidden="true"></span>
+            <ColorSwatch hex={paint.hex} />
             <span class="name">{paint.name}</span>
           </a>
           <SaveButtons {paint} removable />
@@ -183,14 +184,6 @@
   .paint:hover .name {
     text-decoration: underline;
     text-underline-offset: 3px;
-  }
-
-  .swatch {
-    width: 28px;
-    height: 28px;
-    border-radius: 6px;
-    flex-shrink: 0;
-    border: 1px solid var(--border);
   }
 
   .name {

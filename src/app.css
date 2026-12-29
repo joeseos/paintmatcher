@@ -10,6 +10,8 @@
   --fg-subtle: #52545e;
   --border: #2a2b35;
   --ring: #3d3f4d;
+  --good: #4ade80;
+  --warning: #facc15;
   --font-sans: 'Inter Variable', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono Variable', monospace;
   --radius: 12px;
@@ -85,6 +87,26 @@ button {
   background: none;
   font-family: inherit;
   color: inherit;
+}
+
+.button {
+  padding: 8px 14px;
+  border: 1px solid var(--ring);
+  border-radius: var(--radius-sm);
+  background: var(--bg-hover);
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.button:hover {
+  border-color: var(--fg-muted);
+}
+.button.quiet {
+  background: none;
+  border-color: var(--border);
+  color: var(--fg-muted);
 }
 
 /* Scrollbar styling */

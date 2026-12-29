@@ -4,12 +4,15 @@
   import ColorSwatch from '$lib/components/ColorSwatch.svelte';
   import SaveButtons from '$lib/components/SaveButtons.svelte';
   import SyncPanel from '$lib/components/SyncPanel.svelte';
+  import { COLOR_FAMILIES, colorFamily } from '$lib/color-families.js';
   import { collection } from '$lib/collection.svelte.js';
   import { matchLink } from '$lib/paint.js';
 
   /** @type {'owned' | 'wishlist'} */
   let tab = $state('owned');
   let scanning = $state(false);
+  /** @type {import('$lib/color-families.js').ColorFamily | null} */
+  let chosenFamily = $state(null);
 
   onMount(() => {
     // From the shortcut on the icon of the installed site (see manifest.webmanifest).
@@ -21,10 +24,23 @@
     { id: /** @type {const} */ ('wishlist'), label: 'Wish list', count: collection.wishlist.length }
   ]);
 
+  const listed = $derived(collection[tab]);
+
+  /** The colors on this list, with their paints. Colors without any paint are not offered. */
+  const families = $derived(
+    COLOR_FAMILIES.map((family) => ({
+      ...family,
+      paints: listed.filter((paint) => colorFamily(paint) === family.id)
+    })).filter(({ paints }) => paints.length > 0)
+  );
+
+  /** Nothing is filtered when the other list, or this one after a removal, lacks the color. */
+  const family = $derived(families.find(({ id }) => id === chosenFamily));
+
   const groups = $derived.by(() => {
     /** @type {Map<string, import('$lib/paint-data.js').Paint[]>} */
     const byRange = new Map();
-    for (const paint of collection[tab]) {
+    for (const paint of family?.paints ?? listed) {
       byRange.set(paint.range, [...(byRange.get(paint.range) ?? []), paint]);
     }
     return [...byRange];
@@ -53,6 +69,22 @@
       </button>
     {/each}
   </div>
+
+  {#if families.length > 1}
+    <div class="filters" role="group" aria-label="Filter by color">
+      <button class="filter" aria-pressed={!family} onclick={() => (chosenFamily = null)}>All</button>
+      {#each families as { id, label, hex, paints } (id)}
+        <button
+          class="filter"
+          aria-pressed={family?.id === id}
+          onclick={() => (chosenFamily = family?.id === id ? null : id)}
+        >
+          <span class="dot" style="background-color: #{hex};" aria-hidden="true"></span>
+          {label} <span class="count">{paints.length}</span>
+        </button>
+      {/each}
+    </div>
+  {/if}
 
   {#each groups as [range, paints] (range)}
     <section class="group">
@@ -146,6 +178,53 @@
     font-family: var(--font-mono);
     font-size: 11px;
     color: var(--fg-muted);
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .filter {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .filter:hover {
+    background: var(--bg-hover);
+  }
+  .filter[aria-pressed='true'] {
+    background: var(--bg-hover);
+    border-color: var(--fg);
+  }
+
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1px solid var(--ring);
+  }
+
+  /* One row that scrolls sideways, up to the edges of the screen. */
+  @media (max-width: 640px) {
+    .filters {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      margin: 0 -16px;
+      padding: 0 16px;
+      scrollbar-width: none;
+    }
+    .filter {
+      padding: 9px 14px;
+    }
   }
 
   .group {

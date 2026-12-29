@@ -15,6 +15,7 @@
   <p>
     They are saved on your own device: in the app, or in your browser if you use the website. To
     delete them, remove them in Paint Matcher, delete the app, or clear the website's data in your browser.
+    A PDF of a recipe is made on your device too, and only goes where you send it.
   </p>
 
   <h2>Cloud storage</h2>

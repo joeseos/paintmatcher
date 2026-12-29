@@ -5,6 +5,8 @@
 import { goto } from '$app/navigation';
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
+import { Directory, Filesystem } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
 
 /** Connect the app to the phone. Returns a cleanup function. */
 export function startApp() {
@@ -32,3 +34,24 @@ export const openBrowser = (url) => Browser.open({ url });
 
 /** Android closes it by itself when the app opens again, and has no way to ask for it. */
 const closeBrowser = () => Browser.close().catch(() => {});
+
+/**
+ * Open the phone's Share menu. It only takes files that are on the phone, so this first saves
+ * the file where the phone clears it by itself.
+ * @param {File} file
+ */
+export async function shareFile(file) {
+  /** @type {string} */
+  const data = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    // Only the data itself, without "data:application/pdf;base64," before it.
+    reader.onload = () => resolve(String(reader.result).split(',')[1]);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+  const { uri } = await Filesystem.writeFile({ path: file.name, data, directory: Directory.Cache });
+  await Share.share({ files: [uri] }).catch((e) => {
+    // The visitor closed the menu.
+    if (e.message !== 'Share canceled') throw e;
+  });
+}

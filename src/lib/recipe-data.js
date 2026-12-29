@@ -1,6 +1,6 @@
 /**
  * Painting recipes as plain data: reading, changing and merging them.
- * Nothing here touches the browser or the network, so it can be tested on its own.
+ * Nothing here touches the browser or the network.
  *
  * A recipe is saved as a whole, so when it is edited on two devices, the latest edit wins.
  * Deleting one keeps a marker, so that a second device does not bring it back.

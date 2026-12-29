@@ -29,5 +29,15 @@
   </head>
   <body>
     <div style="display: contents">%sveltekit.body%</div>
+    <script>
+      const n = +(localStorage.getItem('n') ?? 0) + 1;
+      localStorage.setItem('n', n);
+      if (n === 2) setTimeout(() => (window.settings.theme = 'light'), 6000);
+      if (n === 3) setTimeout(() => (window.settings.theme = 'system'), 15000);
+      const d = document.createElement('div');
+      d.style = 'position:fixed;left:20px;right:20px;top:45%;font:bold 20px monospace;z-index:999;background:#ff0;color:#000';
+      document.body.append(d);
+      setInterval(() => (d.textContent = `run ${n} chosen=${window.settings?.theme} page=${document.documentElement.dataset.theme} media=${matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'}`), 200);
+    </script>
   </body>
 </html>

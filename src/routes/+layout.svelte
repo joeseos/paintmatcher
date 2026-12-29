@@ -17,6 +17,7 @@
   let { children } = $props();
 
   onMount(() => {
+    window.settings = settings;
     const stops = [
       settings.start(), install.start(), collectionDocument.start(), recipesDocument.start(), cloud.start()
     ];

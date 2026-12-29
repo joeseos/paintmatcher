@@ -6,5 +6,7 @@
   "assets": {
     "directory": "./build",
     "not_found_handling": "404-page"
-  }
+  },
+  // Pull requests get a preview, which needs this block even when it is empty.
+  "previews": {}
 }

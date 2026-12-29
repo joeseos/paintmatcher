@@ -5,6 +5,7 @@
  * are then divided over the pages, and drawn. Sizes are in points, like in the PDF.
  */
 import { COFFEE_URL, SITE_URL } from './app.js';
+import { COFFEE_ICON } from './coffee-icon.js';
 import { matchLink } from './paint.js';
 import { writePdf } from './pdf.js';
 import { photos } from './photos.svelte.js';
@@ -71,6 +72,8 @@ const PHOTOS_PER_ROW = 3;
 const PHOTO_HEIGHT = 220;
 const COVER_HEIGHT = 330;
 const SWATCH = 26;
+/** The colors of a step stay on one page, unless there are more than this. */
+const COLORS_KEPT_TOGETHER = 8;
 
 /** Break text into lines that fit. @param {CanvasRenderingContext2D} context @param {Run[]} runs @param {number} width */
 function wrap(context, runs, width) {
@@ -163,16 +166,6 @@ function drawLogo(context, logo, x, y, size) {
   context.restore();
 }
 
-/** Every color of the recipe side by side. @param {CanvasRenderingContext2D} context @param {string[]} palette @param {number} y @param {number} height */
-function drawPalette(context, palette, y, height) {
-  palette.forEach((hex, index) => {
-    // Whole pixels, so that no line shows between two colors.
-    const [left, right] = [index, index + 1].map((n) => Math.round((n / palette.length) * PAGE.width * SCALE) / SCALE);
-    context.fillStyle = `#${hex}`;
-    context.fillRect(left, y, right - left, height);
-  });
-}
-
 /** Photos that are not on this device are left out. @param {Recipe} recipe @returns {Promise<Map<string, Photo>>} */
 async function loadPhotos(recipe) {
   const loaded = new Map();
@@ -247,7 +240,6 @@ function recipeBlocks(context, recipe, loaded) {
   /** @param {string} text */
   function addHeading(text) {
     const lines = wrap(context, [{ text, style: STYLES.heading }], WIDTH);
-    // The header of the first page is already a line above it.
     const isFirst = blocks.length === 0;
     blocks.push({
       height: 14 + linesHeight(lines),
@@ -255,14 +247,15 @@ function recipeBlocks(context, recipe, loaded) {
       withNext: true,
       draw({ context }, y) {
         context.fillStyle = RULE;
-        if (!isFirst) context.fillRect(MARGIN, y, WIDTH, 0.75);
+        // It separates a step from what is above it, so not at the top of a page.
+        if (!isFirst && y > TOP) context.fillRect(MARGIN, y, WIDTH, 0.75);
         drawLines(context, lines, MARGIN, y + 14);
       }
     });
   }
 
-  /** @param {import('./recipe-data.js').Color} color @param {number | null} number */
-  function addColor(color, number) {
+  /** @param {import('./recipe-data.js').Color} color @param {number | null} number @param {boolean} withNext */
+  function addColor(color, number, withNext) {
     /** @type {Run[]} */
     const runs = [];
     if (color.title.trim()) runs.push({ text: `${color.title.trim()}\n`, style: STYLES.strong });
@@ -280,6 +273,7 @@ function recipeBlocks(context, recipe, loaded) {
     blocks.push({
       height,
       gap: 11,
+      withNext,
       draw({ context }, y) {
         const middle = y + height / 2;
         if (number !== null) drawText(context, String(number), STYLES.number, MARGIN, middle + 3.5);
@@ -316,7 +310,11 @@ function recipeBlocks(context, recipe, loaded) {
   addNotes(recipe.notes);
   recipe.steps.forEach((step, index) => {
     addHeading(stepName(step, index));
-    step.colors.forEach((color, colorIndex) => addColor(color, step.colors.length > 1 ? colorIndex + 1 : null));
+    const { length } = step.colors;
+    step.colors.forEach((color, colorIndex) => {
+      const withNext = length <= COLORS_KEPT_TOGETHER && colorIndex < length - 1;
+      addColor(color, length > 1 ? colorIndex + 1 : null, withNext);
+    });
     addNotes(step.notes);
     addPhotos(step.photos, PHOTO_HEIGHT);
   });
@@ -330,7 +328,8 @@ function recipeBlocks(context, recipe, loaded) {
 /** The end of the PDF: where it was made, and how to support that. @param {ImageBitmap} logo @returns {Block} */
 function closingBlock(logo) {
   const height = 76;
-  const button = { width: 164, height: 44 };
+  const button = { width: 182, height: 46 };
+  const cup = 28;
   return {
     height,
     gap: 30,
@@ -348,9 +347,15 @@ function closingBlock(logo) {
       roundedPath(context, [x, top, button.width, button.height], 10);
       context.fillStyle = COFFEE_YELLOW;
       context.fill();
-      const center = x + button.width / 2;
-      drawText(context, 'Buy me a coffee', STYLES.coffee, center, middle - 2, 'center');
-      drawText(context, bareAddress(COFFEE_URL), STYLES.coffeeLink, center, middle + 12, 'center');
+      context.save();
+      context.translate(x + 12, middle - cup / 2);
+      context.scale(cup / 24, cup / 24);
+      context.fillStyle = DARK;
+      context.fill(new Path2D(COFFEE_ICON));
+      context.restore();
+      const textLeft = x + 12 + cup + 8;
+      drawText(context, 'Buy me a coffee', STYLES.coffee, textLeft, middle - 2);
+      drawText(context, bareAddress(COFFEE_URL), STYLES.coffeeLink, textLeft, middle + 12);
       links.push(
         { x: MARGIN, y, width: x - MARGIN, height, url: SITE_URL },
         { x, y: top, ...button, url: COFFEE_URL }
@@ -414,13 +419,8 @@ export async function recipePdf(recipe) {
   const titleLines = wrap(context, [{ text: name, style: STYLES.title }], WIDTH);
   const titleTop = 92;
   const headerHeight = titleTop + linesHeight(titleLines) + 22;
-  const palette = [...new Set(paintsIn(recipe).flatMap(({ hex }) => hex ?? []))];
-  const paletteHeight = palette.length > 0 ? 10 : 0;
 
-  const pages = paginate(
-    [...recipeBlocks(context, recipe, loaded), closingBlock(logo)],
-    headerHeight + paletteHeight + 10
-  );
+  const pages = paginate([...recipeBlocks(context, recipe, loaded), closingBlock(logo)], headerHeight + 10);
 
   const drawn = [];
   for (const [index, blocks] of pages.entries()) {
@@ -437,9 +437,6 @@ export async function recipePdf(recipe) {
       drawText(context, bareAddress(SITE_URL), STYLES.brandLink, MARGIN + WIDTH, 50, 'right');
       paper.links.push({ x: MARGIN, y: 26, width: WIDTH, height: 40, url: SITE_URL });
       drawLines(context, titleLines, MARGIN, titleTop);
-      drawPalette(context, palette, headerHeight, paletteHeight);
-    } else {
-      drawPalette(context, palette, 0, paletteHeight);
     }
 
     for (const { block, y } of blocks) await block.draw(paper, y);

@@ -198,8 +198,11 @@
     font-weight: 500;
     white-space: nowrap;
   }
-  .filter:hover {
-    background: var(--bg-hover);
+  /* Phones keep the last thing touched in :hover, and it would then look selected too. */
+  @media (hover: hover) {
+    .filter:hover {
+      background: var(--bg-hover);
+    }
   }
   .filter[aria-pressed='true'] {
     background: var(--bg-hover);

@@ -128,8 +128,11 @@
     text-decoration: none;
     white-space: nowrap;
   }
-  .nav-link:hover {
-    background: var(--bg-hover);
+  /* Phones keep the last thing touched in :hover, and it would then look selected too. */
+  @media (hover: hover) {
+    .nav-link:hover {
+      background: var(--bg-hover);
+    }
   }
   .nav-link[aria-current] {
     background: var(--bg-hover);

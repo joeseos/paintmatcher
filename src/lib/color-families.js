@@ -1,5 +1,5 @@
 /** Sorting paints into the color groups that painters talk about, such as "greens". */
-import { hexToRgb, rgbToLab } from './color-utils.js';
+import { hexToLab, hexToRgb } from './color-utils.js';
 
 /**
  * In the order they are offered, with a typical color for the dot next to the name.
@@ -42,10 +42,9 @@ function hueOf({ r, g, b }) {
 export function colorFamily({ hex, finish }) {
   if (finish === 'metallic') return 'metallic';
 
-  const rgb = hexToRgb(hex);
-  const { L: lightness, a, b } = rgbToLab(rgb);
+  const { L: lightness, a, b } = hexToLab(hex);
   const strength = Math.hypot(a, b);
-  const hue = hueOf(rgb);
+  const hue = hueOf(hexToRgb(hex));
 
   if (lightness < 8) return 'black';
   if (strength < 8) {

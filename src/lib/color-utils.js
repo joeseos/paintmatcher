@@ -7,7 +7,7 @@
  * @param {string} hex - e.g. "FF0000"
  * @returns {{ r: number, g: number, b: number }}
  */
-function hexToRgb(hex) {
+export function hexToRgb(hex) {
   return {
     r: parseInt(hex.slice(0, 2), 16),
     g: parseInt(hex.slice(2, 4), 16),
@@ -25,7 +25,7 @@ function toLinear(channel) {
  * @param {string} hex
  * @returns {{ L: number, a: number, b: number }}
  */
-function hexToLab(hex) {
+export function hexToLab(hex) {
   const { r, g, b } = hexToRgb(hex);
   const rr = toLinear(r);
   const gg = toLinear(g);

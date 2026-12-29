@@ -8,7 +8,7 @@
 
   onMount(() => {
     // Connecting tries again if this fails.
-    if (providers.includes('google') && cloud.provider !== 'dropbox') loadGoogle().catch(() => {});
+    if (providers.includes('google')) loadGoogle().catch(() => {});
   });
 </script>
 

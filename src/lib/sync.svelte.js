@@ -2,7 +2,8 @@
  * Keeps what is saved in this browser and the copy in the visitor's cloud storage the same.
  */
 import {
-  CancelledError, accessToken, connectDropbox, connectGoogle, connectedProvider, disconnect, finishDropbox, rejectToken
+  CancelledError, DisconnectedError, accessToken, checkConnected, connectDropbox, connectGoogle, disconnect,
+  finishDropbox, readConnection, rejectToken
 } from './cloud-access.js';
 import { AuthError, ConflictError, cloudStores } from './cloud-files.js';
 import { collectionDocument } from './collection.svelte.js';
@@ -25,6 +26,8 @@ const REFOCUS_DELAY = 60_000;
 /** @type {{ provider: string | null, status: SyncStatus, connectProblem: 'cancelled' | 'failed' | null }} */
 const state = $state({ provider: null, status: 'idle', connectProblem: null });
 
+/** The connection that the state above is about. @type {string | null} */
+let connectionId = null;
 /** @type {ReturnType<typeof setTimeout> | undefined} */
 let timer;
 /** There is a change that no sync has picked up yet. */
@@ -33,16 +36,9 @@ let lastSync = 0;
 let running = false;
 let runAgain = false;
 
-/** The visitor disconnected while we were waiting for an answer. */
-class DisconnectedError extends Error {}
-
-/** @param {string} provider @param {string} token */
-async function syncOnce(provider, token) {
+/** @param {import('./cloud-access.js').Connection} connection @param {string} token */
+async function syncOnce({ id, provider }, token) {
   const cloud = cloudStores[provider];
-
-  const checkConnected = () => {
-    if (state.provider !== provider) throw new DisconnectedError();
-  };
 
   /**
    * @template T
@@ -53,7 +49,7 @@ async function syncOnce(provider, token) {
     const file = await cloud.read(token, document.fileName);
     // An empty file is what remains if a first upload to Drive was cut off.
     const remote = file?.text.trim() ? document.parse(file.text) : {};
-    checkConnected();
+    checkConnected(id);
     document.mergeIn(remote);
 
     const entries = document.merge(remote, document.entries);
@@ -66,7 +62,7 @@ async function syncOnce(provider, token) {
 
   await syncDocument(collectionDocument);
   const recipes = await syncDocument(recipesDocument);
-  await syncPhotos(cloud, token, recipes, checkConnected);
+  await syncPhotos(cloud, token, recipes, () => checkConnected(id));
 }
 
 /**
@@ -75,9 +71,9 @@ async function syncOnce(provider, token) {
  * @param {string} token
  * @param {import('./recipe-data.js').Recipes} recipes As they are in the cloud. Anything
  *   changed here since then waits for the next sync.
- * @param {() => void} checkConnected
+ * @param {() => void} beforeEach Throws when the visitor has disconnected.
  */
-async function syncPhotos(cloud, token, recipes, checkConnected) {
+async function syncPhotos(cloud, token, recipes, beforeEach) {
   const inCloud = await cloud.listPhotos(token);
   const inBrowser = await photos.ids();
   /** @type {unknown} */
@@ -101,7 +97,7 @@ async function syncPhotos(cloud, token, recipes, checkConnected) {
     ...discardedPhotos(recipes).map((id) => ({ id, discarded: true }))
   ];
   for (const { id, discarded } of jobs) {
-    checkConnected();
+    beforeEach();
     try {
       await syncPhoto(id, discarded);
     } catch (e) {
@@ -113,13 +109,13 @@ async function syncPhotos(cloud, token, recipes, checkConnected) {
 }
 
 async function sync() {
-  // The visitor may have disconnected or switched to another provider in another tab.
-  const provider = connectedProvider();
-  if (provider !== state.provider) {
-    state.provider = provider;
+  const connection = readConnection();
+  if ((connection?.id ?? null) !== connectionId) {
+    connectionId = connection?.id ?? null;
+    state.provider = connection?.provider ?? null;
     state.status = 'idle';
   }
-  if (!provider || state.status === 'signed-out') return;
+  if (!connection || state.status === 'signed-out') return;
   if (running) {
     runAgain = true;
     return;
@@ -133,9 +129,9 @@ async function sync() {
   let result = 'error';
   try {
     for (let attempt = 1; ; attempt++) {
-      const token = await accessToken();
+      const token = await accessToken(connection.id);
       try {
-        await syncOnce(provider, token);
+        await syncOnce(connection, token);
         break;
       } catch (e) {
         if (e instanceof AuthError) rejectToken(token);
@@ -152,10 +148,11 @@ async function sync() {
     running = false;
   }
 
-  if (state.provider !== provider) result = 'idle';
-  state.status = result;
+  // The result of a connection that has ended says nothing about the current one.
+  const ended = readConnection()?.id !== connection.id;
+  if (!ended) state.status = result;
 
-  const again = runAgain;
+  const again = runAgain || ended;
   runAgain = false;
   if (again) sync();
 }
@@ -165,7 +162,6 @@ async function signIn(connect) {
   state.connectProblem = null;
   try {
     await connect();
-    state.status = 'idle';
     sync();
   } catch (e) {
     state.connectProblem = e instanceof CancelledError ? 'cancelled' : 'failed';
@@ -191,16 +187,13 @@ export const cloud = {
   /** @param {URLSearchParams} answer What Dropbox sent the visitor back with. */
   finishDropbox: (answer) => signIn(() => finishDropbox(answer)),
 
-  async disconnect() {
-    clearTimeout(timer);
-    state.provider = null;
-    state.status = 'idle';
-    await disconnect();
+  disconnect() {
+    disconnect();
+    sync();
   },
 
   /** Sync now, after each change, and when the visitor returns. Returns a cleanup function. */
   start() {
-    state.provider = connectedProvider();
     sync();
 
     const stopListening = [collectionDocument, recipesDocument].map((document) => document.onChange(() => {

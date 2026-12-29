@@ -25,8 +25,11 @@ const CLIENT_IDS = {
 /** @typedef {keyof typeof CLIENT_IDS} Provider */
 
 /**
+ * `id` is new for each sign-in, so that work for an earlier one can tell that it has ended.
+ *
  * @typedef {{ provider: 'google', accessToken: string, expiresAt: number }
- *   | { provider: 'dropbox', refreshToken: string }} Connection
+ *   | { provider: 'dropbox', refreshToken: string }} Access
+ * @typedef {Access & { id: string }} Connection
  */
 
 /** The providers that visitors can connect. */
@@ -35,10 +38,16 @@ export const providers = /** @type {Provider[]} */ (Object.keys(CLIENT_IDS)).fil
 /** The visitor closed the sign-in or said no. */
 export class CancelledError extends Error {}
 
+/** The visitor has disconnected or signed in again, here or in another tab. */
+export class DisconnectedError extends Error {}
+
 const CONNECTION_KEY = 'paint-matcher-cloud';
 
-/** @returns {Connection | null} */
-function readConnection() {
+/**
+ * Read each time, because another tab may have changed it.
+ * @returns {Connection | null}
+ */
+export function readConnection() {
   try {
     const connection = JSON.parse(localStorage.getItem(CONNECTION_KEY) ?? 'null');
     return providers.includes(connection?.provider) ? connection : null;
@@ -50,8 +59,15 @@ function readConnection() {
 /** @param {Connection} connection */
 const saveConnection = (connection) => localStorage.setItem(CONNECTION_KEY, JSON.stringify(connection));
 
-/** Read each time, because the visitor may have connected or disconnected in another tab. */
-export const connectedProvider = () => readConnection()?.provider ?? null;
+/** @param {Access} access */
+const startConnection = (access) => saveConnection({ ...access, id: crypto.randomUUID() });
+
+/** @param {string} id */
+export function checkConnected(id) {
+  const connection = readConnection();
+  if (connection?.id !== id) throw new DisconnectedError();
+  return connection;
+}
 
 /** @param {number} seconds How long access lasts. Stop a minute early, so that it does not end halfway. */
 const expiry = (seconds) => Date.now() + (seconds - 60) * 1000;
@@ -66,10 +82,12 @@ function checkScope(granted = '', needed) {
   if (!needed.split(' ').every((scope) => scopes.includes(scope))) throw new Error('Access to files was not given');
 }
 
-/** A token for reading and writing the visitor's files. Throws an AuthError when they must sign in again. */
-export async function accessToken() {
-  const connection = readConnection();
-  if (!connection) throw new AuthError('Not connected');
+/**
+ * A token for reading and writing the visitor's files. Throws an AuthError when they must sign in again.
+ * @param {string} id The connection to use.
+ */
+export async function accessToken(id) {
+  const connection = checkConnected(id);
   if (connection.provider === 'dropbox') return dropboxToken(connection.refreshToken);
   if (connection.expiresAt < Date.now()) throw new AuthError('Access has ended');
   return connection.accessToken;
@@ -143,7 +161,7 @@ export async function connectGoogle() {
   if (response.error === 'access_denied') throw new CancelledError();
   if (response.error) throw new Error(`Google sign-in failed: ${response.error}`);
   checkScope(response.scope, GOOGLE_SCOPE);
-  saveConnection({
+  startConnection({
     provider: 'google',
     accessToken: response.access_token,
     expiresAt: expiry(Number(response.expires_in))
@@ -206,7 +224,7 @@ export async function finishDropbox(answer) {
     redirect_uri: dropboxCallback()
   });
   checkScope(response.scope, DROPBOX_SCOPE);
-  saveConnection({ provider: 'dropbox', refreshToken: response.refresh_token });
+  startConnection({ provider: 'dropbox', refreshToken: response.refresh_token });
 }
 
 /** @param {string} refreshToken */

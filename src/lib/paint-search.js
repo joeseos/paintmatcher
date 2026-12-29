@@ -1,4 +1,5 @@
 /** Finding paints by name, for the search page and the recipe editor. */
+import { kindLabel } from './color-utils.js';
 
 /** @typedef {import('./paint-data.js').Paint} Paint */
 
@@ -7,29 +8,35 @@ const RANGE_ALIASES = {
   'AK 3rd Gen': 'AK Third Gen',
   'Pro Acryl': 'Monument Pro Acryl',
   'Warhammer Colour': 'New Citadel',
+  'Warhammer Colour Spray': 'Citadel Spray',
 };
 
 /** Lowercase, and treat "colour" and "color" as the same word. @param {string} text */
 const normalizeSearch = (text) => text.toLowerCase().trim().replaceAll('colour', 'color');
 
+/** What a search looks through, such as "warhammer color spray chaos black primer". @param {Paint} paint */
+const searchText = (paint) =>
+  normalizeSearch(`${paint.range} ${paint.name} ${kindLabel(paint)} ${RANGE_ALIASES[paint.range] ?? ''} ${paint.name}`);
+
 /**
- * The first paints whose range and name contain the search.
+ * The first paints whose range, name, type and finish contain every word of the search. Those
+ * that contain the words together, as they were typed, come first.
  * @param {Paint[]} paints
  * @param {string} query
  * @param {number} [limit]
  */
 export function searchPaints(paints, query, limit = 8) {
-  if (query.trim().length < 2) return [];
-  const norm = normalizeSearch(query);
-  const results = [];
+  const phrase = normalizeSearch(query);
+  if (phrase.length < 2) return [];
+  const words = phrase.split(/\s+/);
+  const together = [];
+  const apart = [];
   for (const paint of paints) {
-    if (results.length >= limit) break;
-    const labels = [paint.range, RANGE_ALIASES[paint.range]].filter(Boolean);
-    if (labels.some((label) => normalizeSearch(`${label} ${paint.name}`).includes(norm))) {
-      results.push(paint);
-    }
+    const text = searchText(paint);
+    if (text.includes(phrase)) together.push(paint);
+    else if (words.every((word) => text.includes(word))) apart.push(paint);
   }
-  return results;
+  return [...together, ...apart].slice(0, limit);
 }
 
 /** @type {Promise<Paint[]> | null} */

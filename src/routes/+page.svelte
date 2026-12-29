@@ -263,7 +263,7 @@
 
   .search-input-container input:focus {
     border-color: var(--ring);
-    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.04);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--fg) 4%, transparent);
   }
 
   .clear-btn {
@@ -284,7 +284,7 @@
     background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
     overflow: hidden;
   }
 

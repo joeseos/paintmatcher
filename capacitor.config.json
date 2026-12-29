@@ -2,10 +2,8 @@
   "appId": "app.paintmatcher",
   "appName": "Paint Matcher",
   "webDir": "build-app",
-  "backgroundColor": "#121318",
   "plugins": {
     "SystemBars": {
-      "style": "DARK",
       "initialViewportFitValueHint": "cover"
     }
   }

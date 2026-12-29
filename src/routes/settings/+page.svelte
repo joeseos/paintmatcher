@@ -6,6 +6,13 @@
   import SyncPanel from '$lib/components/SyncPanel.svelte';
   import { settings } from '$lib/settings.svelte.js';
 
+  /** @type {{ id: import('$lib/settings.svelte.js').Theme, label: string }[]} */
+  const themes = [
+    { id: 'system', label: 'System' },
+    { id: 'light', label: 'Light' },
+    { id: 'dark', label: 'Dark' }
+  ];
+
   /** @param {string} brand */
   function toggle(brand) {
     const hidden = settings.hiddenBrands;
@@ -43,6 +50,15 @@
       </div>
       <hr />
       <Switch bind:checked={settings.sameBrand}>Show matches from the same brand as the paint</Switch>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="theme-label">Theme</h2>
+    <div class="themes" role="group" aria-labelledby="theme-label">
+      {#each themes as { id, label } (id)}
+        <button aria-pressed={settings.theme === id} onclick={() => (settings.theme = id)}>{label}</button>
+      {/each}
     </div>
   </section>
 
@@ -154,6 +170,27 @@
   }
   .brand[aria-pressed='true'] svg {
     color: var(--good);
+  }
+
+  .themes {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .themes button {
+    flex: 1;
+    padding: 9px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--fg-muted);
+  }
+  .themes button[aria-pressed='true'] {
+    background: var(--bg-hover);
+    color: var(--fg);
   }
 
   .button:disabled {

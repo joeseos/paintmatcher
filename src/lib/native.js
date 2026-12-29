@@ -5,8 +5,19 @@
 import { goto } from '$app/navigation';
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
+import { registerPlugin } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
+
+/** Our own, in ThemePlugin.java and ThemePlugin.swift. @type {any} */
+const ThemePlugin = registerPlugin('Theme');
+
+/**
+ * Give what the phone draws itself the same theme: the status bar, the keyboard, its menus, and
+ * the screen shown while the app opens. The phone remembers it.
+ * @param {import('./settings.svelte.js').Theme} theme
+ */
+export const setTheme = (theme) => ThemePlugin.set({ theme });
 
 /** Connect the app to the phone. Returns a cleanup function. */
 export function startApp() {

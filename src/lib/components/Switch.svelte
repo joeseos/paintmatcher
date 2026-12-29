@@ -25,7 +25,7 @@
     height: 20px;
     flex-shrink: 0;
     border-radius: 10px;
-    background: var(--border);
+    background: var(--ring);
     cursor: pointer;
     transition: background-color 0.15s;
   }
@@ -37,7 +37,7 @@
     width: 14px;
     height: 14px;
     border-radius: 50%;
-    background: var(--fg);
+    background: #fff;
     transition: transform 0.15s;
   }
   input:checked {

@@ -1,0 +1,39 @@
+name: Try the iPhone app
+on:
+  push:
+    branches: [try/iphone-app]
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-26
+    continue-on-error: true
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci && npm run build:app && npm run build
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build > /tmp/build.log 2>&1 || { grep -E "error|FAILED" /tmp/build.log | head -40; tail -30 /tmp/build.log; exit 1; }
+      - name: Start
+        timeout-minutes: 5
+        run: bash try/start.sh
+      - name: Tap through
+        timeout-minutes: 7
+        continue-on-error: true
+        run: bash try/tap.sh
+        env: { MAESTRO_CLI_NO_ANALYTICS: '1', MAESTRO_DRIVER_STARTUP_TIMEOUT: '180000' }
+      - name: Return from Dropbox
+        timeout-minutes: 2
+        continue-on-error: true
+        run: bash try/return.sh
+      - name: Install the site
+        timeout-minutes: 8
+        continue-on-error: true
+        run: bash try/web.sh
+      - if: ${{ !cancelled() }}
+        run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install pillow && /tmp/v/bin/python try/sheet.py shots /tmp/s.png; head -c 6000 shots/console.txt

@@ -14,8 +14,7 @@
     href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href);
 </script>
 
-<!-- The search page keeps its search field in view, and the header with it. -->
-<header class:sticky={isCurrent('/')}>
+<header>
   <div class="header-inner">
     <a class="brand" href="/">
       <span class="logo-icon" aria-hidden="true">
@@ -41,8 +40,6 @@
   header {
     height: var(--header-height);
     background: var(--bg-card);
-  }
-  header.sticky {
     position: sticky;
     top: 0;
     z-index: 100;

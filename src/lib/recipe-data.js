@@ -10,7 +10,7 @@
  * from cloud storage, so a photo is not lost because the recipe it is in went missing.
  *
  * Paints carry their own copy of the color, like in the collection. `hex` is null for
- * something the visitor typed in themselves, such as a medium or a primer that is not in the catalog.
+ * something the visitor typed in themselves, such as a primer or a medium.
  *
  * @typedef {Omit<import('./paint-data.js').Paint, 'hex'> & { hex: string | null, parts: number }} Ingredient
  * @typedef {{ id: string, paints: Ingredient[] }} Color One paint, or several mixed together.

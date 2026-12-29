@@ -61,7 +61,7 @@
       bind:this={input}
       bind:value={query}
       type="text"
-      placeholder="Search for a paint or primer..."
+      placeholder="Search for a paint name..."
       aria-label="Search for a paint to add"
       autocomplete="off"
       spellcheck="false"
@@ -88,7 +88,7 @@
       <button class="result" onclick={() => onpick({ range: '', name: typed, hex: null, parts: 1 })}>
         <ColorSwatch hex={null} size={18} />
         <span class="name">Add “{typed}” as written</span>
-        <span class="range">Medium, varnish, other</span>
+        <span class="range">Primer, medium, other</span>
       </button>
     {/if}
     {#if status === 'failed'}

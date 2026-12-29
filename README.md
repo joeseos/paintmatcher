@@ -58,7 +58,7 @@ A saved paint is identified by its range and name, and carries its own copy of t
 
 A recipe is synced as a whole. If it is edited on two devices before they sync, the latest edit replaces the other.
 
-Both lists can be filtered by color, such as greens or blues. The color of a paint comes from its hex value, and metallics are a group of their own (see `src/lib/color-families.js`).
+Both lists can be filtered by color, such as greens or blues. The color of a paint comes from its hex value. Metallics are a group of their own, and darker skin tones are listed both as skin and as their color (see `src/lib/color-families.js`).
 
 The color shown for a mix is an estimate from the hex values (see `mixHex` in `src/lib/color-utils.js`).
 

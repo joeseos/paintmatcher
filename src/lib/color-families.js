@@ -39,7 +39,7 @@ function hueOf({ r, g, b }) {
  * @param {import('./paint-data.js').Paint} paint
  * @returns {ColorFamily}
  */
-export function colorFamily({ hex, finish }) {
+function mainFamily({ hex, finish }) {
   if (finish === 'metallic') return 'metallic';
 
   const { L: lightness, a, b } = hexToLab(hex);
@@ -69,4 +69,23 @@ export function colorFamily({ hex, finish }) {
   if (lightness > 48 && strength > 52) return 'orange';
   if (hue < 20 && strength > 48) return 'red';
   return hue >= 54 ? 'green' : 'brown';
+}
+
+/** Groups with paints that are also used for skin. @type {readonly ColorFamily[]} */
+const SKIN_COLORS = ['red', 'orange', 'pink', 'brown'];
+
+/**
+ * The groups that a paint is in. Darker skin tones are in two: a mid-brown skin tone is also a
+ * brown. A paint counts as one by its color, or by a name such as "Dark Flesh".
+ * @param {import('./paint-data.js').Paint} paint
+ * @returns {ColorFamily[]}
+ */
+export function colorFamilies(paint) {
+  const family = mainFamily(paint);
+  if (!SKIN_COLORS.includes(family)) return [family];
+
+  const { L: lightness, a, b } = hexToLab(paint.hex);
+  const hue = hueOf(hexToRgb(paint.hex));
+  const looksLikeSkin = hue >= 5 && hue < 30 && lightness > 42 && Math.hypot(a, b) < 45;
+  return looksLikeSkin || /flesh|\bskin/i.test(paint.name) ? [family, 'skin'] : [family];
 }

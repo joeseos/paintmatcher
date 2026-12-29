@@ -1,0 +1,53 @@
+name: Preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, closed]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+# A new push, or closing the pull request, makes the build of the previous push pointless.
+concurrency:
+  group: preview-${{ github.event.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # Pull requests from forks are only built, because they have no access to the secrets.
+      - if: github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          npx wrangler preview --name pr-${{ github.event.number }}
+          url=$(jq -er 'select(.type == "preview").preview_urls[0]' "$WRANGLER_OUTPUT_FILE_PATH")
+          if ${{ contains(github.event.pull_request.labels.*.name, 'preview') }}; then
+            npx wrangler deploy --name paintmatcher-test
+            url="$url and https://test.paintmatcher.app"
+          fi
+          gh pr comment ${{ github.event.number }} --edit-last --create-if-none --body "Preview: $url"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler.ndjson
+          GH_TOKEN: ${{ github.token }}
+
+  cleanup:
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: npx --yes wrangler@4 preview delete --name pr-${{ github.event.number }} --worker-name paintmatcher --skip-confirmation
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

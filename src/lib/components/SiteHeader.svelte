@@ -23,7 +23,7 @@
         <span class="subtitle">Find matching paints across miniature paint ranges</span>
       </span>
     </a>
-    <!-- The apps have the tabs at the bottom instead (see TabBar.svelte). -->
+    <!-- The apps have the tabs at the bottom instead, and so does the installed site on phones (see app.css). -->
     {#if !isApp}
       <!-- Load the code of these pages ahead, so that switching does not wait for it. -->
       <nav data-sveltekit-preload-code="eager">
@@ -135,6 +135,12 @@
     font-family: var(--font-mono);
     font-size: 11px;
     color: var(--fg-muted);
+  }
+
+  @media (display-mode: standalone) and (max-width: 640px) {
+    nav {
+      display: none;
+    }
   }
 
   @media (max-width: 640px) {

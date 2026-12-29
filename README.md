@@ -23,6 +23,14 @@ To check the built site the way Cloudflare serves it, run `npm run build` and th
 
 Each push to `main` goes live: `.github/workflows/deploy.yml` builds the site and uploads it to the Cloudflare Worker `paintmatcher`. It needs two repository secrets: `CLOUDFLARE_API_TOKEN`, a Cloudflare API token with the Workers "Editor" permission, and `CLOUDFLARE_ACCOUNT_ID`.
 
+## Installing the site
+
+Visitors can install the site on their home screen: with a button in the footer in Chrome, and through Add to Home Screen in Safari. `static/manifest.webmanifest` holds the name, icons and shortcuts. Once installed, it opens full screen, has the tabs at the bottom on phones, and works without internet.
+
+For that, `src/service-worker.js` stores the whole site on the device. Only installed copies do so, not every visitor's browser. A new version is fetched in the background when the visitor opens the site, and shows the next time they open it.
+
+On an iPhone, the installed site does not share its storage with Safari, so it starts without the visitor's paints and recipes. Cloud storage brings them over.
+
 ## Android and iOS apps
 
 The apps are the same site, packaged by [Capacitor](https://capacitorjs.com/). `npm run build:app` builds it with `VITE_APP=true` and copies it into the projects in `android` and `ios`. It needs Node 24. In the code, `isApp` from `src/lib/app.js` tells the two apart:

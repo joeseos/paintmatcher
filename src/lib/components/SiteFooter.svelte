@@ -1,5 +1,6 @@
 <script>
   import { isApp } from '$lib/app.js';
+  import InstallHint from './InstallHint.svelte';
 </script>
 
 <footer>
@@ -12,6 +13,7 @@
     <p class="footer-note"><a href="/privacy">Privacy</a></p>
     <!-- In the apps, Apple and Google want such payments to go through their own systems. -->
     {#if !isApp}
+      <InstallHint />
       <div class="coffee">
         <p class="coffee-text">Enjoying this tool? Consider supporting its development:</p>
         <a href="https://buymeacoffee.com/joesoes" target="_blank" rel="noopener noreferrer" class="coffee-link">

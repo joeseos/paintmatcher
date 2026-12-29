@@ -1,5 +1,6 @@
 <script>
   import { page } from '$app/state';
+  import { isApp } from '$lib/app.js';
   import { isCurrent, navLinks } from '$lib/nav-links.js';
 </script>
 
@@ -15,8 +16,8 @@
   </svg>
 {/snippet}
 
-<!-- app.css makes room for this bar on every page. -->
-<nav class="tab-bar" data-sveltekit-preload-code="eager">
+<!-- app.css decides when this bar shows, and makes room for it on every page. -->
+<nav class="tab-bar" class:always={isApp} data-sveltekit-preload-code="eager">
   <div class="tabs">
     {#each navLinks as { href, label } (href)}
       <a {href} aria-current={isCurrent(href, page.url.pathname) ? 'page' : undefined}>

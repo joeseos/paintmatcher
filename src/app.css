@@ -25,10 +25,25 @@
   }
 }
 
-/* The apps have the tabs in a bar at the bottom instead of in the header. */
-:root:has(.tab-bar) {
+/*
+ * The tabs move from the header to a bar at the bottom (TabBar.svelte) in the apps, and on phones
+ * once the site is installed on the home screen.
+ */
+:root:has(.tab-bar.always) {
   --header-height: calc(60px + env(safe-area-inset-top));
   --bottom-height: calc(56px + env(safe-area-inset-bottom));
+}
+.tab-bar:not(.always) {
+  display: none;
+}
+@media (display-mode: standalone) and (max-width: 640px) {
+  :root {
+    --header-height: calc(60px + env(safe-area-inset-top));
+    --bottom-height: calc(56px + env(safe-area-inset-bottom));
+  }
+  .tab-bar:not(.always) {
+    display: block;
+  }
 }
 
 *, *::before, *::after {

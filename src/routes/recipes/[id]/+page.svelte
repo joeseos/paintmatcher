@@ -6,7 +6,7 @@
   import RecipeMissing from '$lib/components/RecipeMissing.svelte';
   import SaveButtons from '$lib/components/SaveButtons.svelte';
   import { matchLink, paintKey } from '$lib/paint.js';
-  import { colorHex, paintsIn } from '$lib/recipe-data.js';
+  import { colorHex, paintsIn, stepName } from '$lib/recipe-data.js';
   import { recipes } from '$lib/recipes.svelte.js';
 
   const id = $derived(page.params.id);
@@ -62,10 +62,10 @@
 
     {#each recipe.steps as step, index (step.id)}
       <section class="card">
-        <h2><span class="number">{index + 1}</span>{step.title || `Step ${index + 1}`}</h2>
+        <h2>{stepName(step, index)}</h2>
         {#each step.colors as color, colorIndex (color.id)}
           <div class="color">
-            {#if step.colors.length > 1}<span class="number">{index + 1}.{colorIndex + 1}</span>{/if}
+            {#if step.colors.length > 1}<span class="number">{colorIndex + 1}</span>{/if}
             <ColorSwatch hex={colorHex(color)} />
             <div class="color-info">
               {#if color.title.trim()}<p class="color-title">{color.title}</p>{/if}
@@ -81,7 +81,7 @@
           </div>
         {/each}
         {#if step.notes.trim()}<p class="notes">{step.notes}</p>{/if}
-        {@render gallery(step.photos, step.title || `Step ${index + 1}`)}
+        {@render gallery(step.photos, stepName(step, index))}
       </section>
     {/each}
 
@@ -134,8 +134,6 @@
   }
 
   h2 {
-    display: flex;
-    gap: 10px;
     font-size: 15px;
     font-weight: 600;
     overflow-wrap: anywhere;

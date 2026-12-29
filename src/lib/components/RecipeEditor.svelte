@@ -6,7 +6,9 @@
   import PhotoPicker from '$lib/components/PhotoPicker.svelte';
   import StorageWarning from '$lib/components/StorageWarning.svelte';
   import XIcon from '$lib/components/XIcon.svelte';
-  import { cleanContent, emptyRecipe, emptyStep, isBlank, isBlankStep, newId } from '$lib/recipe-data.js';
+  import {
+    cleanContent, emptyRecipe, emptyStep, isBlank, isBlankStep, newId, stepName
+  } from '$lib/recipe-data.js';
   import { recipes } from '$lib/recipes.svelte.js';
 
   /**
@@ -101,7 +103,8 @@
 
   /** @param {number} index */
   function removeStep(index) {
-    if (isBlankStep(draft.steps[index]) || confirm(`Remove step ${index + 1}?`)) draft.steps.splice(index, 1);
+    const step = draft.steps[index];
+    if (isBlankStep(step) || confirm(`Remove “${stepName(step, index)}”?`)) draft.steps.splice(index, 1);
   }
 
   /** @template T @param {T[]} items @param {number} index @param {number} change */
@@ -144,31 +147,29 @@
   </section>
 
   {#each draft.steps as step, index (step.id)}
-    <section class="card" aria-label="Step {index + 1}">
-      <div class="step-header">
-        <h2>Step {index + 1}</h2>
-        <MoveButtons
-          {index}
-          count={draft.steps.length}
-          label="step {index + 1}"
-          onmove={(change) => move(draft.steps, index, change)}
-        />
-        <button class="remove" onclick={() => removeStep(index)} aria-label="Remove step {index + 1}" title="Remove step">
-          <XIcon />
-        </button>
+    {@const name = stepName(step, index)}
+    <section class="card" aria-label={name}>
+      <div class="field">
+        <div class="step-header">
+          <label for="title-{step.id}">Step, or a part such as skin</label>
+          <MoveButtons
+            {index}
+            count={draft.steps.length}
+            label={name}
+            onmove={(change) => move(draft.steps, index, change)}
+          />
+          <button class="remove" onclick={() => removeStep(index)} aria-label="Remove {name}" title="Remove">
+            <XIcon />
+          </button>
+        </div>
+        <input id="title-{step.id}" type="text" bind:value={step.title} placeholder="Step {index + 1}" maxlength="200" />
       </div>
-
-      <label class="field">
-        <span>What you did</span>
-        <input id="title-{step.id}" type="text" bind:value={step.title} placeholder="Paint the skin" maxlength="200" />
-      </label>
 
       <div class="field">
         <span>Paints and mixes, in the order you used them</span>
         {#each step.colors as color, colorIndex (color.id)}
           <ColorEditor
             bind:color={step.colors[colorIndex]}
-            stepNumber={index + 1}
             index={colorIndex}
             count={step.colors.length}
             onmove={(change) => move(step.colors, colorIndex, change)}
@@ -191,7 +192,7 @@
         <span>Photos</span>
         <PhotoPicker
           ids={step.photos}
-          label="Step {index + 1}"
+          label={name}
           onadd={(photoId) => addPhoto(step.id, photoId)}
           onremove={(photoId) => removePhoto(step.id, photoId)}
         />
@@ -236,10 +237,8 @@
     color: var(--fg);
   }
 
-  h2 {
+  .step-header label {
     flex: 1;
-    font-size: 15px;
-    font-weight: 600;
   }
 
   .field {
@@ -247,7 +246,8 @@
     flex-direction: column;
     gap: 8px;
   }
-  .field > span {
+  .field > span,
+  .step-header label {
     font-size: 12px;
     font-weight: 500;
     color: var(--fg-muted);

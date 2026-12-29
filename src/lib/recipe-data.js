@@ -204,6 +204,9 @@ export function recipeList(recipes) {
     .sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
+/** What a step is called. The title is optional. @param {Step} step @param {number} index */
+export const stepName = (step, index) => step.title.trim() || `Step ${index + 1}`;
+
 /** @param {Step} step */
 export const isBlankStep = ({ title, notes, colors, photos }) =>
   !title.trim() && !notes.trim() && !colors.length && !photos.length;

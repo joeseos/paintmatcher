@@ -9,19 +9,17 @@
    * `index` is the place of this color among the `count` colors of its step.
    * @type {{
    *   color: import('$lib/recipe-data.js').Color,
-   *   stepNumber: number,
    *   index: number,
    *   count: number,
    *   onmove: (change: number) => void,
    *   onremove: () => void
    * }}
    */
-  let { color = $bindable(), stepNumber, index, count, onmove, onremove } = $props();
+  let { color = $bindable(), index, count, onmove, onremove } = $props();
 
   let mixing = $state(false);
 
   const isMix = $derived(color.paints.length > 1);
-  const number = $derived(`${stepNumber}.${index + 1}`);
 
   /** @param {import('$lib/recipe-data.js').Ingredient} paint */
   function addToMix(paint) {
@@ -44,7 +42,7 @@
 
 <div class="color">
   <label class="title">
-    {#if count > 1}<span class="number">{number}</span>{/if}
+    {#if count > 1}<span class="number">{index + 1}</span>{/if}
     <input type="text" bind:value={color.title} placeholder="Base coat, layer, glaze…" aria-label="What you did with this paint or mix" maxlength="200" />
   </label>
 
@@ -82,7 +80,7 @@
       <button class="mix" onclick={() => (mixing = true)}>
         {isMix ? '+ Add to the mix' : '+ Mix with another paint'}
       </button>
-      {#if count > 1}<MoveButtons {index} {count} label={number} {onmove} />{/if}
+      {#if count > 1}<MoveButtons {index} {count} label="paint {index + 1}" {onmove} />{/if}
     </div>
   {/if}
 </div>

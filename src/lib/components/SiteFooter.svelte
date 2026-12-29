@@ -1,6 +1,5 @@
 <footer>
   <p>
-    Always test before committing to a project.
     <a href="/settings#about">About</a> · <a href="/privacy">Privacy</a>
   </p>
 </footer>

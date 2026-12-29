@@ -1,6 +1,7 @@
 <script>
   import '../app.css';
   import { onMount } from 'svelte';
+  import SiteFooter from '$lib/components/SiteFooter.svelte';
   import SiteHeader from '$lib/components/SiteHeader.svelte';
   import { collectionDocument } from '$lib/collection.svelte.js';
   import { photos } from '$lib/photos.svelte.js';
@@ -31,4 +32,21 @@
 
 <SiteHeader />
 
-{@render children()}
+<div class="page">
+  <div class="content">
+    {@render children()}
+  </div>
+  <SiteFooter />
+</div>
+
+<style>
+  /* Keeps the footer at the bottom of the window when a page is short. */
+  .page {
+    min-height: calc(100vh - var(--header-height));
+    display: flex;
+    flex-direction: column;
+  }
+  .content {
+    flex: 1;
+  }
+</style>

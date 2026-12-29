@@ -6,7 +6,7 @@
   import RecipeMissing from '$lib/components/RecipeMissing.svelte';
   import SaveButtons from '$lib/components/SaveButtons.svelte';
   import { matchLink, paintKey } from '$lib/paint.js';
-  import { colorHex, paintsIn } from '$lib/recipe-data.js';
+  import { colorHex, paintsIn, stepName } from '$lib/recipe-data.js';
   import { recipes } from '$lib/recipes.svelte.js';
 
   const id = $derived(page.params.id);
@@ -62,26 +62,26 @@
 
     {#each recipe.steps as step, index (step.id)}
       <section class="card">
-        <h2><span class="number">{index + 1}</span>{step.title || `Step ${index + 1}`}</h2>
-        {#each step.colors as color (color.id)}
+        <h2>{stepName(step, index)}</h2>
+        {#each step.colors as color, colorIndex (color.id)}
           <div class="color">
+            {#if step.colors.length > 1}<span class="number">{colorIndex + 1}</span>{/if}
             <ColorSwatch hex={colorHex(color)} />
-            {#if color.paints.length === 1}
-              <span>
+            <div class="color-info">
+              {#if color.title.trim()}<p class="color-title">{color.title}</p>{/if}
+              {#if color.paints.length === 1}
                 {color.paints[0].name}
                 <span class="muted">{color.paints[0].range}</span>
-              </span>
-            {:else}
-              <span>
+              {:else}
                 {#each color.paints as paint, paintIndex}
                   {#if paintIndex > 0}<span class="muted">{' + '}</span>{/if}<span class="muted">{paint.parts} ×</span> {paint.name}
                 {/each}
-              </span>
-            {/if}
+              {/if}
+            </div>
           </div>
         {/each}
         {#if step.notes.trim()}<p class="notes">{step.notes}</p>{/if}
-        {@render gallery(step.photos, step.title || `Step ${index + 1}`)}
+        {@render gallery(step.photos, stepName(step, index))}
       </section>
     {/each}
 
@@ -134,8 +134,6 @@
   }
 
   h2 {
-    display: flex;
-    gap: 10px;
     font-size: 15px;
     font-weight: 600;
     overflow-wrap: anywhere;
@@ -154,9 +152,12 @@
     gap: 12px;
     font-size: 14px;
   }
-  .color > span,
+  .color-info,
   .paint > span {
     overflow-wrap: anywhere;
+  }
+  .color-title {
+    font-weight: 600;
   }
 
   .paint a {

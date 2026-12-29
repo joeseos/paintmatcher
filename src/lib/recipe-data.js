@@ -12,8 +12,11 @@
  * Paints carry their own copy of the color, like in the collection. `hex` is null for
  * something the visitor typed in themselves, such as a primer or a medium.
  *
+ * A step can take several colors, one after the other. Each has a title of its own, such as
+ * "Base coat" or "Glaze in the shadows", which can be empty.
+ *
  * @typedef {Omit<import('./paint-data.js').Paint, 'hex'> & { hex: string | null, parts: number }} Ingredient
- * @typedef {{ id: string, paints: Ingredient[] }} Color One paint, or several mixed together.
+ * @typedef {{ id: string, title: string, paints: Ingredient[] }} Color One paint, or several mixed together.
  * @typedef {{ id: string, title: string, notes: string, colors: Color[], photos: string[] }} Step
  * @typedef {{ name: string, notes: string, photos: string[], steps: Step[] }} RecipeContent
  * @typedef {RecipeContent & {
@@ -90,6 +93,7 @@ export function cleanContent(data) {
       colors: withIds(list(step.colors), 'color')
         .map((color) => ({
           id: color.id,
+          title: text(color.title),
           paints: list(color.paints)
             .filter((paint) => text(paint.name) !== '')
             .map((paint) => ({
@@ -199,6 +203,9 @@ export function recipeList(recipes) {
     .filter((recipe) => !recipe.deleted)
     .sort((a, b) => b.updatedAt - a.updatedAt);
 }
+
+/** What a step is called. The title is optional. @param {Step} step @param {number} index */
+export const stepName = (step, index) => step.title.trim() || `Step ${index + 1}`;
 
 /** @param {Step} step */
 export const isBlankStep = ({ title, notes, colors, photos }) =>

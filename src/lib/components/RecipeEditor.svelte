@@ -1,11 +1,14 @@
 <script>
   import { onMount, tick, untrack } from 'svelte';
   import ColorEditor from '$lib/components/ColorEditor.svelte';
+  import MoveButtons from '$lib/components/MoveButtons.svelte';
   import PaintPicker from '$lib/components/PaintPicker.svelte';
   import PhotoPicker from '$lib/components/PhotoPicker.svelte';
   import StorageWarning from '$lib/components/StorageWarning.svelte';
   import XIcon from '$lib/components/XIcon.svelte';
-  import { cleanContent, emptyRecipe, emptyStep, isBlank, isBlankStep, newId } from '$lib/recipe-data.js';
+  import {
+    cleanContent, emptyRecipe, emptyStep, isBlank, isBlankStep, newId, stepName
+  } from '$lib/recipe-data.js';
   import { recipes } from '$lib/recipes.svelte.js';
 
   /**
@@ -100,13 +103,14 @@
 
   /** @param {number} index */
   function removeStep(index) {
-    if (isBlankStep(draft.steps[index]) || confirm(`Remove step ${index + 1}?`)) draft.steps.splice(index, 1);
+    const step = draft.steps[index];
+    if (isBlankStep(step) || confirm(`Remove “${stepName(step, index)}”?`)) draft.steps.splice(index, 1);
   }
 
-  /** @param {number} index @param {number} change */
-  function moveStep(index, change) {
-    const [step] = draft.steps.splice(index, 1);
-    draft.steps.splice(index + change, 0, step);
+  /** @template T @param {T[]} items @param {number} index @param {number} change */
+  function move(items, index, change) {
+    const [item] = items.splice(index, 1);
+    items.splice(index + change, 0, item);
   }
 
   /**
@@ -114,7 +118,7 @@
    * @param {import('$lib/recipe-data.js').Ingredient} paint
    */
   function addColor(step, paint) {
-    step.colors.push({ id: newId(), paints: [paint] });
+    step.colors.push({ id: newId(), title: '', paints: [paint] });
     pickingFor = null;
   }
 </script>
@@ -143,34 +147,39 @@
   </section>
 
   {#each draft.steps as step, index (step.id)}
-    <section class="card" aria-label="Step {index + 1}">
-      <div class="step-header">
-        <h2>Step {index + 1}</h2>
-        <button onclick={() => moveStep(index, -1)} disabled={index === 0} aria-label="Move step {index + 1} up" title="Move up">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg>
-        </button>
-        <button onclick={() => moveStep(index, 1)} disabled={index === draft.steps.length - 1} aria-label="Move step {index + 1} down" title="Move down">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
-        </button>
-        <button onclick={() => removeStep(index)} aria-label="Remove step {index + 1}" title="Remove step">
-          <XIcon />
-        </button>
+    {@const name = stepName(step, index)}
+    <section class="card" aria-label={name}>
+      <div class="field">
+        <div class="step-header">
+          <label for="title-{step.id}">Name</label>
+          <MoveButtons
+            {index}
+            count={draft.steps.length}
+            label={name}
+            onmove={(change) => move(draft.steps, index, change)}
+          />
+          <button class="remove" onclick={() => removeStep(index)} aria-label="Remove {name}" title="Remove">
+            <XIcon />
+          </button>
+        </div>
+        <input id="title-{step.id}" type="text" bind:value={step.title} placeholder="Step {index + 1}" maxlength="200" />
       </div>
 
-      <label class="field">
-        <span>What you did</span>
-        <input id="title-{step.id}" type="text" bind:value={step.title} placeholder="Base coat the armour" maxlength="200" />
-      </label>
-
       <div class="field">
-        <span>Paints</span>
+        <span>Paints and mixes, in the order you used them</span>
         {#each step.colors as color, colorIndex (color.id)}
-          <ColorEditor bind:color={step.colors[colorIndex]} onremove={() => step.colors.splice(colorIndex, 1)} />
+          <ColorEditor
+            bind:color={step.colors[colorIndex]}
+            index={colorIndex}
+            count={step.colors.length}
+            onmove={(change) => move(step.colors, colorIndex, change)}
+            onremove={() => step.colors.splice(colorIndex, 1)}
+          />
         {/each}
         {#if pickingFor === step.id}
           <PaintPicker onpick={(paint) => addColor(step, paint)} onclose={() => (pickingFor = null)} />
         {:else}
-          <button class="button" onclick={() => (pickingFor = step.id)}>Add paint</button>
+          <button class="button" onclick={() => (pickingFor = step.id)}>{step.colors.length > 0 ? 'Add next paint' : 'Add paint'}</button>
         {/if}
       </div>
 
@@ -183,7 +192,7 @@
         <span>Photos</span>
         <PhotoPicker
           ids={step.photos}
-          label="Step {index + 1}"
+          label={name}
           onadd={(photoId) => addPhoto(step.id, photoId)}
           onremove={(photoId) => removePhoto(step.id, photoId)}
         />
@@ -217,25 +226,19 @@
     gap: 2px;
     margin-right: -8px;
   }
-  .step-header button {
+  .remove {
     display: flex;
     padding: 9px;
     border-radius: 6px;
     color: var(--fg-muted);
   }
-  .step-header button:hover:enabled {
+  .remove:hover {
     background: var(--bg-hover);
     color: var(--fg);
   }
-  .step-header button:disabled {
-    opacity: 0.35;
-    cursor: default;
-  }
 
-  h2 {
+  .step-header label {
     flex: 1;
-    font-size: 15px;
-    font-weight: 600;
   }
 
   .field {
@@ -243,7 +246,8 @@
     flex-direction: column;
     gap: 8px;
   }
-  .field > span {
+  .field > span,
+  .step-header label {
     font-size: 12px;
     font-weight: 500;
     color: var(--fg-muted);

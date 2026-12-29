@@ -42,7 +42,11 @@
     height: var(--header-height);
     padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
     background: var(--bg-card);
-    /* Not sticky: on an iPhone, a sticky header moves along when the page is pulled past its top. */
+    /*
+     * Not sticky: on an iPhone, a sticky header moves along when the page is pulled past its top.
+     * Once installed there, the status bar takes this background. With the meta tag
+     * apple-mobile-web-app-status-bar-style set to black-translucent, iOS blurs the header instead.
+     */
     position: fixed;
     inset: 0 0 auto;
     z-index: 100;

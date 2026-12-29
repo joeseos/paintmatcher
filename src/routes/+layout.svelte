@@ -53,7 +53,7 @@
 <style>
   /* Keeps the footer at the bottom of the window when a page is short. */
   .page {
-    min-height: calc(100vh - var(--header-height));
+    min-height: calc(100dvh - var(--header-height));
     padding-bottom: var(--bottom-height);
     display: flex;
     flex-direction: column;

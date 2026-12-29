@@ -59,7 +59,7 @@ html {
 
 body {
   font-family: var(--font-sans);
-  padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  padding: var(--header-height) env(safe-area-inset-right) 0 env(safe-area-inset-left);
   background-color: var(--bg);
   color: var(--fg);
   line-height: 1.5;

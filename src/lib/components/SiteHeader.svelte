@@ -40,10 +40,11 @@
 <style>
   header {
     height: var(--header-height);
-    padding-top: env(safe-area-inset-top);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
     background: var(--bg-card);
-    position: sticky;
-    top: 0;
+    /* Not sticky: on an iPhone, a sticky header moves along when the page is pulled past its top. */
+    position: fixed;
+    inset: 0 0 auto;
     z-index: 100;
   }
 

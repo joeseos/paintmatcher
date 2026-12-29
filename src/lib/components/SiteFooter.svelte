@@ -1,5 +1,5 @@
 <script>
-  import { isApp } from '$lib/app.js';
+  import { COFFEE_URL, isApp } from '$lib/app.js';
   import InstallHint from './InstallHint.svelte';
 </script>
 
@@ -16,7 +16,7 @@
       <InstallHint />
       <div class="coffee">
         <p class="coffee-text">Enjoying this tool? Consider supporting its development:</p>
-        <a href="https://buymeacoffee.com/joesoes" target="_blank" rel="noopener noreferrer" class="coffee-link">
+        <a href={COFFEE_URL} target="_blank" rel="noopener noreferrer" class="coffee-link">
           <img src="https://cdn.buymeacoffee.com/buttons/v2/default-orange.png" alt="Buy Me A Coffee" class="coffee-img" />
         </a>
       </div>

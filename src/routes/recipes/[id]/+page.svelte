@@ -5,6 +5,7 @@
   import Photo from '$lib/components/Photo.svelte';
   import RecipeMissing from '$lib/components/RecipeMissing.svelte';
   import SaveButtons from '$lib/components/SaveButtons.svelte';
+  import ShareRecipe from '$lib/components/ShareRecipe.svelte';
   import { matchLink, paintKey } from '$lib/paint.js';
   import { colorHex, paintsIn, stepName } from '$lib/recipe-data.js';
   import { recipes } from '$lib/recipes.svelte.js';
@@ -53,8 +54,11 @@
   {#if recipe}
     <div class="heading">
       <h1>{name}</h1>
-      <button class="button quiet" onclick={remove}>Delete</button>
-      <a class="button" href="/recipes/{id}/edit">Edit</a>
+      <div class="actions">
+        <button class="button quiet" onclick={remove}>Delete</button>
+        <a class="button" href="/recipes/{id}/edit">Edit</a>
+        <ShareRecipe {recipe} />
+      </div>
     </div>
 
     {@render gallery(recipe.photos, name)}
@@ -119,8 +123,18 @@
 </dialog>
 
 <style>
-  h1 {
+  /* The buttons go below a name that leaves no room for them. */
+  .heading {
+    flex-wrap: wrap;
+  }
+  main .heading h1 {
+    flex: 1 1 auto;
     overflow-wrap: anywhere;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
   }
 
   .card {

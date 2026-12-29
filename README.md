@@ -62,6 +62,10 @@ Both lists can be filtered by color, such as greens or blues. The color of a pai
 
 The color shown for a mix is an estimate from the hex values (see `mixHex` in `src/lib/color-utils.js`).
 
+### Sharing a recipe
+
+A recipe can be shared as a PDF. It is drawn in the browser by `src/lib/recipe-pdf.js` and never leaves the device until the visitor sends it. Phones open their Share menu, and computers download the file. The pages are pictures, so that any language and emoji show the same everywhere. The text in them cannot be selected, but the links work.
+
 ### Scanning barcodes
 
 On the collection page, visitors can scan the barcodes on their paints with the camera to mark them as owned. The barcodes are in `src/lib/barcodes.js`, which lists its source and the ranges that have none. The camera picture is read in the browser by [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) and never leaves the device.

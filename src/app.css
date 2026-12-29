@@ -13,6 +13,13 @@
   --font-mono: 'JetBrains Mono', monospace;
   --radius: 12px;
   --radius-sm: 8px;
+  --header-height: 70px;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --header-height: 104px;
+  }
 }
 
 *, *::before, *::after {

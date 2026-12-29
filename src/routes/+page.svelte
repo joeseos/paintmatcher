@@ -2,7 +2,6 @@
   import { onMount } from 'svelte';
   import { page } from '$app/state';
   import PaintResult from '$lib/components/PaintResult.svelte';
-  import SiteHeader from '$lib/components/SiteHeader.svelte';
   import { collection } from '$lib/collection.svelte.js';
   import { buildLabCache, findMatches } from '$lib/color-utils.js';
   import { paintKey } from '$lib/paint.js';
@@ -92,8 +91,6 @@
 <main>
   <h1 class="visually-hidden">Paint Matcher</h1>
   <div class="sticky-wrapper">
-    <SiteHeader />
-
     <section class="search-section">
       <div class="search-wrapper">
         <div class="search-input-container">
@@ -187,7 +184,7 @@
 
 <style>
   main {
-    min-height: 100vh;
+    min-height: calc(100vh - var(--header-height));
     display: flex;
     flex-direction: column;
   }
@@ -203,7 +200,7 @@
 
   .sticky-wrapper {
     position: sticky;
-    top: 0;
+    top: var(--header-height);
     z-index: 100;
     background: var(--bg);
     border-bottom: 1px solid var(--border);

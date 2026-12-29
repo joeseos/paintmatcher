@@ -5,7 +5,6 @@
   import Photo from '$lib/components/Photo.svelte';
   import RecipeMissing from '$lib/components/RecipeMissing.svelte';
   import SaveButtons from '$lib/components/SaveButtons.svelte';
-  import SiteHeader from '$lib/components/SiteHeader.svelte';
   import { matchLink, paintKey } from '$lib/paint.js';
   import { colorHex, paintsIn } from '$lib/recipe-data.js';
   import { recipes } from '$lib/recipes.svelte.js';
@@ -49,8 +48,6 @@
     </div>
   {/if}
 {/snippet}
-
-<SiteHeader />
 
 <main>
   {#if recipe}

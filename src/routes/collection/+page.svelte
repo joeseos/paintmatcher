@@ -1,7 +1,6 @@
 <script>
   import { page } from '$app/state';
   import SaveButtons from '$lib/components/SaveButtons.svelte';
-  import SiteHeader from '$lib/components/SiteHeader.svelte';
   import SyncPanel from '$lib/components/SyncPanel.svelte';
   import { collection } from '$lib/collection.svelte.js';
   import { matchLink } from '$lib/paint.js';
@@ -30,8 +29,6 @@
 <svelte:head>
   <title>My paints | Paint Matcher</title>
 </svelte:head>
-
-<SiteHeader />
 
 <main>
   <div class="title">

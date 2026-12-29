@@ -72,7 +72,7 @@
       <p>
         <a href="/">Search for a paint</a> and press
         {tab === 'owned'
-          ? 'the check mark to add it here, or scan the barcodes on your paints.'
+          ? 'the plus to add it here, or scan the barcodes on your paints.'
           : 'the heart to add it here.'}
       </p>
     </div>

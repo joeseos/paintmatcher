@@ -2,7 +2,8 @@
   import { onMount } from 'svelte';
   import { readBarcode } from '$lib/barcode-reader.js';
   import { collection } from '$lib/collection.svelte.js';
-  import { paintKey } from '$lib/collection-data.js';
+  import { paintKey } from '$lib/paint.js';
+  import ColorSwatch from './ColorSwatch.svelte';
   import SaveButtons from './SaveButtons.svelte';
 
   /** @typedef {import('$lib/paint-data.js').Paint} Paint */
@@ -154,7 +155,7 @@
   <ul>
     {#each scanned as paint (paintKey(paint))}
       <li>
-        <span class="swatch" style="background-color: #{paint.hex};" aria-hidden="true"></span>
+        <ColorSwatch hex={paint.hex} />
         <span class="paint">
           <span class="name">{paint.name}</span>
           <span class="range">{paint.range}</span>
@@ -234,14 +235,6 @@
     gap: 12px;
     padding: 8px 4px;
     border-top: 1px solid var(--border);
-  }
-
-  .swatch {
-    width: 28px;
-    height: 28px;
-    border-radius: 6px;
-    flex-shrink: 0;
-    border: 1px solid var(--border);
   }
 
   .paint {

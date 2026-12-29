@@ -4,6 +4,7 @@
   import SiteHeader from '$lib/components/SiteHeader.svelte';
   import SyncPanel from '$lib/components/SyncPanel.svelte';
   import { collection } from '$lib/collection.svelte.js';
+  import { matchLink } from '$lib/paint.js';
 
   let { data } = $props();
 
@@ -24,9 +25,6 @@
     }
     return [...byRange];
   });
-
-  /** @param {import('$lib/paint-data.js').Paint} paint */
-  const matchLink = (paint) => `/?${new URLSearchParams({ range: paint.range, name: paint.name })}`;
 </script>
 
 <svelte:head>

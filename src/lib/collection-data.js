@@ -2,7 +2,7 @@
  * The saved collection as plain data: reading, changing and merging it.
  * Nothing here touches the browser or the network, so it can be tested on its own.
  *
- * Every entry keeps its own copy of the paint's range, name and hex. A saved paint
+ * Every entry keeps its own copy of the paint. A saved paint
  * therefore still shows up, and can still be matched, after the catalog renames or
  * removes it.
  *
@@ -14,13 +14,10 @@
  * @typedef {Paint & { list: ListName | null, updatedAt: number }} Entry
  * @typedef {Record<string, Entry>} Entries
  */
+import { changeTime, mergeLatest } from './merge.js';
+import { copyPaint, isHex, paintKey } from './paint.js';
 
 export const FILE_VERSION = 1;
-
-/** @param {{ range: string, name: string }} paint */
-export function paintKey(paint) {
-  return `${paint.range}|${paint.name}`;
-}
 
 /**
  * @param {unknown} value
@@ -32,7 +29,7 @@ function isEntry(value) {
   return (
     typeof e.range === 'string' && e.range !== '' &&
     typeof e.name === 'string' && e.name !== '' &&
-    typeof e.hex === 'string' && /^[0-9a-f]{6}$/i.test(e.hex) &&
+    isHex(e.hex) &&
     (e.list === 'owned' || e.list === 'wishlist' || e.list === null) &&
     typeof e.updatedAt === 'number' && Number.isFinite(e.updatedAt)
   );
@@ -53,8 +50,7 @@ export function parseCollection(text) {
   const entries = {};
   for (const item of data.paints) {
     if (!isEntry(item)) continue;
-    const { range, name, hex, list, updatedAt } = item;
-    entries[paintKey(item)] = { range, name, hex, list, updatedAt };
+    entries[paintKey(item)] = { ...copyPaint(item), list: item.list, updatedAt: item.updatedAt };
   }
   return entries;
 }
@@ -75,19 +71,7 @@ export function serializeCollection(entries) {
  * @returns {Entries}
  */
 export function mergeCollections(a, b) {
-  const merged = { ...a };
-  for (const [key, entry] of Object.entries(b)) {
-    const current = merged[key];
-    // On a tie, compare the lists, so that every device picks the same winner.
-    if (
-      !current ||
-      entry.updatedAt > current.updatedAt ||
-      (entry.updatedAt === current.updatedAt && String(entry.list) > String(current.list))
-    ) {
-      merged[key] = entry;
-    }
-  }
-  return merged;
+  return mergeLatest(a, b, (entry) => String(entry.list));
 }
 
 /**
@@ -100,10 +84,8 @@ export function mergeCollections(a, b) {
  */
 export function withPaint(entries, paint, list, now) {
   const key = paintKey(paint);
-  // A change must be newer than the one it replaces, even if another device's clock is ahead.
-  const updatedAt = Math.max(now, (entries[key]?.updatedAt ?? 0) + 1);
-  const { range, name, hex } = paint;
-  return { ...entries, [key]: { range, name, hex, list, updatedAt } };
+  const updatedAt = changeTime(entries[key], now);
+  return { ...entries, [key]: { ...copyPaint(paint), list, updatedAt } };
 }
 
 /**

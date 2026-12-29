@@ -4,8 +4,10 @@
   import PaintResult from '$lib/components/PaintResult.svelte';
   import SiteHeader from '$lib/components/SiteHeader.svelte';
   import { collection } from '$lib/collection.svelte.js';
-  import { paintKey } from '$lib/collection-data.js';
   import { buildLabCache, findMatches } from '$lib/color-utils.js';
+  import { paintKey } from '$lib/paint.js';
+  import { loadPaints, searchPaints } from '$lib/paint-search.js';
+  import { recipes } from '$lib/recipes.svelte.js';
 
   // --- State ---
   /** @type {import('$lib/paint-data.js').Paint[]} */
@@ -29,9 +31,7 @@
   // --- Load data ---
   onMount(async () => {
     try {
-      const response = await fetch('api/paints');
-      if (!response.ok) throw new Error(`Server responded with ${response.status}`);
-      allPaints = await response.json();
+      allPaints = await loadPaints();
       labCache = buildLabCache(allPaints);
       openLinkedPaint();
     } catch (e) {
@@ -41,39 +41,22 @@
     }
   });
 
-  /** Open the paint that a link from the collection page points to. */
+  /** Open the paint that a link from the collection or a recipe points to. */
   function openLinkedPaint() {
     const range = page.url.searchParams.get('range');
     const name = page.url.searchParams.get('name');
     if (!range || !name) return;
     const key = paintKey({ range, name });
     // A saved paint that has left the catalog can still be matched by its saved color.
-    const paint = allPaints.find((p) => paintKey(p) === key) ?? collection.entries[key];
+    const paint =
+      allPaints.find((p) => paintKey(p) === key) ?? collection.entries[key] ?? recipes.findPaint(key);
     if (paint) selectPaint(paint);
   }
 
   // --- Search suggestions ---
-  /** Former range names that people still search for. */
-  const RANGE_ALIASES = { 'Warhammer Colour': 'New Citadel' };
-
-  /** Lowercase, and treat "colour" and "color" as the same word. */
-  const normalizeSearch = (text) => text.toLowerCase().trim().replaceAll('colour', 'color');
-
   const suggestions = $derived.by(() => {
-    if (isLoading || !query || query.trim().length < 2) return [];
-    if (selectedPaint && query === selectedName) return [];
-
-    const norm = normalizeSearch(query);
-    const results = [];
-
-    for (const paint of allPaints) {
-      const labels = [paint.range, RANGE_ALIASES[paint.range]].filter(Boolean);
-      if (labels.some((label) => normalizeSearch(`${label} ${paint.name}`).includes(norm))) {
-        results.push(paint);
-        if (results.length >= 8) break;
-      }
-    }
-    return results;
+    if (isLoading || (selectedPaint && query === selectedName)) return [];
+    return searchPaints(allPaints, query);
   });
 
   const showSuggestions = $derived(isFocused && suggestions.length > 0 && query.length >= 2);
@@ -142,7 +125,7 @@
 
         {#if showSuggestions}
           <div class="suggestions-dropdown">
-            {#each suggestions as paint (paint.range + paint.name)}
+            {#each suggestions as paint (paintKey(paint))}
               <button class="suggestion-item" onclick={() => selectPaint(paint)}>
                 <span class="suggestion-swatch" style="background-color: #{paint.hex};" aria-hidden="true"></span>
                 <span class="suggestion-name">{paint.name}</span>
@@ -406,7 +389,6 @@
   footer { border-top: 1px solid var(--border); margin-top: auto; }
   .footer-inner { max-width: 680px; margin: 0 auto; padding: 20px 16px 28px; text-align: center; }
   .footer-note { font-size: 12px; color: var(--fg-subtle); line-height: 1.6; }
-  .footer-note a { color: var(--fg-muted); text-decoration: underline; text-underline-offset: 2px; }
   .coffee { margin-top: 16px; }
   .coffee-text { font-size: 11px; color: var(--fg-muted); margin-bottom: 10px; }
   .coffee-link { display: inline-block; transition: opacity 0.15s ease; }

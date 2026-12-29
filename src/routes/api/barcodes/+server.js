@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import { barcodes } from '$lib/barcodes.js';
-import { paintKey } from '$lib/collection-data.js';
+import { paintKey } from '$lib/paint.js';
 import { paintData } from '$lib/paint-data.js';
 
 const paints = new Map(paintData.map((paint) => [paintKey(paint), paint]));

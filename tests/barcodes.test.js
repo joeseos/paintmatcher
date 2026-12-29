@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { barcodes } from '../src/lib/barcodes.js';
-import { paintKey } from '../src/lib/collection-data.js';
+import { paintKey } from '../src/lib/paint.js';
 import { paintData } from '../src/lib/paint-data.js';
 
 const entries = Object.entries(barcodes).flatMap(([range, codesByName]) =>

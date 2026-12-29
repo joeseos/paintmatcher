@@ -1,9 +1,8 @@
 node_modules
 .svelte-kit
-.netlify
+.wrangler
 build
 dist
 .env
 .env.*
-!.env.example
 .claude

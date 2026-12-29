@@ -1,23 +1,15 @@
 <script>
+  import { onMount } from 'svelte';
   import StorageWarning from '$lib/components/StorageWarning.svelte';
+  import { loadGoogle, providers } from '$lib/cloud-access.js';
   import { cloud, PROVIDER_NAMES } from '$lib/sync.svelte.js';
-
-  /** @type {{ providers: string[], connectResult: string | null }} */
-  let { providers, connectResult } = $props();
-
-  let disconnectFailed = $state(false);
 
   const name = $derived(cloud.provider ? PROVIDER_NAMES[cloud.provider] : '');
 
-  async function disconnect() {
-    disconnectFailed = false;
-    try {
-      await cloud.disconnect();
-    } catch (e) {
-      console.error('Could not disconnect:', e);
-      disconnectFailed = true;
-    }
-  }
+  onMount(() => {
+    // Connecting tries again if this fails.
+    if (providers.includes('google') && cloud.provider !== 'dropbox') loadGoogle().catch(() => {});
+  });
 </script>
 
 <section class="sync" aria-label="Where your collection is saved">
@@ -28,6 +20,8 @@
       <p role="status">
         {#if cloud.status === 'syncing'}
           Syncing with {name}…
+        {:else if cloud.status === 'signed-out' && cloud.provider === 'google'}
+          Google Drive gives access for an hour at a time. Everything is saved in this browser until you sync again.
         {:else if cloud.status === 'signed-out'}
           {name} needs you to sign in again. Everything is still saved in this browser.
         {:else if cloud.status === 'error'}
@@ -40,23 +34,22 @@
       </p>
       <div class="actions">
         {#if cloud.status === 'signed-out'}
-          <a class="button" href="/auth/{cloud.provider}/connect" data-sveltekit-reload>Sign in again</a>
+          <button class="button" onclick={() => cloud.connect(cloud.provider)}>
+            {cloud.provider === 'google' ? 'Sync now' : 'Sign in again'}
+          </button>
         {:else if cloud.status === 'error'}
           <button class="button" onclick={cloud.sync}>Try again</button>
         {/if}
-        <button class="button quiet" onclick={disconnect}>Disconnect</button>
+        <button class="button quiet" onclick={cloud.disconnect}>Disconnect</button>
       </div>
     </div>
-    {#if disconnectFailed}
-      <p class="problem" role="alert">Could not disconnect. Try again in a moment.</p>
-    {/if}
   {:else if providers.length > 0}
     <p>
       Your paints and recipes are saved in this browser. Connect your own cloud storage to have them on all your devices.
     </p>
     <div class="actions">
       {#each providers as provider (provider)}
-        <a class="button" href="/auth/{provider}/connect" data-sveltekit-reload>Connect {PROVIDER_NAMES[provider]}</a>
+        <button class="button" onclick={() => cloud.connect(provider)}>Connect {PROVIDER_NAMES[provider]}</button>
       {/each}
     </div>
     <p class="fine-print">
@@ -65,9 +58,9 @@
   {:else}
     <p>Your paints and recipes are saved in this browser.</p>
   {/if}
-  {#if connectResult === 'cancelled'}
+  {#if cloud.connectProblem === 'cancelled'}
     <p class="problem" role="alert">Connecting was cancelled. Nothing has changed.</p>
-  {:else if connectResult === 'failed'}
+  {:else if cloud.connectProblem === 'failed'}
     <p class="problem" role="alert">Could not connect. Try again, and allow access to files when asked.</p>
   {/if}
 </section>
@@ -107,7 +100,6 @@
     color: var(--fg);
     font-size: 13px;
     font-weight: 500;
-    text-decoration: none;
   }
   .button:hover {
     border-color: var(--fg-muted);

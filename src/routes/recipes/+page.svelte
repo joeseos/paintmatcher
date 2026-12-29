@@ -2,12 +2,11 @@
   import ColorSwatch from '$lib/components/ColorSwatch.svelte';
   import Photo from '$lib/components/Photo.svelte';
   import StorageWarning from '$lib/components/StorageWarning.svelte';
+  import { providers } from '$lib/cloud-access.js';
   import { paintKey } from '$lib/paint.js';
   import { paintsIn, photosIn } from '$lib/recipe-data.js';
   import { recipes } from '$lib/recipes.svelte.js';
   import { cloud, PROVIDER_NAMES } from '$lib/sync.svelte.js';
-
-  let { data } = $props();
 
   const SWATCHES = 8;
 </script>
@@ -63,7 +62,7 @@
   <p class="fine-print">
     {#if cloud.provider}
       Your recipes sync with your {PROVIDER_NAMES[cloud.provider]}. <a href="/collection">See sync status</a>
-    {:else if data.providers.length > 0}
+    {:else if providers.length > 0}
       Your recipes and photos are saved in this browser only. <a href="/collection">Connect cloud storage</a> to have them on all your devices.
     {:else}
       Your recipes and photos are saved in this browser only.

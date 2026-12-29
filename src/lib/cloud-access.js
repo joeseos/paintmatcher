@@ -1,0 +1,232 @@
+/**
+ * Signing in to the visitor's own Google Drive or Dropbox, from the browser alone.
+ *
+ * The site has no server that could keep a client secret, and the two providers differ in
+ * what they offer without one:
+ *
+ * - Dropbox (authorization code flow with PKCE) gives a refresh token, so a visitor stays
+ *   connected until they disconnect.
+ * - Google (the token model of Google Identity Services) only gives access for about an
+ *   hour, and only after a click. The visitor has to press a button again after that.
+ *
+ * The connection is kept in localStorage. It reaches only the files that this app made.
+ */
+import { AuthError } from './cloud-files.js';
+
+/**
+ * How this site is registered with each provider (see "Turning on sync" in README.md).
+ * These are public, not secrets. A provider without one is not offered.
+ */
+const CLIENT_IDS = {
+  google: '',
+  dropbox: ''
+};
+
+/** @typedef {keyof typeof CLIENT_IDS} Provider */
+
+/**
+ * @typedef {{ provider: 'google', accessToken: string, expiresAt: number }
+ *   | { provider: 'dropbox', refreshToken: string }} Connection
+ */
+
+/** The providers that visitors can connect. */
+export const providers = /** @type {Provider[]} */ (Object.keys(CLIENT_IDS)).filter((name) => CLIENT_IDS[name]);
+
+/** The visitor closed the sign-in or said no. */
+export class CancelledError extends Error {}
+
+const CONNECTION_KEY = 'paint-matcher-cloud';
+
+/** @returns {Connection | null} */
+function readConnection() {
+  try {
+    const connection = JSON.parse(localStorage.getItem(CONNECTION_KEY) ?? 'null');
+    return providers.includes(connection?.provider) ? connection : null;
+  } catch {
+    return null;
+  }
+}
+
+/** @param {Connection} connection */
+const saveConnection = (connection) => localStorage.setItem(CONNECTION_KEY, JSON.stringify(connection));
+
+/** Read each time, because the visitor may have connected or disconnected in another tab. */
+export const connectedProvider = () => readConnection()?.provider ?? null;
+
+/** @param {number} seconds How long access lasts. Stop a minute early, so that it does not end halfway. */
+const expiry = (seconds) => Date.now() + (seconds - 60) * 1000;
+
+/**
+ * A visitor can finish signing in without ticking the box that gives access to files.
+ * @param {string | undefined} granted
+ * @param {string} needed
+ */
+function checkScope(granted = '', needed) {
+  const scopes = granted.split(' ');
+  if (!needed.split(' ').every((scope) => scopes.includes(scope))) throw new Error('Access to files was not given');
+}
+
+/** A token for reading and writing the visitor's files. Throws an AuthError when they must sign in again. */
+export async function accessToken() {
+  const connection = readConnection();
+  if (!connection) throw new AuthError('Not connected');
+  if (connection.provider === 'dropbox') return dropboxToken(connection.refreshToken);
+  if (connection.expiresAt < Date.now()) throw new AuthError('Access has ended');
+  return connection.accessToken;
+}
+
+/** Stop using a token that the provider refused. @param {string} token */
+export function rejectToken(token) {
+  dropboxAccess = null;
+  const connection = readConnection();
+  if (connection?.provider === 'google' && connection.accessToken === token) {
+    saveConnection({ ...connection, expiresAt: 0 });
+  }
+}
+
+/** Forget this browser's access. The visitor's files and their other devices are left alone. */
+export async function disconnect() {
+  const connection = readConnection();
+  localStorage.removeItem(CONNECTION_KEY);
+  // At Google, revoking would end the access of all the visitor's devices.
+  if (connection?.provider !== 'dropbox') return;
+  try {
+    await fetch('https://api.dropboxapi.com/2/auth/token/revoke', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${await dropboxToken(connection.refreshToken)}` }
+    });
+  } catch (e) {
+    console.error('Could not revoke access:', e);
+  }
+}
+
+// --- Google ---
+
+// Only files that this app created. It cannot see anything else in the Drive.
+const GOOGLE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+
+/** @type {Promise<any> | null} */
+let googleLibrary = null;
+
+/**
+ * Load Google's sign-in script. Do this before the visitor clicks: browsers block the
+ * sign-in window when it opens too long after the click.
+ */
+export function loadGoogle() {
+  googleLibrary ??= new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.onload = () => resolve(/** @type {any} */ (window).google.accounts.oauth2);
+    script.onerror = () => {
+      googleLibrary = null;
+      script.remove();
+      reject(new Error('Could not load Google sign-in'));
+    };
+    document.head.append(script);
+  });
+  return googleLibrary;
+}
+
+/** Ask for access in a window of Google's. It closes by itself if the visitor has agreed before. */
+export async function connectGoogle() {
+  const google = await loadGoogle();
+  const response = await new Promise((resolve, reject) => {
+    google.initTokenClient({
+      client_id: CLIENT_IDS.google,
+      scope: GOOGLE_SCOPE,
+      prompt: '',
+      callback: resolve,
+      error_callback: (/** @type {{ type: string }} */ { type }) =>
+        reject(type === 'popup_closed' ? new CancelledError() : new Error(`Google sign-in failed: ${type}`))
+    }).requestAccessToken();
+  });
+  if (response.error === 'access_denied') throw new CancelledError();
+  if (response.error) throw new Error(`Google sign-in failed: ${response.error}`);
+  checkScope(response.scope, GOOGLE_SCOPE);
+  saveConnection({
+    provider: 'google',
+    accessToken: response.access_token,
+    expiresAt: expiry(Number(response.expires_in))
+  });
+}
+
+// --- Dropbox ---
+
+// The app is registered with "App folder" access, so this covers its own folder only.
+const DROPBOX_SCOPE = 'files.metadata.read files.content.read files.content.write';
+const SIGN_IN_KEY = 'paint-matcher-sign-in';
+
+/** @type {{ refreshToken: string, token: string, expiresAt: number } | null} */
+let dropboxAccess = null;
+
+const dropboxCallback = () => `${location.origin}/auth/dropbox/callback`;
+
+/** @param {Uint8Array} bytes */
+const base64url = (bytes) =>
+  btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
+
+/**
+ * Send the visitor to Dropbox to give access. They return to the callback page.
+ * @returns {Promise<never>}
+ */
+export async function connectDropbox() {
+  const state = crypto.randomUUID();
+  const verifier = base64url(crypto.getRandomValues(new Uint8Array(32)));
+  const challenge = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+  sessionStorage.setItem(SIGN_IN_KEY, JSON.stringify({ state, verifier }));
+  location.assign(`https://www.dropbox.com/oauth2/authorize?${new URLSearchParams({
+    client_id: CLIENT_IDS.dropbox,
+    redirect_uri: dropboxCallback(),
+    response_type: 'code',
+    token_access_type: 'offline',
+    scope: DROPBOX_SCOPE,
+    code_challenge: base64url(new Uint8Array(challenge)),
+    code_challenge_method: 'S256',
+    state
+  })}`);
+  // The page is about to close.
+  return new Promise(() => {});
+}
+
+/**
+ * Trade the code that Dropbox sent the visitor back with for access.
+ * @param {URLSearchParams} answer
+ */
+export async function finishDropbox(answer) {
+  const signIn = JSON.parse(sessionStorage.getItem(SIGN_IN_KEY) ?? 'null');
+  sessionStorage.removeItem(SIGN_IN_KEY);
+  // Only accept an answer to a sign-in that started in this browser.
+  if (!signIn || answer.get('state') !== signIn.state) throw new Error('This sign-in did not start here');
+  if (answer.get('error') === 'access_denied') throw new CancelledError();
+
+  const response = await requestDropboxToken({
+    grant_type: 'authorization_code',
+    code: answer.get('code') ?? '',
+    code_verifier: signIn.verifier,
+    redirect_uri: dropboxCallback()
+  });
+  checkScope(response.scope, DROPBOX_SCOPE);
+  saveConnection({ provider: 'dropbox', refreshToken: response.refresh_token });
+}
+
+/** @param {string} refreshToken */
+async function dropboxToken(refreshToken) {
+  // Another tab may have signed in to another account since.
+  if (dropboxAccess?.refreshToken !== refreshToken || dropboxAccess.expiresAt < Date.now()) {
+    const response = await requestDropboxToken({ grant_type: 'refresh_token', refresh_token: refreshToken });
+    dropboxAccess = { refreshToken, token: response.access_token, expiresAt: expiry(response.expires_in) };
+  }
+  return dropboxAccess.token;
+}
+
+/** @param {Record<string, string>} params */
+async function requestDropboxToken(params) {
+  const response = await fetch('https://api.dropboxapi.com/oauth2/token', {
+    method: 'POST',
+    body: new URLSearchParams({ client_id: CLIENT_IDS.dropbox, ...params })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (data.error === 'invalid_grant') throw new AuthError('Access has ended');
+  if (!response.ok) throw new Error(`Token request failed: ${response.status} ${data.error ?? ''}`);
+  return data;
+}

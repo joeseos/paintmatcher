@@ -3,6 +3,8 @@ import { barcodes } from '$lib/barcodes.js';
 import { paintKey } from '$lib/paint.js';
 import { paintData } from '$lib/paint-data.js';
 
+export const prerender = true;
+
 const paints = new Map(paintData.map((paint) => [paintKey(paint), paint]));
 
 /** The paint behind each barcode. */
@@ -14,7 +16,4 @@ const paintByBarcode = Object.fromEntries(
   )
 );
 
-export const GET = ({ setHeaders }) => {
-  setHeaders({ 'cache-control': 'public, max-age=3600' });
-  return json(paintByBarcode);
-};
+export const GET = () => json(paintByBarcode);

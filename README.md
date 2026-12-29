@@ -6,7 +6,9 @@ A switch in the app shows matches across all types.
 
 ## Tech
 
-Built with SvelteKit, deployed on Netlify.
+Built with SvelteKit as a fully static site, and served by Cloudflare. No code runs on a server: `npm run build` writes plain files to `build`, and `wrangler.jsonc` tells Cloudflare to serve them.
+
+Recipes exist only in the visitor's browser, so their addresses have no file. `static/_redirects` points them to the fallback page, `404.html`, which shows them.
 
 ## Development
 
@@ -14,6 +16,12 @@ Built with SvelteKit, deployed on Netlify.
 npm install
 npm run dev
 ```
+
+To check the built site the way Cloudflare serves it, run `npm run build` and then `npx wrangler dev`.
+
+## Deployment
+
+The Cloudflare Worker `paintmatcher` is connected to this repository (in the dashboard under Workers & Pages > paintmatcher > Settings > Builds). The build command is `npm run build` and the deploy command is `npx wrangler deploy`. Each push to `main` goes live.
 
 ## Collections, recipes and sync
 
@@ -41,25 +49,28 @@ Browsers only allow the camera on `https://` addresses and on `localhost`.
 
 ### Turning on sync
 
-Each provider is offered only when both of its environment variables are set (see `.env.example`). Set them in Netlify, and in a local `.env` for development.
+Visitors sign in from the browser, straight with Google or Dropbox. A static site cannot keep a secret, so only public client IDs are used. A provider is offered once its ID is filled in under `CLIENT_IDS` in `src/lib/cloud-access.js`.
+
+Google gives a site without a server access for about an hour at a time. After that, the collection page shows a "Sync now" button. Dropbox stays connected until the visitor disconnects.
 
 **Google Drive**, in the [Google Cloud console](https://console.cloud.google.com/):
 
 1. Create a project and enable the Google Drive API.
 2. Set up the OAuth consent screen for external users, and add the scope `https://www.googleapis.com/auth/drive.file`.
-3. Create an OAuth client of type "Web application" with the redirect URI `https://<your site>/auth/google/callback`. For development, also add `http://localhost:5173/auth/google/callback`.
-4. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
-5. Change the publishing status from "Testing" to "In production". While it is in testing, only listed test users can connect, and they are signed out after 7 days.
+3. Create an OAuth client of type "Web application". Under "Authorized JavaScript origins", add `https://<your site>`. For development, also add `http://localhost` and `http://localhost:5173`. It needs no redirect URI.
+4. Fill in the client ID as `google`. The client secret is not used.
+5. Change the publishing status from "Testing" to "In production". While it is in testing, only listed test users can connect.
 
 **Dropbox**, in the [Dropbox App Console](https://www.dropbox.com/developers/apps):
 
 1. Create an app with scoped access and the access type "App folder".
 2. On the Permissions tab, turn on `files.metadata.read`, `files.content.read` and `files.content.write`.
-3. Add the redirect URI `https://<your site>/auth/dropbox/callback`. For development, also add `http://localhost:5173/auth/dropbox/callback`.
-4. Set `DROPBOX_APP_KEY` and `DROPBOX_APP_SECRET`.
-5. Allow more users on the Settings tab. Once 50 people have connected, apply for production within two weeks, or no one new can connect.
+3. On the Settings tab, set "Allow public clients" to "Allow".
+4. Add the redirect URI `https://<your site>/auth/dropbox/callback`. For development, also add `http://localhost:5173/auth/dropbox/callback`.
+5. Fill in the app key as `dropbox`. The app secret is not used.
+6. Allow more users on the Settings tab. Once 50 people have connected, apply for production within two weeks, or no one new can connect.
 
-Deploy previews have their own address, so connecting works there only if that address is registered too.
+Previews have their own address, so connecting works there only if that address is registered too.
 
 ## Paint data
 

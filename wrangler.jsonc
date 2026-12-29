@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "paintmatcher",
+  "compatibility_date": "2026-12-17",
+  // Files only: without a "main" script, nothing runs on the server.
+  "assets": {
+    "directory": "./build",
+    "not_found_handling": "404-page"
+  }
+}

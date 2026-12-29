@@ -1,0 +1,2 @@
+# Recipes exist only in the visitor's browser, so their addresses have no file. The fallback page shows them.
+/recipes/* /404 200

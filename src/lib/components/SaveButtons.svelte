@@ -11,8 +11,8 @@
   const list = $derived(collection.listOf(paint));
 </script>
 
-{#snippet check()}
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+{#snippet plusOrCheck()}
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={list === 'owned' ? 'M20 6 9 17l-5-5' : 'M12 5v14M5 12h14'}></path></svg>
 {/snippet}
 
 {#snippet heart()}
@@ -43,7 +43,7 @@
 {/snippet}
 
 <div class="save-buttons">
-  {@render saveButton('owned', 'my paints', 'in my paints', check)}
+  {@render saveButton('owned', 'my paints', 'in my paints', plusOrCheck)}
   {@render saveButton('wishlist', 'wish list', 'on my wish list', heart)}
 </div>
 

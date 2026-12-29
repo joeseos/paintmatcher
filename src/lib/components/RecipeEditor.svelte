@@ -151,7 +151,7 @@
     <section class="card" aria-label={name}>
       <div class="field">
         <div class="step-header">
-          <label for="title-{step.id}">Step, or a part such as skin</label>
+          <label for="title-{step.id}">Name</label>
           <MoveButtons
             {index}
             count={draft.steps.length}

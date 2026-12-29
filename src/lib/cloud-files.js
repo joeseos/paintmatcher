@@ -1,7 +1,6 @@
 /**
  * Reads and writes the visitor's files in their own cloud storage.
- * The browser talks to Google and Dropbox directly, so what they save never passes through
- * this site's server.
+ * The browser talks to Google and Dropbox directly.
  *
  * `version` identifies the copy that was read. Dropbox refuses a write when the file has
  * changed since then. Google Drive has no such check, but every device keeps its own copy

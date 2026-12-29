@@ -74,7 +74,7 @@
 
   /** @returns {Promise<Record<string, Paint>>} */
   async function loadBarcodes() {
-    const response = await fetch('/api/barcodes');
+    const response = await fetch('/barcodes.json');
     if (!response.ok) throw new Error(`Server responded with ${response.status}`);
     return response.json();
   }

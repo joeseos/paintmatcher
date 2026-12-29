@@ -1,0 +1,4 @@
+# These files have a hash of their content in their name, so they never change. A day and not
+# longer, because this also applies to the answer for a file that is missing during a deploy.
+/_app/immutable/*
+  Cache-Control: public, max-age=86400

@@ -40,7 +40,7 @@ let catalog = null;
  * The browser checks its cached copy first, so that an update of the list shows at once.
  */
 export function loadPaints() {
-  catalog ??= fetch('/api/paints', { cache: 'no-cache' }).then((response) => {
+  catalog ??= fetch('/paints.json', { cache: 'no-cache' }).then((response) => {
     if (!response.ok) throw new Error(`Server responded with ${response.status}`);
     return response.json();
   }).catch((e) => {

@@ -1,11 +1,8 @@
 <script>
-  import { page } from '$app/state';
   import SaveButtons from '$lib/components/SaveButtons.svelte';
   import SyncPanel from '$lib/components/SyncPanel.svelte';
   import { collection } from '$lib/collection.svelte.js';
   import { matchLink } from '$lib/paint.js';
-
-  let { data } = $props();
 
   /** @type {'owned' | 'wishlist'} */
   let tab = $state('owned');
@@ -39,7 +36,7 @@
     </button>
   </div>
 
-  <SyncPanel providers={data.providers} connectResult={page.url.searchParams.get('connect')} />
+  <SyncPanel />
 
   <div class="tabs">
     {#each tabs as { id, label, count } (id)}

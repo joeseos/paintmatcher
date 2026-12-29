@@ -18,8 +18,8 @@
 
   /** @type {HTMLDialogElement} */
   let dialog;
-  /** @type {HTMLVideoElement} */
-  let video;
+  /** @type {HTMLVideoElement | undefined} */
+  let video = $state();
 
   let message = $state('Starting the camera...');
   let failed = $state(false);

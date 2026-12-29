@@ -18,6 +18,6 @@
 <style>
   p {
     font-size: 13px;
-    color: #facc15;
+    color: var(--warning);
   }
 </style>

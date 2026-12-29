@@ -1,6 +1,7 @@
 <script>
   import ColorSwatch from '$lib/components/ColorSwatch.svelte';
   import PaintPicker from '$lib/components/PaintPicker.svelte';
+  import XIcon from '$lib/components/XIcon.svelte';
   import { colorHex, MAX_PARTS } from '$lib/recipe-data.js';
 
   /** @type {{ color: import('$lib/recipe-data.js').Color, onremove: () => void }} */
@@ -52,7 +53,7 @@
         </span>
       {/if}
       <button class="remove" onclick={() => removePaint(index)} aria-label="Remove {paint.name}" title="Remove">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        <XIcon size={14} />
       </button>
     </div>
   {/each}

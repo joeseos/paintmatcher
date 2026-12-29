@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { page } from '$app/state';
   import PaintResult from '$lib/components/PaintResult.svelte';
+  import XIcon from '$lib/components/XIcon.svelte';
   import { collection } from '$lib/collection.svelte.js';
   import { buildLabCache, findMatches } from '$lib/color-utils.js';
   import { paintKey } from '$lib/paint.js';
@@ -10,35 +11,39 @@
 
   // --- State ---
   /** @type {import('$lib/paint-data.js').Paint[]} */
-  let allPaints = $state([]);
-  let labCache = $state(new Map());
-  let isLoading = $state(true);
+  let allPaints = $state.raw([]);
+  /** @type {'loading' | 'ready' | 'failed'} */
+  let status = $state('loading');
   let query = $state('');
   let isFocused = $state(false);
-  let inputRef = $state(null);
+  /** @type {HTMLInputElement | undefined} */
+  let inputRef = $state();
 
   /** @type {import('$lib/paint-data.js').Paint | null} */
-  let selectedPaint = $state(null);
+  let selectedPaint = $state.raw(null);
   let selectedName = $state('');
 
   /** Only match paints of the same type and finish. */
   let sameGroup = $state(true);
 
+  const labCache = $derived(buildLabCache(allPaints));
   const matches = $derived(selectedPaint ? findMatches(selectedPaint, allPaints, labCache, { sameGroup }) : []);
   const equivalentCount = $derived(matches.filter((m) => m.quality !== 'poor').length);
 
   // --- Load data ---
-  onMount(async () => {
+  onMount(load);
+
+  async function load() {
+    status = 'loading';
     try {
       allPaints = await loadPaints();
-      labCache = buildLabCache(allPaints);
+      status = 'ready';
       openLinkedPaint();
     } catch (e) {
-      console.error("Failed to load paint data:", e);
-    } finally {
-      isLoading = false;
+      console.error('Failed to load paint data:', e);
+      status = 'failed';
     }
-  });
+  }
 
   /** Open the paint that a link from the collection or a recipe points to. */
   function openLinkedPaint() {
@@ -54,13 +59,14 @@
 
   // --- Search suggestions ---
   const suggestions = $derived.by(() => {
-    if (isLoading || (selectedPaint && query === selectedName)) return [];
+    if (selectedPaint && query === selectedName) return [];
     return searchPaints(allPaints, query);
   });
 
-  const showSuggestions = $derived(isFocused && suggestions.length > 0 && query.length >= 2);
+  const showSuggestions = $derived(isFocused && suggestions.length > 0);
 
   // --- Actions ---
+  /** @param {import('$lib/paint-data.js').Paint} paint */
   function selectPaint(paint) {
     query = paint.name;
     selectedName = paint.name;
@@ -83,8 +89,9 @@
     }
   }
 
-  function handleBlur() {
-    setTimeout(() => isFocused = false, 200);
+  /** Moving on to a suggestion with the keyboard keeps the list open. @param {FocusEvent & { currentTarget: HTMLElement }} event */
+  function handleFocusOut({ currentTarget, relatedTarget }) {
+    if (!(relatedTarget instanceof Node && currentTarget.contains(relatedTarget))) isFocused = false;
   }
 </script>
 
@@ -96,7 +103,7 @@
   <h1 class="visually-hidden">Paint Matcher</h1>
   <div class="sticky-wrapper">
     <section class="search-section">
-      <div class="search-wrapper">
+      <div class="search-wrapper" onfocusout={handleFocusOut}>
         <div class="search-input-container">
           <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"></circle>
@@ -106,7 +113,6 @@
             bind:this={inputRef}
             bind:value={query}
             onfocus={() => isFocused = true}
-            onblur={handleBlur}
             oninput={handleInput}
             type="text"
             placeholder="Search for a paint name..."
@@ -116,10 +122,7 @@
           />
           {#if query}
             <button class="clear-btn" onclick={clearQuery} aria-label="Clear search">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 6 6 18"></path>
-                <path d="m6 6 12 12"></path>
-              </svg>
+              <XIcon size={18} />
             </button>
           {/if}
         </div>
@@ -127,7 +130,8 @@
         {#if showSuggestions}
           <div class="suggestions-dropdown">
             {#each suggestions as paint (paintKey(paint))}
-              <button class="suggestion-item" onclick={() => selectPaint(paint)}>
+              <!-- Without preventDefault, pressing down takes focus from the field and closes the list before the click. -->
+              <button class="suggestion-item" onmousedown={(event) => event.preventDefault()} onclick={() => selectPaint(paint)}>
                 <span class="suggestion-swatch" style="background-color: #{paint.hex};" aria-hidden="true"></span>
                 <span class="suggestion-name">{paint.name}</span>
                 <span class="suggestion-range">{paint.range}</span>
@@ -151,7 +155,12 @@
       <div class="results-list">
         <PaintResult paint={selectedPaint} {matches} query={selectedName} />
       </div>
-    {:else if query.trim().length >= 2 && !isFocused && suggestions.length === 0 && !isLoading}
+    {:else if status === 'failed'}
+      <div class="empty-state" role="alert">
+        <p class="empty-primary">The paint list could not be loaded. Check your connection.</p>
+        <button class="button" onclick={load}>Try again</button>
+      </div>
+    {:else if query.trim().length >= 2 && !isFocused && suggestions.length === 0 && status === 'ready'}
       <div class="empty-state">
         <p class="empty-primary">No matching paints found for <strong>"{query}"</strong></p>
         <p class="empty-secondary">Try searching for a paint name like "Blood Red" or "Mephiston"</p>
@@ -239,9 +248,6 @@
     padding: 4px;
     border-radius: 6px;
     display: flex;
-    background: transparent;
-    border: none;
-    cursor: pointer;
   }
 
   .suggestions-dropdown {
@@ -264,11 +270,7 @@
     gap: 12px;
     padding: 11px 16px;
     text-align: left;
-    border: none;
     border-bottom: 1px solid var(--border);
-    background: transparent;
-    cursor: pointer;
-    color: inherit;
   }
   .suggestion-item:last-child { border-bottom: none; }
   .suggestion-item:hover { background-color: var(--bg-hover); }
@@ -361,6 +363,7 @@
     color: var(--fg-muted);
   }
 
+  .empty-state .button { margin-top: 12px; }
   .empty-primary { font-size: 14px; color: var(--fg-muted); }
   .empty-secondary { font-size: 12px; color: var(--fg-subtle); margin-top: 6px; }
 </style>

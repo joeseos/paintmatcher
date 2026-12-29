@@ -35,25 +35,5 @@
       font-size: 12px;
       color: var(--fg-muted);
     }
-
-    .heading .button {
-      padding: 8px 14px;
-      border: 1px solid var(--ring);
-      border-radius: var(--radius-sm);
-      background: var(--bg-hover);
-      color: var(--fg);
-      font-size: 13px;
-      font-weight: 500;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-    .heading .button:hover {
-      border-color: var(--fg-muted);
-    }
-    .heading .button.quiet {
-      background: none;
-      border-color: var(--border);
-      color: var(--fg-muted);
-    }
   }
 </style>

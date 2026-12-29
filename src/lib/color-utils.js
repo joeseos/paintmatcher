@@ -4,35 +4,38 @@
  */
 
 /**
- * @param {string} hex - e.g. "FF0000" or "#FF0000"
+ * @param {string} hex - e.g. "FF0000"
  * @returns {{ r: number, g: number, b: number }}
  */
-export function hexToRgb(hex) {
-  const h = hex.replace("#", "");
+function hexToRgb(hex) {
   return {
-    r: parseInt(h.slice(0, 2), 16),
-    g: parseInt(h.slice(2, 4), 16),
-    b: parseInt(h.slice(4, 6), 16),
+    r: parseInt(hex.slice(0, 2), 16),
+    g: parseInt(hex.slice(2, 4), 16),
+    b: parseInt(hex.slice(4, 6), 16),
   };
 }
 
+/** The amount of light, from 0 to 1, behind an sRGB channel. @param {number} channel - 0 to 255 */
+function toLinear(channel) {
+  const value = channel / 255;
+  return value > 0.04045 ? Math.pow((value + 0.055) / 1.055, 2.4) : value / 12.92;
+}
+
 /**
- * @param {{ r: number, g: number, b: number }} rgb
+ * @param {string} hex
  * @returns {{ L: number, a: number, b: number }}
  */
-export function rgbToLab({ r, g, b }) {
-  let rr = r / 255;
-  let gg = g / 255;
-  let bb = b / 255;
-
-  rr = rr > 0.04045 ? Math.pow((rr + 0.055) / 1.055, 2.4) : rr / 12.92;
-  gg = gg > 0.04045 ? Math.pow((gg + 0.055) / 1.055, 2.4) : gg / 12.92;
-  bb = bb > 0.04045 ? Math.pow((bb + 0.055) / 1.055, 2.4) : bb / 12.92;
+function hexToLab(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  const rr = toLinear(r);
+  const gg = toLinear(g);
+  const bb = toLinear(b);
 
   let x = (rr * 0.4124564 + gg * 0.3575761 + bb * 0.1804375) / 0.95047;
   let y = (rr * 0.2126729 + gg * 0.7151522 + bb * 0.0721750) / 1.00000;
   let z = (rr * 0.0193339 + gg * 0.1191920 + bb * 0.9503041) / 1.08883;
 
+  /** @param {number} t */
   const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
   x = f(x);
   y = f(y);
@@ -43,14 +46,6 @@ export function rgbToLab({ r, g, b }) {
     a: 500 * (x - y),
     b: 200 * (y - z),
   };
-}
-
-/**
- * @param {string} hex
- * @returns {{ L: number, a: number, b: number }}
- */
-export function hexToLab(hex) {
-  return rgbToLab(hexToRgb(hex));
 }
 
 /**
@@ -117,9 +112,7 @@ export function mixHex(paints) {
   return /** @type {const} */ (['r', 'g', 'b']).map((channel) => {
     let absorption = 0;
     for (const { rgb, share } of colors) {
-      const value = rgb[channel] / 255;
-      const linear = value > 0.04045 ? Math.pow((value + 0.055) / 1.055, 2.4) : value / 12.92;
-      const reflectance = SURFACE + (1 - SURFACE) * linear;
+      const reflectance = SURFACE + (1 - SURFACE) * toLinear(rgb[channel]);
       absorption += share * (1 - reflectance) ** 2 / (2 * reflectance);
     }
     const reflectance = 1 + absorption - Math.sqrt(absorption ** 2 + 2 * absorption);
@@ -186,14 +179,17 @@ export function matchGroup(paint) {
  * @typedef {'match' | 'near' | 'poor'} MatchQuality
  */
 
+/** Up to this distance a paint counts as a match. */
+const MAX_MATCH_DELTA_E = 10;
+
 /**
  * Classify a Delta E 2000 value.
  * @param {number} de
  * @returns {MatchQuality}
  */
-export function matchQuality(de) {
+function matchQuality(de) {
   if (de < 3) return "match";
-  if (de < 10) return "near";
+  if (de <= MAX_MATCH_DELTA_E) return "near";
   return "poor";
 }
 
@@ -235,13 +231,11 @@ const METALLIC_K_L = 2;
  * @param {Paint} target - The paint to match against
  * @param {Paint[]} allPaints - Full paint list
  * @param {Map<Paint, {L: number, a: number, b: number}>} labCache - Precomputed LAB values
- * @param {{ maxDeltaE?: number, sameGroup?: boolean }} [opts]
+ * @param {{ sameGroup: boolean }} options
  *   sameGroup: only match paints of the same type and finish (see matchGroup)
  * @returns {PaintMatch[]}
  */
-export function findMatches(target, allPaints, labCache, opts = {}) {
-  const { maxDeltaE = 10, sameGroup = true } = opts;
-
+export function findMatches(target, allPaints, labCache, { sameGroup }) {
   const targetLab = labCache.get(target) ?? hexToLab(target.hex);
   const targetGroup = matchGroup(target);
   const results = [];
@@ -256,7 +250,7 @@ export function findMatches(target, allPaints, labCache, opts = {}) {
     const bothMetallic = inGroup && targetGroup === 'metallic';
     const de = deltaE(targetLab, paintLab, bothMetallic ? METALLIC_K_L : 1);
 
-    if (de <= Math.max(maxDeltaE, MAX_MISS_DELTA_E)) {
+    if (de <= MAX_MISS_DELTA_E) {
       results.push({
         paint,
         deltaE: de,
@@ -266,6 +260,6 @@ export function findMatches(target, allPaints, labCache, opts = {}) {
   }
 
   results.sort((a, b) => a.deltaE - b.deltaE);
-  const matchCount = results.filter((m) => m.deltaE <= maxDeltaE).length;
+  const matchCount = results.filter((m) => m.quality !== 'poor').length;
   return results.slice(0, Math.max(matchCount, MIN_RESULTS));
 }

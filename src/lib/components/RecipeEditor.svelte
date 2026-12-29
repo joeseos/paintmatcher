@@ -4,7 +4,8 @@
   import PaintPicker from '$lib/components/PaintPicker.svelte';
   import PhotoPicker from '$lib/components/PhotoPicker.svelte';
   import StorageWarning from '$lib/components/StorageWarning.svelte';
-  import { cleanContent, emptyRecipe, emptyStep, isBlank, newId } from '$lib/recipe-data.js';
+  import XIcon from '$lib/components/XIcon.svelte';
+  import { cleanContent, emptyRecipe, emptyStep, isBlank, isBlankStep, newId } from '$lib/recipe-data.js';
   import { recipes } from '$lib/recipes.svelte.js';
 
   /**
@@ -99,9 +100,7 @@
 
   /** @param {number} index */
   function removeStep(index) {
-    const { title, notes, colors, photos } = draft.steps[index];
-    const isEmpty = !title.trim() && !notes.trim() && !colors.length && !photos.length;
-    if (isEmpty || confirm(`Remove step ${index + 1}?`)) draft.steps.splice(index, 1);
+    if (isBlankStep(draft.steps[index]) || confirm(`Remove step ${index + 1}?`)) draft.steps.splice(index, 1);
   }
 
   /** @param {number} index @param {number} change */
@@ -154,7 +153,7 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
         </button>
         <button onclick={() => removeStep(index)} aria-label="Remove step {index + 1}" title="Remove step">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+          <XIcon />
         </button>
       </div>
 
@@ -278,15 +277,6 @@
 
   .button {
     align-self: flex-start;
-    padding: 9px 14px;
-    border: 1px solid var(--ring);
-    border-radius: var(--radius-sm);
-    background: var(--bg-hover);
-    font-size: 13px;
-    font-weight: 500;
-  }
-  .button:hover {
-    border-color: var(--fg-muted);
   }
   .add-step {
     align-self: stretch;

@@ -34,8 +34,9 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
   ios:
-    # Capacitor needs Xcode 27.
-    runs-on: xcode-27
+    # Capacitor asks for Xcode 27, but also builds with the 26 on this machine. The machines with
+    # 27 are so scarce that jobs wait for a long time or get cancelled.
+    runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7

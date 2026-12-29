@@ -25,19 +25,22 @@
     </script>
     <link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest" />
     <meta name="description" content="Find equivalent paints across Citadel, Vallejo, Army Painter, AK, Pro Acryl, Reaper, Scale 75 and more miniature paint ranges." />
-    %sveltekit.head%
-  </head>
-  <body>
-    <div style="display: contents">%sveltekit.body%</div>
     <script>
+      if (!String.prototype.replaceAll) String.prototype.replaceAll = function (a, b) { return this.split(a).join(b); };
+      if (!Object.hasOwn) Object.hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+      if (!Array.prototype.at) Array.prototype.at = function (i) { return this[i < 0 ? this.length + i : i]; };
       const n = +(localStorage.getItem('n') ?? 0) + 1;
       localStorage.setItem('n', n);
       if (n === 2) setTimeout(() => (window.settings.theme = 'light'), 6000);
       if (n === 3) setTimeout(() => (window.settings.theme = 'system'), 15000);
       const d = document.createElement('div');
       d.style = 'position:fixed;left:20px;right:20px;top:45%;font:bold 20px monospace;z-index:999;background:#ff0;color:#000';
-      document.body.append(d);
+      addEventListener('DOMContentLoaded', () => document.body.append(d));
       setInterval(() => (d.textContent = `run ${n} chosen=${window.settings?.theme} page=${document.documentElement.dataset.theme} media=${matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'}`), 200);
     </script>
+    %sveltekit.head%
+  </head>
+  <body>
+    <div style="display: contents">%sveltekit.body%</div>
   </body>
 </html>

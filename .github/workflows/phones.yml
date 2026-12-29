@@ -29,7 +29,7 @@ jobs:
           arch: x86_64
           profile: pixel_5
           disable-animations: false
-          script: adb install android/app/build/outputs/apk/debug/app-debug.apk && adb shell am start -W -n app.paintmatcher/.MainActivity && sleep 30 && adb shell pm clear app.paintmatcher && bash .github/phones.sh android
+          script: adb shell settings put global hide_error_dialogs 1 && adb install android/app/build/outputs/apk/debug/app-debug.apk && adb shell am start -W -n app.paintmatcher/.MainActivity && sleep 30 && adb shell pm clear app.paintmatcher && bash .github/phones.sh android
       - run: |
           sudo apt-get install -y imagemagick >/dev/null 2>&1 || true
           montage shots/*.png -tile 6x -geometry 330x+6+6 -label '%t' sheet.jpg

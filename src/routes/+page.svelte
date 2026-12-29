@@ -88,6 +88,10 @@
   }
 </script>
 
+<svelte:head>
+  <title>Paint Matcher | Find equivalent miniature paints</title>
+</svelte:head>
+
 <main>
   <h1 class="visually-hidden">Paint Matcher</h1>
   <div class="sticky-wrapper">

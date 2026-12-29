@@ -63,21 +63,21 @@
     {#each recipe.steps as step, index (step.id)}
       <section class="card">
         <h2><span class="number">{index + 1}</span>{step.title || `Step ${index + 1}`}</h2>
-        {#each step.colors as color (color.id)}
+        {#each step.colors as color, colorIndex (color.id)}
           <div class="color">
+            {#if step.colors.length > 1}<span class="number">{index + 1}.{colorIndex + 1}</span>{/if}
             <ColorSwatch hex={colorHex(color)} />
-            {#if color.paints.length === 1}
-              <span>
+            <div class="color-info">
+              {#if color.title.trim()}<p class="color-title">{color.title}</p>{/if}
+              {#if color.paints.length === 1}
                 {color.paints[0].name}
                 <span class="muted">{color.paints[0].range}</span>
-              </span>
-            {:else}
-              <span>
+              {:else}
                 {#each color.paints as paint, paintIndex}
                   {#if paintIndex > 0}<span class="muted">{' + '}</span>{/if}<span class="muted">{paint.parts} ×</span> {paint.name}
                 {/each}
-              </span>
-            {/if}
+              {/if}
+            </div>
           </div>
         {/each}
         {#if step.notes.trim()}<p class="notes">{step.notes}</p>{/if}
@@ -154,9 +154,12 @@
     gap: 12px;
     font-size: 14px;
   }
-  .color > span,
+  .color-info,
   .paint > span {
     overflow-wrap: anywhere;
+  }
+  .color-title {
+    font-weight: 600;
   }
 
   .paint a {

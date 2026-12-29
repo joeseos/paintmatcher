@@ -46,7 +46,7 @@ To run them, open `android` in Android Studio, or `ios/App/App.xcodeproj` in Xco
 
 ## Collections, recipes and sync
 
-Visitors can mark paints as owned or put them on a wish list. They can also write painting recipes: the steps for a miniature, with the paints and mixes used in each one, notes and photos.
+Visitors can mark paints as owned or put them on a wish list. They can also write painting recipes: the steps for a miniature, such as the skin or the armour, each with the paints and mixes used in order, notes and photos.
 
 All of it is saved in their browser, and they can connect Google Drive or Dropbox to have it on all their devices. It is then kept in their own storage, in a folder for Paint Matcher, and the site keeps no copy:
 

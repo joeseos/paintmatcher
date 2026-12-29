@@ -19,7 +19,7 @@ import { AuthError } from './cloud-files.js';
  */
 const CLIENT_IDS = {
   google: '',
-  dropbox: ''
+  dropbox: 'zl1ub3cztf3ebl8'
 };
 
 /** @typedef {keyof typeof CLIENT_IDS} Provider */

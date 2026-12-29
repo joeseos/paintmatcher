@@ -1,5 +1,6 @@
 <script>
   import { onMount } from 'svelte';
+  import { isApp } from '$lib/app.js';
   import { readBarcode } from '$lib/barcode-reader.js';
   import { collection } from '$lib/collection.svelte.js';
   import { paintKey } from '$lib/paint.js';
@@ -129,7 +130,7 @@
   function failureMessage(e) {
     const name = e instanceof Error ? e.name : '';
     if (name === 'NotAllowedError') {
-      return 'Paint Matcher may not use your camera. Allow it in your browser settings, then try again.';
+      return `Paint Matcher may not use your camera. Allow it in your ${isApp ? 'phone' : 'browser'} settings, then try again.`;
     }
     if (name === 'NotFoundError') return 'No camera was found on this device.';
     return 'The scanner could not start. Please try again.';
@@ -173,7 +174,7 @@
     height: 100dvh;
     max-height: none;
     margin: 0 auto;
-    padding: 16px;
+    padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
     border: none;
     background: var(--bg);
     color: var(--fg);

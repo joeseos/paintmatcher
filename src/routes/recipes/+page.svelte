@@ -2,6 +2,7 @@
   import ColorSwatch from '$lib/components/ColorSwatch.svelte';
   import Photo from '$lib/components/Photo.svelte';
   import StorageWarning from '$lib/components/StorageWarning.svelte';
+  import { HERE } from '$lib/app.js';
   import { providers } from '$lib/cloud-access.js';
   import { paintKey } from '$lib/paint.js';
   import { paintsIn, photosIn } from '$lib/recipe-data.js';
@@ -61,13 +62,13 @@
 
   <p class="fine-print">
     {#if cloud.provider && cloud.status === 'signed-out'}
-      Your latest recipes are saved in this browser only, until you <a href="/collection">sync with {PROVIDER_NAMES[cloud.provider]} again</a>.
+      Your latest recipes are saved only {HERE}, until you <a href="/collection">sync with {PROVIDER_NAMES[cloud.provider]} again</a>.
     {:else if cloud.provider}
       Your recipes sync with your {PROVIDER_NAMES[cloud.provider]}. <a href="/collection">See sync status</a>
     {:else if providers.length > 0}
-      Your recipes and photos are saved in this browser only. <a href="/collection">Connect cloud storage</a> to have them on all your devices.
+      Your recipes and photos are saved only {HERE}. <a href="/collection">Connect cloud storage</a> to have them on all your devices.
     {:else}
-      Your recipes and photos are saved in this browser only.
+      Your recipes and photos are saved only {HERE}.
     {/if}
   </p>
 </main>

@@ -2,8 +2,10 @@
   import '../app.css';
   import { onMount } from 'svelte';
   import { page } from '$app/state';
+  import { isApp } from '$lib/app.js';
   import SiteFooter from '$lib/components/SiteFooter.svelte';
   import SiteHeader from '$lib/components/SiteHeader.svelte';
+  import TabBar from '$lib/components/TabBar.svelte';
   import { collectionDocument } from '$lib/collection.svelte.js';
   import { photos } from '$lib/photos.svelte.js';
   import { usedPhotos } from '$lib/recipe-data.js';
@@ -14,6 +16,7 @@
 
   onMount(() => {
     const stops = [collectionDocument.start(), recipesDocument.start(), cloud.start()];
+    if (isApp) import('$lib/native.js').then(({ startApp }) => stops.push(startApp()));
     // With nothing saved at all, not even markers for deleted recipes, reading them may have
     // failed. Leave the photos alone then.
     if (Object.keys(recipesDocument.entries).length > 0) {
@@ -42,10 +45,15 @@
   <SiteFooter />
 </div>
 
+{#if isApp}
+  <TabBar />
+{/if}
+
 <style>
   /* Keeps the footer at the bottom of the window when a page is short. */
   .page {
     min-height: calc(100vh - var(--header-height));
+    padding-bottom: var(--bottom-height);
     display: flex;
     flex-direction: column;
   }

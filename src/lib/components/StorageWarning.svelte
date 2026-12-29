@@ -1,4 +1,5 @@
 <script>
+  import { HERE, isApp } from '$lib/app.js';
   import { collectionDocument } from '$lib/collection.svelte.js';
   import { recipesDocument } from '$lib/recipes.svelte.js';
 
@@ -8,9 +9,9 @@
 {#if problem}
   <p role="alert">
     {#if problem === 'blocked'}
-      This browser is not letting the site save, so changes will be lost when you close the page. It may be out of space.
+      {isApp ? 'This device is not letting the app save' : 'This browser is not letting the site save'}, so changes will be lost when you close {isApp ? 'it' : 'the page'}. It may be out of space.
     {:else}
-      What was saved in this browser could not be read, so changes are not being saved. Try reloading the page.
+      What was saved {HERE} could not be read, so changes are not being saved. Try {isApp ? 'closing and reopening the app' : 'reloading the page'}.
     {/if}
   </p>
 {/if}

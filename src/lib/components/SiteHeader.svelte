@@ -1,17 +1,15 @@
 <script>
   import { page } from '$app/state';
+  import { isApp } from '$lib/app.js';
   import { collection } from '$lib/collection.svelte.js';
+  import { isCurrent, navLinks } from '$lib/nav-links.js';
   import { recipes } from '$lib/recipes.svelte.js';
 
-  const links = $derived([
-    { href: '/', label: 'Search', count: 0 },
-    { href: '/collection', label: 'My paints', count: collection.owned.length + collection.wishlist.length },
-    { href: '/recipes', label: 'Recipes', count: recipes.list.length }
-  ]);
-
-  /** @param {string} href */
-  const isCurrent = (href) =>
-    href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href);
+  /** @type {Record<string, number>} */
+  const counts = $derived({
+    '/collection': collection.owned.length + collection.wishlist.length,
+    '/recipes': recipes.list.length
+  });
 </script>
 
 <header>
@@ -25,20 +23,24 @@
         <span class="subtitle">Find matching paints across miniature paint ranges</span>
       </span>
     </a>
-    <!-- Load the code of these pages ahead, so that switching does not wait for it. -->
-    <nav data-sveltekit-preload-code="eager">
-      {#each links as { href, label, count } (href)}
-        <a class="nav-link" {href} aria-current={isCurrent(href) ? 'page' : undefined}>
-          {label}{#if count > 0}<span class="nav-count">{count}</span>{/if}
-        </a>
-      {/each}
-    </nav>
+    <!-- The apps have the tabs at the bottom instead (see TabBar.svelte). -->
+    {#if !isApp}
+      <!-- Load the code of these pages ahead, so that switching does not wait for it. -->
+      <nav data-sveltekit-preload-code="eager">
+        {#each navLinks as { href, label } (href)}
+          <a class="nav-link" {href} aria-current={isCurrent(href, page.url.pathname) ? 'page' : undefined}>
+            {label}{#if counts[href] > 0}<span class="nav-count">{counts[href]}</span>{/if}
+          </a>
+        {/each}
+      </nav>
+    {/if}
   </div>
 </header>
 
 <style>
   header {
     height: var(--header-height);
+    padding-top: env(safe-area-inset-top);
     background: var(--bg-card);
     position: sticky;
     top: 0;

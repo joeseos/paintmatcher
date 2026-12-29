@@ -1,0 +1,58 @@
+name: Build the apps
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A new push to a pull request makes the build of the previous one pointless.
+concurrency:
+  group: apps-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - run: npm run build:app
+      # The debug version can be installed on a phone. The release version is what the store gets.
+      - run: ./gradlew assembleDebug bundleRelease -PbuildNumber=${{ github.run_number }}
+        working-directory: android
+      - uses: actions/upload-artifact@v7
+        with:
+          name: paint-matcher-android
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+  ios:
+    # Capacitor asks for Xcode 27, but also builds with the 26 on this machine. The machines with
+    # 27 are so scarce that jobs wait for a long time or get cancelled.
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build:app
+      - run: >
+          xcodebuild archive -project ios/App/App.xcodeproj -scheme App
+          -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/App.xcarchive"
+          MARKETING_VERSION=1.0.${{ github.run_number }} CURRENT_PROJECT_VERSION=${{ github.run_number }}
+          CODE_SIGNING_ALLOWED=NO

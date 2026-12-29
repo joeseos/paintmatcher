@@ -23,6 +23,19 @@ To check the built site the way Cloudflare serves it, run `npm run build` and th
 
 Each push to `main` goes live: `.github/workflows/deploy.yml` builds the site and uploads it to the Cloudflare Worker `paintmatcher`. It needs two repository secrets: `CLOUDFLARE_API_TOKEN`, a Cloudflare API token with the Workers "Editor" permission, and `CLOUDFLARE_ACCOUNT_ID`. Each pull request gets its own preview from `.github/workflows/preview.yml`, which comments the address and removes the preview when the pull request is closed. With the label `preview`, it also goes to `test.paintmatcher.app` (the Worker `paintmatcher-test`), which shows whichever labelled pull request was built last. Dropbox and Google sign-in only work at addresses registered with them, so not on the previews.
 
+## Android and iOS apps
+
+The apps are the same site, packaged by [Capacitor](https://capacitorjs.com/). `npm run build:app` builds it with `VITE_APP=true` and copies it into the projects in `android` and `ios`. It needs Node 24. In the code, `isApp` from `src/lib/app.js` tells the two apart:
+
+- The tabs are at the bottom of the screen.
+- Dropbox opens in a browser on top of the app and returns through the address `db-<app key>://2/token`, which the apps claim in `AndroidManifest.xml` and `Info.plist`. Change it there too if the app key changes.
+- Google Drive is not offered, because Google blocks its sign-in for websites inside apps.
+- The Buy Me a Coffee button is left out, because Apple and Google want such payments to go through them.
+
+To run them, open `android` in Android Studio, or `ios/App/App.xcodeproj` in Xcode 27 on a Mac.
+
+`.github/workflows/apps.yml` builds both apps for each pull request and each push to `main`. The Android app can be downloaded from the run and installed on a phone. The version is `1.0.<number of the run>`, so that every build has a higher one than the last.
+
 ## Collections, recipes and sync
 
 Visitors can mark paints as owned or put them on a wish list. They can also write painting recipes: the steps for a miniature, with the paints and mixes used in each one, notes and photos.

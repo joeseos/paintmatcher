@@ -2,7 +2,7 @@ name: Preview
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, closed]
+    types: [opened, synchronize, reopened, labeled, closed]
 
 permissions:
   contents: read
@@ -31,6 +31,10 @@ jobs:
         run: |
           npx wrangler preview --name pr-${{ github.event.number }}
           url=$(jq -er 'select(.type == "preview").preview_urls[0]' "$WRANGLER_OUTPUT_FILE_PATH")
+          if ${{ contains(github.event.pull_request.labels.*.name, 'preview') }}; then
+            npx wrangler deploy --name paintmatcher-test
+            url="$url and https://test.paintmatcher.app"
+          fi
           gh pr comment ${{ github.event.number }} --edit-last --create-if-none --body "Preview: $url"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

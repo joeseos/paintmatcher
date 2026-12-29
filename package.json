@@ -6,9 +6,13 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:app": "VITE_APP=true vite build && cap sync"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
     "@sveltejs/adapter-static": "^3.0.11",
     "@sveltejs/kit": "^2.16.0",
     "@sveltejs/vite-plugin-svelte": "^5.0.3",
@@ -17,6 +21,11 @@
     "wrangler": "^4.177.0"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/browser": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1",
     "zxing-wasm": "^3.1.9"
   }
 }

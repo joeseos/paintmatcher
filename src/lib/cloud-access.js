@@ -11,6 +11,7 @@
  *
  * The connection is kept in localStorage. It reaches only the files that this app made.
  */
+import { isApp } from './app.js';
 import { AuthError } from './cloud-files.js';
 
 /**
@@ -32,8 +33,10 @@ const CLIENT_IDS = {
  * @typedef {Access & { id: string }} Connection
  */
 
-/** The providers that visitors can connect. */
-export const providers = /** @type {Provider[]} */ (Object.keys(CLIENT_IDS)).filter((name) => CLIENT_IDS[name]);
+/** The providers that visitors can connect. Google does not allow this way of signing in inside an app. */
+export const providers = /** @type {Provider[]} */ (Object.keys(CLIENT_IDS)).filter(
+  (name) => CLIENT_IDS[name] && !(isApp && name === 'google')
+);
 
 /** The visitor closed the sign-in or said no. */
 export class CancelledError extends Error {}
@@ -177,7 +180,15 @@ const SIGN_IN_KEY = 'paint-matcher-sign-in';
 /** @type {{ refreshToken: string, token: string, expiresAt: number } | null} */
 let dropboxAccess = null;
 
-const dropboxCallback = () => `${location.origin}/auth/dropbox/callback`;
+/**
+ * Where Dropbox sends the visitor back to. The second address opens the app, and works for every
+ * Dropbox app without being registered. AndroidManifest.xml and Info.plist claim it.
+ */
+const dropboxCallback = () =>
+  isApp ? `db-${CLIENT_IDS.dropbox}://2/token` : `${location.origin}/auth/dropbox/callback`;
+
+/** The phone can close the app during the sign-in, and only localStorage outlives that. */
+const signInStorage = () => (isApp ? localStorage : sessionStorage);
 
 /** @param {Uint8Array} bytes */
 const base64url = (bytes) =>
@@ -191,8 +202,8 @@ export async function connectDropbox() {
   const state = crypto.randomUUID();
   const verifier = base64url(crypto.getRandomValues(new Uint8Array(32)));
   const challenge = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
-  sessionStorage.setItem(SIGN_IN_KEY, JSON.stringify({ state, verifier }));
-  location.assign(`https://www.dropbox.com/oauth2/authorize?${new URLSearchParams({
+  signInStorage().setItem(SIGN_IN_KEY, JSON.stringify({ state, verifier }));
+  const url = `https://www.dropbox.com/oauth2/authorize?${new URLSearchParams({
     client_id: CLIENT_IDS.dropbox,
     redirect_uri: dropboxCallback(),
     response_type: 'code',
@@ -201,8 +212,10 @@ export async function connectDropbox() {
     code_challenge: base64url(new Uint8Array(challenge)),
     code_challenge_method: 'S256',
     state
-  })}`);
-  // The page is about to close.
+  })}`;
+  if (isApp) await (await import('./native.js')).openBrowser(url);
+  else location.assign(url);
+  // The callback page takes over from here.
   return new Promise(() => {});
 }
 
@@ -211,8 +224,8 @@ export async function connectDropbox() {
  * @param {URLSearchParams} answer
  */
 export async function finishDropbox(answer) {
-  const signIn = JSON.parse(sessionStorage.getItem(SIGN_IN_KEY) ?? 'null');
-  sessionStorage.removeItem(SIGN_IN_KEY);
+  const signIn = JSON.parse(signInStorage().getItem(SIGN_IN_KEY) ?? 'null');
+  signInStorage().removeItem(SIGN_IN_KEY);
   // Only accept an answer to a sign-in that started in this browser.
   if (!signIn || answer.get('state') !== signIn.state) throw new Error('This sign-in did not start here');
   if (answer.get('error') === 'access_denied') throw new CancelledError();

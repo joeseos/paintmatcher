@@ -38,7 +38,7 @@ const providers = {
     authorizeUrl: 'https://www.dropbox.com/oauth2/authorize',
     tokenUrl: 'https://api.dropboxapi.com/oauth2/token',
     // The app is registered with "App folder" access, so this covers its own folder only.
-    scope: 'files.content.read files.content.write',
+    scope: 'files.metadata.read files.content.read files.content.write',
     authorizeParams: { token_access_type: 'offline' },
     get clientId() { return env.DROPBOX_APP_KEY; },
     get clientSecret() { return env.DROPBOX_APP_SECRET; },

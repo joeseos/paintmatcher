@@ -98,6 +98,38 @@ export function deltaE(lab1, lab2, k_l = 1.0) {
 }
 
 /**
+ * Even black paint reflects about this much light. Without it, a color channel of zero would
+ * win over any amount of other paint.
+ */
+const SURFACE = 0.04;
+
+/**
+ * Estimate the color of mixed paint, with the Kubelka-Munk model on each of red, green and
+ * blue. Unlike an average, this lets dark paint dominate, as it does on the palette. It is
+ * only a rough guide: real paints differ in strength, and a hex does not record that.
+ * @param {{ hex: string, parts: number }[]} paints
+ * @returns {string}
+ */
+export function mixHex(paints) {
+  const total = paints.reduce((sum, paint) => sum + paint.parts, 0);
+  const colors = paints.map(({ hex, parts }) => ({ rgb: hexToRgb(hex), share: parts / total }));
+
+  return /** @type {const} */ (['r', 'g', 'b']).map((channel) => {
+    let absorption = 0;
+    for (const { rgb, share } of colors) {
+      const value = rgb[channel] / 255;
+      const linear = value > 0.04045 ? Math.pow((value + 0.055) / 1.055, 2.4) : value / 12.92;
+      const reflectance = SURFACE + (1 - SURFACE) * linear;
+      absorption += share * (1 - reflectance) ** 2 / (2 * reflectance);
+    }
+    const reflectance = 1 + absorption - Math.sqrt(absorption ** 2 + 2 * absorption);
+    const linear = Math.max(0, (reflectance - SURFACE) / (1 - SURFACE));
+    const value = linear > 0.0031308 ? 1.055 * Math.pow(linear, 1 / 2.4) - 0.055 : linear * 12.92;
+    return Math.round(value * 255).toString(16).padStart(2, '0');
+  }).join('').toUpperCase();
+}
+
+/**
  * Get contrast-safe text color for a background hex.
  * @param {string} hex
  * @returns {string}
@@ -108,7 +140,7 @@ export function getContrastColor(hex) {
   return luminance > 0.5 ? "#111111" : "#FFFFFF";
 }
 
-const TYPE_LABELS = {
+export const TYPE_LABELS = {
   opaque: 'Opaque',
   wash: 'Wash',
   contrast: 'Contrast',
@@ -119,7 +151,7 @@ const TYPE_LABELS = {
   varnish: 'Varnish',
 };
 
-const FINISH_LABELS = {
+export const FINISH_LABELS = {
   standard: '',
   metallic: 'Metallic',
   fluorescent: 'Fluorescent',

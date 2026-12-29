@@ -8,8 +8,7 @@
 
   /** Pressing the list a paint is already on takes it off. @param {'owned' | 'wishlist'} name */
   function toggle(name) {
-    const { range, name: paintName, hex } = paint;
-    collection.set({ range, name: paintName, hex }, list === name ? null : name);
+    collection.set(paint, list === name ? null : name);
   }
 </script>
 

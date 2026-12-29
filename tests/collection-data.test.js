@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  mergeCollections, paintKey, paintsOn, parseCollection, serializeCollection, withPaint
+  mergeCollections, paintsOn, parseCollection, serializeCollection, withPaint
 } from '../src/lib/collection-data.js';
+import { paintKey } from '../src/lib/paint.js';
 
 const red = { range: 'Citadel', name: 'Red', hex: 'AA0000' };
 const blue = { range: 'Vallejo', name: 'Blue', hex: '0000AA' };
@@ -40,6 +41,12 @@ test('a change counts as newer even when the previous one came from a clock that
   const ahead = withPaint({}, red, 'owned', 9000);
   const changed = withPaint(ahead, red, null, 1000);
   assert.equal(mergeCollections(ahead, changed)[paintKey(red)].list, null);
+});
+
+test('a saved paint keeps the type and finish that it is matched by', () => {
+  const gold = { ...red, finish: /** @type {const} */ ('metallic') };
+  const saved = parseCollection(serializeCollection(withPaint({}, gold, 'owned', 1)));
+  assert.deepEqual(saved[paintKey(gold)], { ...gold, list: 'owned', updatedAt: 1 });
 });
 
 test('broken entries are skipped', () => {

@@ -39,6 +39,8 @@
  * "Warhammer Colour" is the current Citadel range, renamed by Games Workshop in March 2026.
  * "Old Citadel" is the range it replaced in 2012.
  *
+ * Add a new brand to brands.js too, so that visitors can turn it off.
+ *
  * Type and finish decide which paints are matched with each other (see matchGroup in color-utils.js).
  * Both are left out of an entry when they have the default value:
  *   - type: "opaque" (default), "wash", "contrast", "ink", "glaze", "effect" (blood, rust and

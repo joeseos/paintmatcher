@@ -25,7 +25,7 @@ Each push to `main` goes live: `.github/workflows/deploy.yml` builds the site an
 
 ## Installing the site
 
-Visitors can install the site on their home screen: with a button in the footer in Chrome, and through Add to Home Screen in Safari. `static/manifest.webmanifest` holds the name, icons and shortcuts. Once installed, it opens full screen, has the tabs at the bottom on phones, and works without internet.
+Visitors can install the site on their home screen: with a button on the settings page in Chrome, and through Add to Home Screen in Safari. `static/manifest.webmanifest` holds the name, icons and shortcuts. Once installed, it opens full screen, has the tabs at the bottom on phones, and works without internet.
 
 For that, `src/service-worker.js` stores the whole site on the device. Only installed copies do so, not every visitor's browser. A new version is fetched in the background when the visitor opens the site, and shows the next time they open it.
 
@@ -43,6 +43,10 @@ The apps are the same site, packaged by [Capacitor](https://capacitorjs.com/). `
 To run them, open `android` in Android Studio, or `ios/App/App.xcodeproj` in Xcode 27 on a Mac.
 
 `.github/workflows/apps.yml` builds both apps for each pull request and each push to `main`. The Android app can be downloaded from the run and installed on a phone. The version is `1.0.<number of the run>`, so that every build has a higher one than the last.
+
+## Settings
+
+The gear in the header opens the settings page. There, visitors choose which brands they get matches from (`src/lib/brands.js` lists them), and whether a paint is matched with its own brand. These choices stay on the device. The page also has the cloud storage connection, and explains how matching works.
 
 ## Collections, recipes and sync
 
@@ -78,7 +82,7 @@ Browsers only allow the camera on `https://` addresses and on `localhost`.
 
 Visitors sign in from the browser, straight with Google or Dropbox. A static site cannot keep a secret, so only public client IDs are used. A provider is offered once its ID is filled in under `CLIENT_IDS` in `src/lib/cloud-access.js`.
 
-Google gives a site without a server access for about an hour at a time. After that, the collection page shows a "Sync now" button. Dropbox stays connected until the visitor disconnects.
+Google gives a site without a server access for about an hour at a time. After that, the settings page shows a "Sync now" button. Dropbox stays connected until the visitor disconnects.
 
 **Google Drive**, in the [Google Cloud console](https://console.cloud.google.com/):
 

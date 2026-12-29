@@ -7,7 +7,7 @@
   // Dropbox sends the visitor back here with a one-time code.
   onMount(async () => {
     await cloud.finishDropbox(page.url.searchParams);
-    goto('/collection', { replaceState: true });
+    goto('/settings#sync', { replaceState: true });
   });
 </script>
 

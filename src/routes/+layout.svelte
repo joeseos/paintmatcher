@@ -7,15 +7,19 @@
   import SiteHeader from '$lib/components/SiteHeader.svelte';
   import TabBar from '$lib/components/TabBar.svelte';
   import { collectionDocument } from '$lib/collection.svelte.js';
+  import { install } from '$lib/install.svelte.js';
   import { photos } from '$lib/photos.svelte.js';
   import { usedPhotos } from '$lib/recipe-data.js';
   import { recipesDocument } from '$lib/recipes.svelte.js';
+  import { settings } from '$lib/settings.svelte.js';
   import { cloud } from '$lib/sync.svelte.js';
 
   let { children } = $props();
 
   onMount(() => {
-    const stops = [collectionDocument.start(), recipesDocument.start(), cloud.start()];
+    const stops = [
+      settings.start(), install.start(), collectionDocument.start(), recipesDocument.start(), cloud.start()
+    ];
     if (isApp) import('$lib/native.js').then(({ startApp }) => stops.push(startApp()));
     if (isInstalled()) navigator.serviceWorker?.register('/service-worker.js');
     // Ask the phone not to clear what is saved when it runs low on space. It may say no.

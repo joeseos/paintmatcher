@@ -14,7 +14,7 @@ export const COLOR_FAMILIES = /** @type {const} */ ([
   { id: 'purple', label: 'Purples', hex: '7A45A8' },
   { id: 'pink', label: 'Pinks', hex: 'DE6FA1' },
   { id: 'brown', label: 'Browns', hex: '7B4B2A' },
-  { id: 'skin', label: 'Skin and bone', hex: 'E3BE9B' },
+  { id: 'beige', label: 'Beiges', hex: 'DCC3A1' },
   { id: 'white', label: 'Whites', hex: 'F7F7F5' },
   { id: 'grey', label: 'Greys', hex: '85888C' },
   { id: 'black', label: 'Blacks', hex: '0B0B0D' },
@@ -59,13 +59,13 @@ export function colorFamily({ hex, finish }) {
   if (hue >= 318 && hue < 345) return lightness < 34 ? 'purple' : 'pink';
 
   // What is left runs from red to yellow. There, dull and dark colors look brown, and pale
-  // ones look like skin or bone.
+  // ones look beige, like ivory, bone and light skin.
   if (hue >= 345 || hue < 12) {
-    if (lightness > 58) return hue >= 345 || strength > 35 ? 'pink' : 'skin';
+    if (lightness > 58) return hue >= 345 || strength > 35 ? 'pink' : 'beige';
     return strength < 26 ? 'brown' : 'red';
   }
   if (hue >= 35 && lightness > 60 && strength > 45) return 'yellow';
-  if (lightness > 58 && strength <= 45) return 'skin';
+  if (lightness > 58 && strength <= 45) return 'beige';
   if (lightness > 48 && strength > 52) return 'orange';
   if (hue < 20 && strength > 48) return 'red';
   return hue >= 54 ? 'green' : 'brown';

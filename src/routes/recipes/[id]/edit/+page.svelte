@@ -2,7 +2,6 @@
   import { page } from '$app/state';
   import RecipeEditor from '$lib/components/RecipeEditor.svelte';
   import RecipeMissing from '$lib/components/RecipeMissing.svelte';
-  import SiteHeader from '$lib/components/SiteHeader.svelte';
   import { recipes } from '$lib/recipes.svelte.js';
 
   const id = $derived(page.params.id);
@@ -14,8 +13,6 @@
 <svelte:head>
   <title>{title} | Paint Matcher</title>
 </svelte:head>
-
-<SiteHeader />
 
 <main>
   {#if recipes.loaded && (exists || (isNew && !recipes.isDeleted(id)))}

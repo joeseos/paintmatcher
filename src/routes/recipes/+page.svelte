@@ -1,7 +1,6 @@
 <script>
   import ColorSwatch from '$lib/components/ColorSwatch.svelte';
   import Photo from '$lib/components/Photo.svelte';
-  import SiteHeader from '$lib/components/SiteHeader.svelte';
   import StorageWarning from '$lib/components/StorageWarning.svelte';
   import { paintKey } from '$lib/paint.js';
   import { paintsIn, photosIn } from '$lib/recipe-data.js';
@@ -16,8 +15,6 @@
 <svelte:head>
   <title>Recipes | Paint Matcher</title>
 </svelte:head>
-
-<SiteHeader />
 
 <main>
   <div class="heading">
@@ -66,7 +63,7 @@
   <p class="fine-print">
     {#if cloud.provider}
       Your recipes sync with your {PROVIDER_NAMES[cloud.provider]}. <a href="/collection">See sync status</a>
-    {:else if data.canSync}
+    {:else if data.providers.length > 0}
       Your recipes and photos are saved in this browser only. <a href="/collection">Connect cloud storage</a> to have them on all your devices.
     {:else}
       Your recipes and photos are saved in this browser only.

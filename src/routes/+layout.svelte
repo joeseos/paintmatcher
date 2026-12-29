@@ -1,6 +1,7 @@
 <script>
   import '../app.css';
   import { onMount } from 'svelte';
+  import SiteHeader from '$lib/components/SiteHeader.svelte';
   import { collectionDocument } from '$lib/collection.svelte.js';
   import { photos } from '$lib/photos.svelte.js';
   import { usedPhotos } from '$lib/recipe-data.js';
@@ -27,5 +28,7 @@
 <svelte:head>
   <title>Paint Matcher</title>
 </svelte:head>
+
+<SiteHeader />
 
 {@render children()}

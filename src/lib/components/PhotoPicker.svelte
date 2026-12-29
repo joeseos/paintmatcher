@@ -1,5 +1,4 @@
 <script>
-  import { HERE } from '$lib/app.js';
   import Photo from '$lib/components/Photo.svelte';
   import { photos, UnreadablePhotoError } from '$lib/photos.svelte.js';
 
@@ -26,7 +25,7 @@
         console.error('Could not add a photo:', e);
         problem = e instanceof UnreadablePhotoError
           ? `“${file.name}” could not be opened. Try a JPEG or PNG picture.`
-          : `The photo could not be saved ${HERE}. It may be out of space.`;
+          : 'The photo could not be saved on this device. It may be out of space.';
       }
     }
     adding = false;

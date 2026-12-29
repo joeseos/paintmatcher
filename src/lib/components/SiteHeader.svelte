@@ -23,7 +23,7 @@
         <span class="subtitle">Find matching paints across miniature paint ranges</span>
       </span>
     </a>
-    <!-- The apps have the tabs at the bottom instead (see TabBar.svelte). -->
+    <!-- The apps have the tabs at the bottom instead, and so does the installed site on phones (see app.css). -->
     {#if !isApp}
       <!-- Load the code of these pages ahead, so that switching does not wait for it. -->
       <nav data-sveltekit-preload-code="eager">
@@ -40,10 +40,15 @@
 <style>
   header {
     height: var(--header-height);
-    padding-top: env(safe-area-inset-top);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
     background: var(--bg-card);
-    position: sticky;
-    top: 0;
+    /*
+     * Not sticky: on an iPhone, a sticky header moves along when the page is pulled past its top.
+     * Once installed there, the status bar takes this background. With the meta tag
+     * apple-mobile-web-app-status-bar-style set to black-translucent, iOS blurs the header instead.
+     */
+    position: fixed;
+    inset: 0 0 auto;
     z-index: 100;
   }
 
@@ -135,6 +140,12 @@
     font-family: var(--font-mono);
     font-size: 11px;
     color: var(--fg-muted);
+  }
+
+  @media (display-mode: standalone) and (max-width: 640px) {
+    nav {
+      display: none;
+    }
   }
 
   @media (max-width: 640px) {

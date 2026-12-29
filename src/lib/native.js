@@ -8,9 +8,6 @@ import { Browser } from '@capacitor/browser';
 
 /** Connect the app to the phone. Returns a cleanup function. */
 export function startApp() {
-  // Ask the phone not to clear what is saved when it runs low on space. It may say no.
-  navigator.storage?.persist?.().catch(() => {});
-
   const listeners = [
     App.addListener('appUrlOpen', ({ url }) => {
       // Dropbox is the only one that opens the app by an address (see cloud-access.js).

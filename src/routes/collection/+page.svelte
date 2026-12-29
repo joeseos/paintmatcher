@@ -1,4 +1,6 @@
 <script>
+  import { onMount } from 'svelte';
+  import { page } from '$app/state';
   import SaveButtons from '$lib/components/SaveButtons.svelte';
   import SyncPanel from '$lib/components/SyncPanel.svelte';
   import { collection } from '$lib/collection.svelte.js';
@@ -7,6 +9,11 @@
   /** @type {'owned' | 'wishlist'} */
   let tab = $state('owned');
   let scanning = $state(false);
+
+  onMount(() => {
+    // From the shortcut on the icon of the installed site (see manifest.webmanifest).
+    if (page.url.searchParams.has('scan')) scanning = true;
+  });
 
   const tabs = $derived([
     { id: /** @type {const} */ ('owned'), label: 'My paints', count: collection.owned.length },

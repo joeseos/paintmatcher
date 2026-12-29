@@ -1,5 +1,4 @@
 <script>
-  import { HERE, isApp } from '$lib/app.js';
   import { collectionDocument } from '$lib/collection.svelte.js';
   import { recipesDocument } from '$lib/recipes.svelte.js';
 
@@ -9,9 +8,9 @@
 {#if problem}
   <p role="alert">
     {#if problem === 'blocked'}
-      {isApp ? 'This device is not letting the app save' : 'This browser is not letting the site save'}, so changes will be lost when you close {isApp ? 'it' : 'the page'}. It may be out of space.
+      This device is not letting Paint Matcher save, so changes will be lost when you close it. It may be out of space.
     {:else}
-      What was saved {HERE} could not be read, so changes are not being saved. Try {isApp ? 'closing and reopening the app' : 'reloading the page'}.
+      What was saved on this device could not be read, so changes are not being saved. Try closing Paint Matcher and opening it again.
     {/if}
   </p>
 {/if}

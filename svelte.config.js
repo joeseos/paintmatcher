@@ -8,6 +8,8 @@ const isApp = process.env.VITE_APP === 'true';
 const config = {
   preprocess: vitePreprocess(),
   kit: {
+    // Only for visitors who installed the site (see +layout.svelte). It stores the whole site.
+    serviceWorker: { register: false },
     // The page for every address without a file of its own: a recipe, or one that does not exist.
     // In the apps, index.html is the page for every address.
     adapter: isApp ? adapter({ pages: 'build-app', fallback: 'index.html' }) : adapter({ fallback: '404.html' }),

@@ -1,7 +1,6 @@
 <script>
   import { onMount } from 'svelte';
   import StorageWarning from '$lib/components/StorageWarning.svelte';
-  import { HERE } from '$lib/app.js';
   import { loadGoogle, providers } from '$lib/cloud-access.js';
   import { cloud, PROVIDER_NAMES } from '$lib/sync.svelte.js';
 
@@ -22,11 +21,11 @@
         {#if cloud.status === 'syncing'}
           Syncing with {name}…
         {:else if cloud.status === 'signed-out' && cloud.provider === 'google'}
-          Google Drive gives access for an hour at a time. Everything is saved {HERE} until you sync again.
+          Google Drive gives access for an hour at a time. Everything is saved on this device until you sync again.
         {:else if cloud.status === 'signed-out'}
-          {name} needs you to sign in again. Everything is still saved {HERE}.
+          {name} needs you to sign in again. Everything is still saved on this device.
         {:else if cloud.status === 'error'}
-          Could not sync with {name}. Everything is still saved {HERE}.
+          Could not sync with {name}. Everything is still saved on this device.
         {:else if cloud.status === 'synced'}
           Saved to your {name}.
         {:else}
@@ -46,7 +45,7 @@
     </div>
   {:else if providers.length > 0}
     <p>
-      Your paints and recipes are saved {HERE}. Connect your own cloud storage to have them on all your devices.
+      Your paints and recipes are saved on this device. Connect your own cloud storage to have them on all your devices.
     </p>
     <div class="actions">
       {#each providers as provider (provider)}
@@ -57,7 +56,7 @@
       They are kept as files in your storage. Paint Matcher cannot see your other files.
     </p>
   {:else}
-    <p>Your paints and recipes are saved {HERE}.</p>
+    <p>Your paints and recipes are saved on this device.</p>
   {/if}
   {#if cloud.connectProblem === 'cancelled'}
     <p class="problem" role="alert">Connecting was cancelled. Nothing has changed.</p>

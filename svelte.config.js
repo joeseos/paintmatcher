@@ -6,7 +6,24 @@ const config = {
   preprocess: vitePreprocess(),
   kit: {
     // The page for every address without a file of its own: a recipe, or one that does not exist.
-    adapter: adapter({ fallback: '404.html' })
+    adapter: adapter({ fallback: '404.html' }),
+    // Access to the visitor's Google Drive or Dropbox is kept in their browser, where any script on
+    // the page could read it. So only allow the site's own scripts and Google's sign-in, and only
+    // connections that sync needs. SvelteKit adds the hashes of its own inline scripts.
+    csp: {
+      directives: {
+        'script-src': ['self', 'wasm-unsafe-eval', 'https://accounts.google.com/gsi/client'],
+        'connect-src': [
+          'self',
+          'https://accounts.google.com/gsi/',
+          'https://www.googleapis.com',
+          'https://api.dropboxapi.com',
+          'https://content.dropboxapi.com'
+        ],
+        'object-src': ['none'],
+        'base-uri': ['none']
+      }
+    }
   }
 };
 

@@ -72,6 +72,8 @@ Google gives a site without a server access for about an hour at a time. After t
 
 Previews have their own address, so connecting works there only if that address is registered too.
 
+Access is kept in the visitor's browser, so `svelte.config.js` has a content security policy that limits which scripts can run and where the site can connect. A new outside script or service has to be added there, or browsers block it.
+
 ## Paint data
 
 All paints live in `src/lib/paint-data.js`, with sources and known exceptions listed at the top of the file.

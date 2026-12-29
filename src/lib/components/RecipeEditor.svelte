@@ -138,7 +138,7 @@
     </div>
     <label class="field">
       <span>Notes</span>
-      <textarea bind:value={draft.notes} rows="2" placeholder="Primer, basing, varnish, things to remember"></textarea>
+      <textarea bind:value={draft.notes} rows="2" placeholder="Basing, varnish, things to remember"></textarea>
     </label>
   </section>
 
@@ -159,7 +159,7 @@
 
       <label class="field">
         <span>What you did</span>
-        <input id="title-{step.id}" type="text" bind:value={step.title} placeholder="Base coat the armour" maxlength="200" />
+        <input id="title-{step.id}" type="text" bind:value={step.title} placeholder={index === 0 ? 'Prime the miniature' : 'Base coat the armour'} maxlength="200" />
       </label>
 
       <div class="field">

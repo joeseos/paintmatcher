@@ -30,8 +30,8 @@ Most color values in `src/lib/paint-data.js` come from
 ## WarHub catalog
 
 The barcodes in `src/lib/barcodes.js`, and the color values of AK, Foundry, Green Stuff World,
-Kimera Kolors, Pro Acryl, Turbo Dork and Warcolours in `src/lib/paint-data.js`, come from the
-[WarHub catalog](https://github.com/WarHub/warhub-catalog), used under the MIT License:
+Kimera Kolors, Pro Acryl, Turbo Dork, Warcolours and most primers in `src/lib/paint-data.js`, come from
+the [WarHub catalog](https://github.com/WarHub/warhub-catalog), used under the MIT License:
 
     MIT License
 

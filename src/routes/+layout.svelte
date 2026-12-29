@@ -1,6 +1,7 @@
 <script>
   import '../app.css';
   import { onMount } from 'svelte';
+  import { page } from '$app/state';
   import SiteFooter from '$lib/components/SiteFooter.svelte';
   import SiteHeader from '$lib/components/SiteHeader.svelte';
   import { collectionDocument } from '$lib/collection.svelte.js';
@@ -28,6 +29,8 @@
 
 <svelte:head>
   <title>Paint Matcher</title>
+  <!-- The site also answers on its netlify.app address. This tells search engines which one to list. -->
+  <link rel="canonical" href="https://paintmatcher.app{page.url.pathname}" />
 </svelte:head>
 
 <SiteHeader />

@@ -21,7 +21,7 @@ To check the built site the way Cloudflare serves it, run `npm run build` and th
 
 ## Deployment
 
-The Cloudflare Worker `paintmatcher` is connected to this repository (in the dashboard under Workers & Pages > paintmatcher > Settings > Builds). The build command is `npm run build` and the deploy command is `npx wrangler deploy`. Each push to `main` goes live.
+Each push to `main` goes live: `.github/workflows/deploy.yml` builds the site and uploads it to the Cloudflare Worker `paintmatcher`. It needs two repository secrets: `CLOUDFLARE_API_TOKEN`, a Cloudflare API token with the Workers "Editor" permission, and `CLOUDFLARE_ACCOUNT_ID`.
 
 ## Collections, recipes and sync
 

@@ -2,8 +2,12 @@
 
 /** @typedef {import('./paint-data.js').Paint} Paint */
 
-/** Former range names that people still search for. @type {Record<string, string>} */
-const RANGE_ALIASES = { 'Warhammer Colour': 'New Citadel' };
+/** Other range names that people search for. @type {Record<string, string>} */
+const RANGE_ALIASES = {
+  'AK 3rd Gen': 'AK Third Gen',
+  'Pro Acryl': 'Monument Pro Acryl',
+  'Warhammer Colour': 'New Citadel',
+};
 
 /** Lowercase, and treat "colour" and "color" as the same word. @param {string} text */
 const normalizeSearch = (text) => text.toLowerCase().trim().replaceAll('colour', 'color');

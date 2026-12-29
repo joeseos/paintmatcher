@@ -65,4 +65,4 @@ Deploy previews have their own address, so connecting works there only if that a
 
 All paints live in `src/lib/paint-data.js`, with sources and known exceptions listed at the top of the file.
 Most values come from [miniature-paints](https://github.com/Arcturus5404/miniature-paints) (MIT, see
-`THIRD_PARTY_NOTICES.md`).
+`THIRD_PARTY_NOTICES.md`), and the newer brands from the [WarHub catalog](https://github.com/WarHub/warhub-catalog) (MIT).

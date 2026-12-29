@@ -108,6 +108,9 @@
   /** @param {Paint | undefined} paint */
   function addPaint(paint) {
     unknownBarcode = !paint;
+    // iPhones let no website vibrate, so the camera picture flashes too.
+    navigator.vibrate?.(paint ? 50 : [50, 80, 50]);
+    video.animate({ outlineColor: [paint ? '#4ade80' : '#facc15', 'transparent'] }, 800);
     if (!paint) {
       message = 'We do not know this barcode yet.';
       return;
@@ -215,6 +218,7 @@
     aspect-ratio: 1;
     object-fit: cover;
     border-radius: var(--radius);
+    outline: 4px solid transparent;
     background: #000;
   }
 

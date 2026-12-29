@@ -48,4 +48,6 @@
     <!-- To scan barcodes. The rest of the app works without a camera. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- To vibrate when a barcode is scanned. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 </manifest>

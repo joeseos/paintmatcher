@@ -21,7 +21,7 @@ To check the built site the way Cloudflare serves it, run `npm run build` and th
 
 ## Deployment
 
-Each push to `main` goes live: `.github/workflows/deploy.yml` builds the site and uploads it to the Cloudflare Worker `paintmatcher`. It needs the repository secret `CLOUDFLARE_API_TOKEN`, a Cloudflare API token with the "Edit Cloudflare Workers" permissions.
+Each push to `main` goes live: `.github/workflows/deploy.yml` builds the site and uploads it to the Cloudflare Worker `paintmatcher`. It needs two repository secrets: `CLOUDFLARE_API_TOKEN`, a Cloudflare API token with the Workers "Editor" permission, and `CLOUDFLARE_ACCOUNT_ID`.
 
 ## Collections, recipes and sync
 

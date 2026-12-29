@@ -70,7 +70,7 @@
     {/each}
   </div>
 
-  {#if families.length > 1}
+  {#if families.length > 0}
     <div class="filters" role="group" aria-label="Filter by color">
       <button class="filter" aria-pressed={!family} onclick={() => (chosenFamily = null)}>All</button>
       {#each families as { id, label, hex, paints } (id)}

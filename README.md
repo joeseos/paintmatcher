@@ -38,6 +38,7 @@ The apps are the same site, packaged by [Capacitor](https://capacitorjs.com/). `
 - The tabs are at the bottom of the screen.
 - Dropbox opens in a browser on top of the app and returns through the address `db-<app key>://2/token`, which the apps claim in `AndroidManifest.xml` and `Info.plist`. Change it there too if the app key changes.
 - Google Drive is not offered, because Google blocks its sign-in for websites inside apps.
+- What the phone draws itself, such as the status bar, the keyboard and the screen shown while the app opens, gets the theme from the settings page through a small plugin, `ThemePlugin`, in both projects.
 - The Buy Me a Coffee button is left out, because Apple and Google want such payments to go through them.
 
 To run them, open `android` in Android Studio, or `ios/App/App.xcodeproj` in Xcode 27 on a Mac.
@@ -46,7 +47,7 @@ To run them, open `android` in Android Studio, or `ios/App/App.xcodeproj` in Xco
 
 ## Settings
 
-The gear in the header opens the settings page. There, visitors choose which brands they get matches from (`src/lib/brands.js` lists them), and whether a paint is matched with its own brand. These choices stay on the device. The page also has the cloud storage connection, and explains how matching works.
+The gear in the header opens the settings page. There, visitors choose which brands they get matches from (`src/lib/brands.js` lists them), and whether a paint is matched with its own brand. They also choose a light or dark theme, or follow the phone or computer. These choices stay on the device. The page also has the cloud storage connection, and explains how matching works.
 
 ## Collections, recipes and sync
 

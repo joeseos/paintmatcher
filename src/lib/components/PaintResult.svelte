@@ -268,12 +268,12 @@
 
   .match-badge {
     color: var(--good);
-    background: rgba(74, 222, 128, 0.1);
+    background: color-mix(in srgb, var(--good) 10%, transparent);
   }
 
   .near-badge {
     color: var(--warning);
-    background: rgba(250, 204, 21, 0.1);
+    background: color-mix(in srgb, var(--warning) 10%, transparent);
   }
 
   .far-badge {

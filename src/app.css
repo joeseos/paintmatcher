@@ -2,6 +2,7 @@
 @import '@fontsource-variable/jetbrains-mono/wght.css';
 
 :root {
+  color-scheme: dark;
   --bg: #121318;
   --bg-card: #1a1b22;
   --bg-hover: #22232c;
@@ -19,6 +20,21 @@
   /* The safe areas are what a phone covers with its status bar, camera cutout and home indicator. */
   --header-height: calc(70px + env(safe-area-inset-top));
   --bottom-height: env(safe-area-inset-bottom);
+}
+
+/* Set by showTheme in app.html. The apps have the background too, in colors.xml and Background.colorset. */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f4f6;
+  --bg-card: #ffffff;
+  --bg-hover: #ebebef;
+  --fg: #1b1c22;
+  --fg-muted: #5f626d;
+  --fg-subtle: #858893;
+  --border: #dcdde3;
+  --ring: #b9bbc5;
+  --good: #15803d;
+  --warning: #a16207;
 }
 
 @media (max-width: 640px) {
@@ -70,7 +86,7 @@ body {
 }
 
 ::selection {
-  background: rgba(255, 255, 255, 0.12);
+  background: color-mix(in srgb, var(--fg) 12%, transparent);
 }
 
 input::placeholder {

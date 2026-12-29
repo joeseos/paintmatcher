@@ -8,6 +8,21 @@
     <link rel="apple-touch-icon" sizes="180x180" href="%sveltekit.assets%/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#121318" />
+    <script>
+      // Here, before anything is drawn, so that a page never starts in the wrong colors.
+      // settings.svelte.js calls this again when the theme changes. The colors are in app.css.
+      function showTheme(/* 'system', 'light' or 'dark' */ theme) {
+        const light = theme === 'light' || (theme !== 'dark' && matchMedia('(prefers-color-scheme: light)').matches);
+        document.documentElement.dataset.theme = light ? 'light' : 'dark';
+        // The background, for the bars that the browser or phone draws around the page.
+        document.querySelector('meta[name="theme-color"]').content = light ? '#f4f4f6' : '#121318';
+      }
+      try {
+        showTheme(JSON.parse(localStorage.getItem('paint-matcher-settings')).theme);
+      } catch {
+        showTheme('system');
+      }
+    </script>
     <link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest" />
     <meta name="description" content="Find equivalent paints across Citadel, Vallejo, Army Painter, AK, Pro Acryl, Reaper, Scale 75 and more miniature paint ranges." />
     %sveltekit.head%

@@ -4,7 +4,7 @@
   import ColorSwatch from '$lib/components/ColorSwatch.svelte';
   import SaveButtons from '$lib/components/SaveButtons.svelte';
   import SyncPanel from '$lib/components/SyncPanel.svelte';
-  import { COLOR_FAMILIES, colorFamilies } from '$lib/color-families.js';
+  import { COLOR_FAMILIES, colorFamily } from '$lib/color-families.js';
   import { collection } from '$lib/collection.svelte.js';
   import { matchLink } from '$lib/paint.js';
 
@@ -30,7 +30,7 @@
   const families = $derived(
     COLOR_FAMILIES.map((family) => ({
       ...family,
-      paints: listed.filter((paint) => colorFamilies(paint).includes(family.id))
+      paints: listed.filter((paint) => colorFamily(paint) === family.id)
     })).filter(({ paints }) => paints.length > 0)
   );
 

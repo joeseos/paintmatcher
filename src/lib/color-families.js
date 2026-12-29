@@ -14,7 +14,7 @@ export const COLOR_FAMILIES = /** @type {const} */ ([
   { id: 'purple', label: 'Purples', hex: '7A45A8' },
   { id: 'pink', label: 'Pinks', hex: 'DE6FA1' },
   { id: 'brown', label: 'Browns', hex: '7B4B2A' },
-  { id: 'skin', label: 'Skin and bone', hex: 'E3BE9B' },
+  { id: 'beige', label: 'Beiges', hex: 'DCC3A1' },
   { id: 'white', label: 'Whites', hex: 'F7F7F5' },
   { id: 'grey', label: 'Greys', hex: '85888C' },
   { id: 'black', label: 'Blacks', hex: '0B0B0D' },
@@ -39,7 +39,7 @@ function hueOf({ r, g, b }) {
  * @param {import('./paint-data.js').Paint} paint
  * @returns {ColorFamily}
  */
-function mainFamily({ hex, finish }) {
+export function colorFamily({ hex, finish }) {
   if (finish === 'metallic') return 'metallic';
 
   const { L: lightness, a, b } = hexToLab(hex);
@@ -59,33 +59,14 @@ function mainFamily({ hex, finish }) {
   if (hue >= 318 && hue < 345) return lightness < 34 ? 'purple' : 'pink';
 
   // What is left runs from red to yellow. There, dull and dark colors look brown, and pale
-  // ones look like skin or bone.
+  // ones look beige, like ivory, bone and light skin.
   if (hue >= 345 || hue < 12) {
-    if (lightness > 58) return hue >= 345 || strength > 35 ? 'pink' : 'skin';
+    if (lightness > 58) return hue >= 345 || strength > 35 ? 'pink' : 'beige';
     return strength < 26 ? 'brown' : 'red';
   }
   if (hue >= 35 && lightness > 60 && strength > 45) return 'yellow';
-  if (lightness > 58 && strength <= 45) return 'skin';
+  if (lightness > 58 && strength <= 45) return 'beige';
   if (lightness > 48 && strength > 52) return 'orange';
   if (hue < 20 && strength > 48) return 'red';
   return hue >= 54 ? 'green' : 'brown';
-}
-
-/** Groups with paints that are also used for skin. @type {readonly ColorFamily[]} */
-const SKIN_COLORS = ['red', 'orange', 'pink', 'brown'];
-
-/**
- * The groups that a paint is in. Darker skin tones are in two: a mid-brown skin tone is also a
- * brown. A paint counts as one by its color, or by a name such as "Dark Flesh".
- * @param {import('./paint-data.js').Paint} paint
- * @returns {ColorFamily[]}
- */
-export function colorFamilies(paint) {
-  const family = mainFamily(paint);
-  if (!SKIN_COLORS.includes(family)) return [family];
-
-  const { L: lightness, a, b } = hexToLab(paint.hex);
-  const hue = hueOf(hexToRgb(paint.hex));
-  const looksLikeSkin = hue >= 5 && hue < 30 && lightness > 42 && Math.hypot(a, b) < 45;
-  return looksLikeSkin || /flesh|\bskin/i.test(paint.name) ? [family, 'skin'] : [family];
 }

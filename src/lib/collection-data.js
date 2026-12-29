@@ -1,6 +1,6 @@
 /**
  * The saved collection as plain data: reading, changing and merging it.
- * Nothing here touches the browser or the network, so it can be tested on its own.
+ * Nothing here touches the browser or the network.
  *
  * Every entry keeps its own copy of the paint. A saved paint
  * therefore still shows up, and can still be matched, after the catalog renames or

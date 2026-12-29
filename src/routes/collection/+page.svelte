@@ -62,7 +62,7 @@
             <span class="swatch" style="background-color: #{paint.hex};" aria-hidden="true"></span>
             <span class="name">{paint.name}</span>
           </a>
-          <SaveButtons {paint} />
+          <SaveButtons {paint} removable />
         </div>
       {/each}
     </section>

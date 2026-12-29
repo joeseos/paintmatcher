@@ -21,7 +21,7 @@ To check the built site the way Cloudflare serves it, run `npm run build` and th
 
 ## Deployment
 
-Each push to `main` goes live: `.github/workflows/deploy.yml` builds the site and uploads it to the Cloudflare Worker `paintmatcher`. It needs two repository secrets: `CLOUDFLARE_API_TOKEN`, a Cloudflare API token with the Workers "Editor" permission, and `CLOUDFLARE_ACCOUNT_ID`.
+Each push to `main` goes live: `.github/workflows/deploy.yml` builds the site and uploads it to the Cloudflare Worker `paintmatcher`. It needs two repository secrets: `CLOUDFLARE_API_TOKEN`, a Cloudflare API token with the Workers "Editor" permission, and `CLOUDFLARE_ACCOUNT_ID`. Each pull request gets its own preview from `.github/workflows/preview.yml`, which comments the address and removes the preview when the pull request is closed. With the label `preview`, it also goes to `test.paintmatcher.app` (the Worker `paintmatcher-test`), which shows whichever labelled pull request was built last. Dropbox and Google sign-in only work at addresses registered with them, so not on the previews.
 
 ## Installing the site
 

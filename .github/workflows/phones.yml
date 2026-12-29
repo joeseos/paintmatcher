@@ -34,22 +34,3 @@ jobs:
           sudo apt-get install -y imagemagick >/dev/null 2>&1 || true
           montage shots/*.png -tile 6x -geometry 330x+6+6 -label '%t' sheet.jpg
           echo "BEGIN-SHEET"; base64 -w 3000 sheet.jpg; echo "END-SHEET"
-  ios:
-    runs-on: macos-26
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with: { node-version: 24, cache: npm }
-      - run: npm ci && npm run build:app
-      - run: |
-          ID=$(xcrun simctl list devices available | grep -m1 "iPhone" | grep -oE "[0-9A-F-]{36}")
-          xcrun simctl list devices available | grep -m1 iPhone
-          xcrun simctl boot $ID
-          xcodebuild build -quiet -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination "id=$ID" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO
-          xcrun simctl bootstatus $ID
-          xcrun simctl install booted dd/Build/Products/Debug-iphonesimulator/App.app
-          bash .github/phones.sh ios
-          brew list imagemagick >/dev/null 2>&1 || brew install imagemagick >/dev/null 2>&1
-          montage shots/*.png -tile 6x -geometry 330x+6+6 sheet.jpg
-          echo "BEGIN-SHEET"; base64 -b 3000 -i sheet.jpg; echo "END-SHEET"

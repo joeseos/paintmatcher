@@ -12,7 +12,9 @@
  *     (MIT, see THIRD_PARTY_NOTICES.md), which adds the makers' charts to the tables above
  *     https://github.com/WarHub/warhub-catalog
  *   - Enamels, pigments, enamel washes and weathering effects, from Humbrol, Revell, Secret Weapon,
- *     Tamiya and Testors too, and Vallejo True Metallic Metal: WarHub catalog
+ *     Tamiya and Testors too, Vallejo True Metallic Metal and Liquitex Acrylic Ink: WarHub catalog
+ *   - AK Brown Earth, Light Dust and Light Rust Deposits (AK4063, AK4062, AK4111): Scalemates
+ *     https://www.scalemates.com/colors/
  *   - Warhammer Tone Pro: swatches sampled from Games Workshop's published range charts
  *   - Two Thin Coats (including Dark Arts): curated by hand
  *   - INSTAR, INSTAR Vintage, Rackham: DakkaDakka wiki (approximate, no better source found)
@@ -77,7 +79,7 @@
  *   - single products that read as another color, such as AK Raider Earth (AK1204, blue)
  *     and the AK Liquid Pigments Concrete, Dry Mud and Dark Mud
  *
- * Total: 5999 paints across 81 ranges
+ * Total: 6057 paints across 82 ranges
  *
  * @typedef {'opaque' | 'wash' | 'contrast' | 'ink' | 'glaze' | 'effect' | 'texture' | 'pigment' | 'varnish' | 'primer'} PaintType
  * @typedef {'standard' | 'metallic' | 'fluorescent' | 'gloss'} PaintFinish
@@ -748,6 +750,7 @@ export const paintData = [
   { range: "AK Weathering", name: "Blue Filter For Panzer Grey (AK071)", hex: "283D44", type: "wash" },
   { range: "AK Weathering", name: "Blue Green For Green Camo Filter (AK4162)", hex: "475D5A", type: "wash" },
   { range: "AK Weathering", name: "Bronze Effect (AK11267)", hex: "825438", type: "effect", finish: "metallic" },
+  { range: "AK Weathering", name: "Brown Earth Deposit (AK4063)", hex: "3B2925", type: "effect" },
   { range: "AK Weathering", name: "Brown Streaking Grime For Red Hulls (AK304)", hex: "3B1C26", type: "effect" },
   { range: "AK Weathering", name: "Damp Earth (AK078)", hex: "5D5840", type: "effect" },
   { range: "AK Weathering", name: "Dark Brown Filter For NATO Green (AK076)", hex: "674B31", type: "wash" },
@@ -777,8 +780,10 @@ export const paintData = [
   { range: "AK Weathering", name: "Landing Gear Dust (AK2031)", hex: "958670", type: "effect" },
   { range: "AK Weathering", name: "Landing Gear Wash (AK2029)", hex: "422E27", type: "wash" },
   { range: "AK Weathering", name: "Light Brown Filter For Desert Yellow (AK065)", hex: "8A7B65", type: "wash" },
+  { range: "AK Weathering", name: "Light Dust Deposit (AK4062)", hex: "92866C", type: "effect" },
   { range: "AK Weathering", name: "Light Filter For Wood (AK261)", hex: "A27C51", type: "wash" },
   { range: "AK Weathering", name: "Light Grey Precision Panel Liner (AK12101)", hex: "9D9D9D", type: "wash" },
+  { range: "AK Weathering", name: "Light Rust Deposits (AK4111)", hex: "E45E20", type: "effect" },
   { range: "AK Weathering", name: "Light Rust Wash (AK046)", hex: "94492E", type: "wash" },
   { range: "AK Weathering", name: "Medium Rust Deposits (AK4112)", hex: "DF7828", type: "effect" },
   { range: "AK Weathering", name: "Neutral Grey Filter (AK4161)", hex: "7D7D7D", type: "wash" },
@@ -2764,6 +2769,61 @@ export const paintData = [
   { range: "Kimera Kolors Velvet", name: "Violet", hex: "551D67", type: "ink" },
   { range: "Kimera Kolors Velvet", name: "White", hex: "FEFFFF", type: "ink" },
   { range: "Kimera Kolors Velvet", name: "Wine", hex: "7C1E2E", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Bismuth Yellow (155)", hex: "FCF36D", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Bright Orange (720)", hex: "F37328", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Cadmium Yellow Light Hue (159)", hex: "FFF101", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Carbon Black (337)", hex: "231F20", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Cerulean Blue Hue (470)", hex: "0066A5", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Deep Violet (115)", hex: "510961", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Dioxazine Purple (186)", hex: "1F0351", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Fluorescent Blue (984)", hex: "34C4FE", type: "ink", finish: "fluorescent" },
+  { range: "Liquitex Acrylic Ink", name: "Fluorescent Green (985)", hex: "02E24F", type: "ink", finish: "fluorescent" },
+  { range: "Liquitex Acrylic Ink", name: "Fluorescent Orange (982)", hex: "FE9354", type: "ink", finish: "fluorescent" },
+  { range: "Liquitex Acrylic Ink", name: "Fluorescent Pink (987)", hex: "FE6CA0", type: "ink", finish: "fluorescent" },
+  { range: "Liquitex Acrylic Ink", name: "Fluorescent Red (983)", hex: "FD3A31", type: "ink", finish: "fluorescent" },
+  { range: "Liquitex Acrylic Ink", name: "Fluorescent Yellow (981)", hex: "F1FD3E", type: "ink", finish: "fluorescent" },
+  { range: "Liquitex Acrylic Ink", name: "Hooker's Green Hue Permanent (224)", hex: "0C4129", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Iridescent Bright Gold (234)", hex: "ECB351", type: "ink", finish: "metallic" },
+  { range: "Liquitex Acrylic Ink", name: "Iridescent Bright Silver (236)", hex: "96917E", type: "ink", finish: "metallic" },
+  { range: "Liquitex Acrylic Ink", name: "Iridescent Rich Bronze (229)", hex: "864E23", type: "ink", finish: "metallic" },
+  { range: "Liquitex Acrylic Ink", name: "Iridescent Rich Copper (230)", hex: "A23F21", type: "ink", finish: "metallic" },
+  { range: "Liquitex Acrylic Ink", name: "Iridescent Rose Gold (227)", hex: "C96552", type: "ink", finish: "metallic" },
+  { range: "Liquitex Acrylic Ink", name: "Muted Green (501)", hex: "226754", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Muted Grey (505)", hex: "504E54", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Muted Pink (504)", hex: "9F3E4D", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Muted Turquoise (503)", hex: "176075", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Muted Violet (502)", hex: "6B3754", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Naphthol Crimson (292)", hex: "E5234A", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Naphthol Red Light (294)", hex: "EF4635", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Neutral Gray 5 (599)", hex: "7A7C7F", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Perylene Maroon (507)", hex: "AF0336", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Phthalocyanine Blue Green Shade (316)", hex: "003B71", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Phthalocyanine Blue Red Shade (314)", hex: "0D034E", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Phthalocyanine Green Blue Shade (317)", hex: "003B25", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Phthalocyanine Green Yellow Shade (319)", hex: "005F36", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Prism Violet (391)", hex: "5D2D91", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Prussian Blue Hue (320)", hex: "052B6C", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Purple (015)", hex: "8D4B9D", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Pyrrole Red (321)", hex: "ED2A4F", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Quinacridone Magenta (114)", hex: "9B1555", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Red Oxide (335)", hex: "99311B", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Rubine Red (388)", hex: "E4036F", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Sap Green Permanent (315)", hex: "00461A", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Sepia (609)", hex: "6F2818", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Titanium White (432)", hex: "FFFFFF", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Transparent Burnt Sienna (129)", hex: "7C3A21", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Transparent Burnt Umber (130)", hex: "301E0D", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Transparent Raw Sienna (332)", hex: "A2734F", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Transparent Raw Umber (333)", hex: "693A00", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Turquoise (287)", hex: "007088", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Turquoise Deep (561)", hex: "003035", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Vivid Lime Green (740)", hex: "6DBF5D", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Vivid Red Orange (620)", hex: "F26021", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Yellow Deep (295)", hex: "FAAD19", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Yellow Medium Azo (412)", hex: "FFF101", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Yellow Orange (298)", hex: "F68C1F", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Yellow Orange Azo (414)", hex: "FBB131", type: "ink" },
+  { range: "Liquitex Acrylic Ink", name: "Yellow Oxide (416)", hex: "C3A119", type: "ink" },
   { range: "Old Citadel", name: "Adeptus Battlegrey", hex: "4A4C58" },
   { range: "Old Citadel", name: "Astronomicon Grey", hex: "93ABAF" },
   { range: "Old Citadel", name: "Asurmen Blue Wash", hex: "273E51", type: "wash" },

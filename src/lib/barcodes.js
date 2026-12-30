@@ -11,7 +11,7 @@
  * get zeros in front. A paint can have several, for example one from before Citadel was renamed, one
  * per region or one per bottle size.
  *
- * Total: 5340 barcodes for 4456 paints. No barcodes were found for Coat D'arms, Foundry, INSTAR,
+ * Total: 5345 barcodes for 4461 paints. No barcodes were found for Coat D'arms, Foundry, INSTAR,
  * Kimera Kolors, Old Citadel, Rackham, Scale 75 Artist, Testors Model Master, Two Thin Coats Dark Arts
  * and Warcolours, nor for the older half of Privateer Press P3, its sprays and about a third of the
  * discontinued Army Painter range.
@@ -4194,9 +4194,12 @@ export const barcodes = {
     "Armageddon Dust": ["5011921193004", "5011921198900", "5011921281589"],
     "Astorath Red": ["5011921067237", "5011921192373"],
     "Astrogranite": ["5011921193028", "5011921198924", "5011921281688"],
+    "Asurmen Blue": ["5011921262403"],
     "Athonian Camoshade": ["5011921176465", "5011921198399", "5011921279241"],
     "Auric Armour Gold": ["5011921186808", "5011921197699", "5011921235339"],
     "Averland Sunset": ["5011921026180", "5011921185917", "5011921196135", "5011921234264"],
+    "Baal Red": ["5011921262489"],
+    "Bad Moon Yellow": ["5011921262342"],
     "Baharroth Blue": ["5011921187515", "5011921198030", "5011921235476"],
     "Balor Brown": ["5011921186556", "5011921197507", "5011921235148"],
     "Balthasar Gold": ["5011921188192", "5011921196685", "5011921234660"],
@@ -4296,6 +4299,7 @@ export const barcodes = {
     "Iron Hands Steel": ["5011921188178", "5011921196661", "5011921234646"],
     "Iron Warriors": ["5011921188208", "5011921196692", "5011921234677"],
     "Ironbreaker": ["5011921186778", "5011921197668", "5011921235308"],
+    "Ironjawz Yellow": ["5011921262335"],
     "Iyanden Yellow": ["5011921184798", "5011921261932", "5011921262632"],
     "Jokaero Orange": ["5011921189281", "5011921196142", "5011921234271"],
     "Kabalite Green": ["5011921186174", "5011921197286", "5011921234943"],
@@ -4312,6 +4316,7 @@ export const barcodes = {
     "Kroxigor Scales": ["5011921145133", "5011921262366", "5011921263073"],
     "Leadbelcher": ["5011921026555", "5011921187751", "5011921196401", "5011921234523"],
     "Leviadon Blue": ["5011921120741", "5011921185399", "5011921262007", "5011921262700"],
+    "Leviathan Purple": ["5011921262434"],
     "Liberator Gold": ["5011921187430", "5011921197767", "5011921235407"],
     "Longbeard Grey": ["5011921027149", "5011921192311"],
     "Loren Forest": ["5011921186280", "5011921197347", "5011921235001"],

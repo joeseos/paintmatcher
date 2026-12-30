@@ -11,7 +11,7 @@
  * get zeros in front. A paint can have several, for example one from before Citadel was renamed, one
  * per region or one per bottle size.
  *
- * Total: 5122 barcodes for 4238 paints. No barcodes were found for Coat D'arms, Foundry, INSTAR,
+ * Total: 5174 barcodes for 4290 paints. No barcodes were found for Coat D'arms, Foundry, INSTAR,
  * Kimera Kolors, Old Citadel, Rackham, Scale 75 Artist, Testors Model Master, Two Thin Coats Dark Arts
  * and Warcolours, nor for the older half of Privateer Press P3, its sprays and about a third of the
  * discontinued Army Painter range.
@@ -478,6 +478,19 @@ export const barcodes = {
     "Red (AK12110)": ["8435568356436"],
     "Yellow (AK12111)": ["8435568356443"]
   },
+  "AK Liquid Pigment": {
+    "Beach Sand (AK14007)": ["8435568334588"],
+    "Brick Dust (AK14011)": ["8435568334625"],
+    "Dark Earth (AK14004)": ["8435568334557"],
+    "Dust (AK14014)": ["8435568334656"],
+    "Light European Earth (AK14009)": ["8435568334601"],
+    "Ochre Earth (AK14010)": ["8435568334618"],
+    "Ochre Rust (AK14002)": ["8435568334533"],
+    "Old Rust (AK14003)": ["8435568334540"],
+    "Rubble Dust (AK14005)": ["8435568334564"],
+    "Standard Rust (AK14001)": ["8435568334526"],
+    "Vietnam Earth (AK14008)": ["8435568334595"]
+  },
   "AK Pigment": {
     "Asphalt Road Dirt (AK146)": ["8436535571463"],
     "Black (AK039)": ["8436535570398"],
@@ -707,6 +720,31 @@ export const barcodes = {
     "Wash For Panzer Grey (AK070)": ["8436535570701"],
     "Wash For Wood (AK263)": ["8436535572637"],
     "Winter Streaking Grime (AK014)": ["8436535570145"]
+  },
+  "AK Xtreme Metal": {
+    "Aluminium (AK479)": ["8436535574792"],
+    "Black Base (AK471)": ["8436535574716"],
+    "Brass (AK475)": ["8436535574754"],
+    "Bronze (AK474)": ["8436535574747"],
+    "Burnt Metal (AK484)": ["8436535574846"],
+    "Chrome (AK477)": ["8436535574778"],
+    "Copper (AK473)": ["8436535574730"],
+    "Dark Aluminium (AK480)": ["8436535574808"],
+    "Duraluminium (AK482)": ["8436535574822"],
+    "Gold (AK472)": ["8436535574723"],
+    "Gun Metal (AK483)": ["8436535574839"],
+    "Jet Exhaust (AK486)": ["8436535574860"],
+    "Matte Aluminium (AK488)": ["8436535574884"],
+    "Metallic Blue (AK487)": ["8436535574877"],
+    "Metallic Purple (AK674)": ["8436535576741"],
+    "Metallic Smoke (AK671)": ["8436535576710"],
+    "Pale Brass (AK672)": ["8436535576727"],
+    "Pale Burnt Metal (AK485)": ["8436535574853"],
+    "Polished Aluminium (AK481)": ["8436535574815"],
+    "Stainless Steel (AK670)": ["8436535576703"],
+    "Steel (AK476)": ["8436535574761"],
+    "Titanium (AK669)": ["8436535576697"],
+    "White Aluminium (AK478)": ["8436535574785"]
   },
   "AMMO Acrylic Texture": {
     "Arid Dry Ground (AMIG2150)": ["8432074021506"],
@@ -3856,6 +3894,26 @@ export const barcodes = {
     "USA Olive Drab (70.608)": ["8429551706087", "8429551736084", "8429551746083"],
     "USN Light Ghost Grey (70.615)": ["8429551706155", "8429551736152", "8429551746151"],
     "White (70.600)": ["8429551706001", "8429551736008", "8429551746007"]
+  },
+  "Vallejo Wash FX": {
+    "Black (76.518)": ["8429551765183"],
+    "Blue Grey (76.524)": ["8429551765244"],
+    "Brown (76.513)": ["8429551765138"],
+    "Dark Brown (76.514)": ["8429551765145"],
+    "Dark Green (76.512)": ["8429551765121"],
+    "Dark Grey (76.517)": ["8429551765176"],
+    "Dark Khaki Green (76.520)": ["8429551765206"],
+    "Dark Rust (76.507)": ["8429551765077"],
+    "Dark Yellow (76.503)": ["8429551765039"],
+    "Desert Dust (76.522)": ["8429551765220"],
+    "European Dust (76.523)": ["8429551765237"],
+    "Light Grey (76.515)": ["8429551765152"],
+    "Light Rust (76.505)": ["8429551765053"],
+    "Off-Grey (76.516)": ["8429551765169"],
+    "Oiled Earth (76.521)": ["8429551765213"],
+    "Olive Green (76.519)": ["8429551765190"],
+    "Rust (76.506)": ["8429551765060"],
+    "White (76.501)": ["8429551765015"]
   },
   "Vallejo Weathering FX": {
     "Black Splash Mud (73.806)": ["8429551738064"],

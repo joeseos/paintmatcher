@@ -48,6 +48,7 @@
     height: var(--header-height);
     padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
     background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
     /*
      * Not sticky: on an iPhone, a sticky header moves along when the page is pulled past its top.
      * Once installed there, the status bar takes this background. With the meta tag

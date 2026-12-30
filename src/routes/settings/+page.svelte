@@ -64,7 +64,9 @@
 
   <section id="sync">
     <h2>Sync</h2>
-    <SyncPanel />
+    <div class="card">
+      <SyncPanel />
+    </div>
   </section>
 
   <section id="about">

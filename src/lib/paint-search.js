@@ -13,6 +13,7 @@ const RANGE_ALIASES = {
   'AMMO Panel Line Wash': 'AMMO Enamel',
   'Pro Acryl': 'Monument Pro Acryl',
   'Revell Email Color': 'Revell Enamel',
+  'Vallejo True Metallic Metal': 'Vallejo TMM',
   'Vallejo Wash FX': 'Vallejo Model Wash',
   'Warhammer Colour': 'New Citadel',
   'Warhammer Colour Spray': 'Citadel Spray',

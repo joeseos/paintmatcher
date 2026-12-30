@@ -77,7 +77,7 @@
  *   - single products that read as another color, such as AK Raider Earth (AK1204, blue)
  *     and the AK Liquid Pigments Concrete, Dry Mud and Dark Mud
  *
- * Total: 5992 paints across 81 ranges
+ * Total: 5999 paints across 81 ranges
  *
  * @typedef {'opaque' | 'wash' | 'contrast' | 'ink' | 'glaze' | 'effect' | 'texture' | 'pigment' | 'varnish' | 'primer'} PaintType
  * @typedef {'standard' | 'metallic' | 'fluorescent' | 'gloss'} PaintFinish
@@ -4938,6 +4938,7 @@ export const paintData = [
   { range: "Vallejo Model Color", name: "Blue Grey Pale (70.905)", hex: "808686" },
   { range: "Vallejo Model Color", name: "Blue Violet (70.811)", hex: "59467E" },
   { range: "Vallejo Model Color", name: "Brass (70.801)", hex: "643B1D", finish: "metallic" },
+  { range: "Vallejo Model Color", name: "Bright Green (70.758)", hex: "6D8351" },
   { range: "Vallejo Model Color", name: "Bright Orange (70.851)", hex: "E05921" },
   { range: "Vallejo Model Color", name: "Bronze (70.998)", hex: "533C1D", finish: "metallic" },
   { range: "Vallejo Model Color", name: "Bronze Green (70.897)", hex: "313A29" },
@@ -4984,10 +4985,12 @@ export const paintData = [
   { range: "Vallejo Model Color", name: "Deep Sky Blue (70.844)", hex: "4D95C5" },
   { range: "Vallejo Model Color", name: "Deep Yellow (70.915)", hex: "F1C701" },
   { range: "Vallejo Model Color", name: "Desert Brown (70.767)", hex: "AB8556" },
+  { range: "Vallejo Model Color", name: "Desert Tan (70.765)", hex: "AD9D85" },
   { range: "Vallejo Model Color", name: "Desert Yellow (70.977)", hex: "B6854A" },
   { range: "Vallejo Model Color", name: "Emerald (70.838)", hex: "00624B" },
   { range: "Vallejo Model Color", name: "English Uniform (70.921)", hex: "6F532B" },
   { range: "Vallejo Model Color", name: "Extra Dark Green (70.896)", hex: "282A14" },
+  { range: "Vallejo Model Color", name: "Faded Red (70.747)", hex: "B85F58" },
   { range: "Vallejo Model Color", name: "Fern Green (70.833)", hex: "475436" },
   { range: "Vallejo Model Color", name: "Field Blue (70.964)", hex: "4D5256" },
   { range: "Vallejo Model Color", name: "Flat Blue (70.962)", hex: "3F4873" },
@@ -5037,7 +5040,9 @@ export const paintData = [
   { range: "Vallejo Model Color", name: "Lavender Grey (70.774)", hex: "7F6F6F" },
   { range: "Vallejo Model Color", name: "Leather Brown (70.871)", hex: "594335" },
   { range: "Vallejo Model Color", name: "Lemon Yellow (70.952)", hex: "E4D202" },
+  { range: "Vallejo Model Color", name: "Light Blue Green (70.753)", hex: "1C9CA6" },
   { range: "Vallejo Model Color", name: "Light Brown (70.929)", hex: "A25B31" },
+  { range: "Vallejo Model Color", name: "Light Emerald (70.755)", hex: "0E8178" },
   { range: "Vallejo Model Color", name: "Light Flesh (70.928)", hex: "F3D4B8" },
   { range: "Vallejo Model Color", name: "Light Green (70.942)", hex: "007943" },
   { range: "Vallejo Model Color", name: "Light Green Blue (70.972)", hex: "86958E" },
@@ -5077,6 +5082,7 @@ export const paintData = [
   { range: "Vallejo Model Color", name: "Oily Steel (70.865)", hex: "484246", finish: "metallic" },
   { range: "Vallejo Model Color", name: "Old Gold (70.878)", hex: "998455", finish: "metallic" },
   { range: "Vallejo Model Color", name: "Old Rose (70.944)", hex: "BC6D70" },
+  { range: "Vallejo Model Color", name: "Old Wood (70.761)", hex: "7B6C57" },
   { range: "Vallejo Model Color", name: "Olive Brown (70.889)", hex: "3F3126" },
   { range: "Vallejo Model Color", name: "Olive Green (70.967)", hex: "526138" },
   { range: "Vallejo Model Color", name: "Olive Grey (70.888)", hex: "40422D" },
@@ -5085,6 +5091,7 @@ export const paintData = [
   { range: "Vallejo Model Color", name: "Orange Ochre (70.824)", hex: "AC8035" },
   { range: "Vallejo Model Color", name: "Orange Red (70.910)", hex: "DC4319" },
   { range: "Vallejo Model Color", name: "Oxford Blue (70.807)", hex: "3E3A53" },
+  { range: "Vallejo Model Color", name: "Pacific Green (70.757)", hex: "5A746A" },
   { range: "Vallejo Model Color", name: "Pale Blue (70.906)", hex: "90A3A9" },
   { range: "Vallejo Model Color", name: "Pale Brown (70.825)", hex: "9F8375" },
   { range: "Vallejo Model Color", name: "Pale Grey Blue (70.907)", hex: "A7B6B3" },

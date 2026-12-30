@@ -11,7 +11,7 @@
  * get zeros in front. A paint can have several, for example one from before Citadel was renamed, one
  * per region or one per bottle size.
  *
- * Total: 5254 barcodes for 4370 paints. No barcodes were found for Coat D'arms, Foundry, INSTAR,
+ * Total: 5261 barcodes for 4377 paints. No barcodes were found for Coat D'arms, Foundry, INSTAR,
  * Kimera Kolors, Old Citadel, Rackham, Scale 75 Artist, Testors Model Master, Two Thin Coats Dark Arts
  * and Warcolours, nor for the older half of Privateer Press P3, its sprays and about a third of the
  * discontinued Army Painter range.
@@ -3633,6 +3633,7 @@ export const barcodes = {
     "Blue Grey Pale (70.905)": ["8429551709057"],
     "Blue Violet (70.811)": ["8429551708111"],
     "Brass (70.801)": ["8429551708012"],
+    "Bright Green (70.758)": ["8429551707589"],
     "Bright Orange (70.851)": ["8429551708517"],
     "Bronze (70.998)": ["8429551709989"],
     "Bronze Green (70.897)": ["8429551708975"],
@@ -3679,10 +3680,12 @@ export const barcodes = {
     "Deep Sky Blue (70.844)": ["8429551708449"],
     "Deep Yellow (70.915)": ["8429551709156"],
     "Desert Brown (70.767)": ["8429551707671"],
+    "Desert Tan (70.765)": ["8429551707657"],
     "Desert Yellow (70.977)": ["8429551709774"],
     "Emerald (70.838)": ["8429551708388"],
     "English Uniform (70.921)": ["8429551709217"],
     "Extra Dark Green (70.896)": ["8429551708968"],
+    "Faded Red (70.747)": ["8429551707473"],
     "Fern Green (70.833)": ["8429551708333"],
     "Field Blue (70.964)": ["8429551709644"],
     "Flat Blue (70.962)": ["8429551709620"],
@@ -3732,7 +3735,9 @@ export const barcodes = {
     "Lavender Grey (70.774)": ["8429551707749"],
     "Leather Brown (70.871)": ["8429551708715"],
     "Lemon Yellow (70.952)": ["8429551709521"],
+    "Light Blue Green (70.753)": ["8429551707534"],
     "Light Brown (70.929)": ["8429551709293"],
+    "Light Emerald (70.755)": ["8429551707558"],
     "Light Flesh (70.928)": ["8429551709286"],
     "Light Green (70.942)": ["8429551709422"],
     "Light Green Blue (70.972)": ["8429551709729"],
@@ -3772,6 +3777,7 @@ export const barcodes = {
     "Oily Steel (70.865)": ["8429551708654"],
     "Old Gold (70.878)": ["8429551708784"],
     "Old Rose (70.944)": ["8429551709446"],
+    "Old Wood (70.761)": ["8429551707619"],
     "Olive Brown (70.889)": ["8429551708890"],
     "Olive Green (70.967)": ["8429551709675"],
     "Olive Grey (70.888)": ["8429551708883"],
@@ -3780,6 +3786,7 @@ export const barcodes = {
     "Orange Ochre (70.824)": ["8429551708241"],
     "Orange Red (70.910)": ["8429551709101"],
     "Oxford Blue (70.807)": ["8429551708074"],
+    "Pacific Green (70.757)": ["8429551707572"],
     "Pale Blue (70.906)": ["8429551709064"],
     "Pale Brown (70.825)": ["8429551708258"],
     "Pale Grey Blue (70.907)": ["8429551709071"],

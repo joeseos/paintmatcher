@@ -13,8 +13,8 @@
  *     https://github.com/WarHub/warhub-catalog
  *   - Enamels, pigments, enamel washes and weathering effects, from Humbrol, Revell, Secret Weapon,
  *     Tamiya and Testors too, Vallejo True Metallic Metal and Liquitex Acrylic Ink: WarHub catalog
- *   - AK Brown Earth, Light Dust and Light Rust Deposits (AK4063, AK4062, AK4111): Scalemates
- *     https://www.scalemates.com/colors/
+ *   - AK Brown Earth, Decay, Light Dust, Light Rust, Moss and Sand Yellow Deposits: AK's own product
+ *     photos. Light Rust is the printed swatch, the others are the paint seen through the jar.
  *   - Warhammer Tone Pro: swatches sampled from Games Workshop's published range charts
  *   - Two Thin Coats (including Dark Arts): curated by hand
  *   - INSTAR, INSTAR Vintage, Rackham: DakkaDakka wiki (approximate, no better source found)
@@ -43,9 +43,6 @@
  *     French Dragoon Green (70)
  *   - Pigments and textures are mostly read from the makers' photos of the product, so the light in
  *     the photo plays a part
- *   - Three AK deposits are estimates, because no value was found. Sand Yellow (AK4061) uses AK's Sand
- *     Yellow primer, Moss (AK676) uses Green Stuff World's Moss Patina, and Decay (AK675) follows a
- *     shop's description, "pale grey-beige".
  *
  * "Warhammer Colour" is the current Citadel range, renamed by Games Workshop in March 2026.
  * "Old Citadel" is the range it replaced in 2012.
@@ -771,7 +768,7 @@ export const paintData = [
   { range: "AK Weathering", name: "Blue Filter For Panzer Grey (AK071)", hex: "283D44", type: "wash" },
   { range: "AK Weathering", name: "Blue Green For Green Camo Filter (AK4162)", hex: "475D5A", type: "wash" },
   { range: "AK Weathering", name: "Bronze Effect (AK11267)", hex: "825438", type: "effect", finish: "metallic" },
-  { range: "AK Weathering", name: "Brown Earth Deposit (AK4063)", hex: "3B2925", type: "effect" },
+  { range: "AK Weathering", name: "Brown Earth Deposit (AK4063)", hex: "4A2927", type: "effect" },
   { range: "AK Weathering", name: "Brown Streaking Grime For Red Hulls (AK304)", hex: "3B1C26", type: "effect" },
   { range: "AK Weathering", name: "Damp Earth (AK078)", hex: "5D5840", type: "effect" },
   { range: "AK Weathering", name: "Dark Brown Filter For NATO Green (AK076)", hex: "674B31", type: "wash" },
@@ -785,7 +782,7 @@ export const paintData = [
   { range: "AK Weathering", name: "Dark Umber Pin Wash (AK325)", hex: "3E2B2F", type: "wash" },
   { range: "AK Weathering", name: "Dark Wash For Wood Deck (AK301)", hex: "3C312E", type: "wash" },
   { range: "AK Weathering", name: "Dark Yellow Wash (AK300)", hex: "403516", type: "wash" },
-  { range: "AK Weathering", name: "Decay Deposits For Abandoned Vehicles (AK675)", hex: "BDB5A2", type: "effect" },
+  { range: "AK Weathering", name: "Decay Deposits For Abandoned Vehicles (AK675)", hex: "9D9787", type: "effect" },
   { range: "AK Weathering", name: "Dust Effects (AK015)", hex: "DBD3C5", type: "effect" },
   { range: "AK Weathering", name: "Earth Effects (AK017)", hex: "4E310F", type: "effect" },
   { range: "AK Weathering", name: "Engine Grime (AK082)", hex: "222219", type: "effect" },
@@ -802,13 +799,13 @@ export const paintData = [
   { range: "AK Weathering", name: "Landing Gear Dust (AK2031)", hex: "958670", type: "effect" },
   { range: "AK Weathering", name: "Landing Gear Wash (AK2029)", hex: "422E27", type: "wash" },
   { range: "AK Weathering", name: "Light Brown Filter For Desert Yellow (AK065)", hex: "8A7B65", type: "wash" },
-  { range: "AK Weathering", name: "Light Dust Deposit (AK4062)", hex: "92866C", type: "effect" },
+  { range: "AK Weathering", name: "Light Dust Deposit (AK4062)", hex: "A89E7A", type: "effect" },
   { range: "AK Weathering", name: "Light Filter For Wood (AK261)", hex: "A27C51", type: "wash" },
   { range: "AK Weathering", name: "Light Grey Precision Panel Liner (AK12101)", hex: "9D9D9D", type: "wash" },
-  { range: "AK Weathering", name: "Light Rust Deposits (AK4111)", hex: "E45E20", type: "effect" },
+  { range: "AK Weathering", name: "Light Rust Deposits (AK4111)", hex: "FF7B00", type: "effect" },
   { range: "AK Weathering", name: "Light Rust Wash (AK046)", hex: "94492E", type: "wash" },
   { range: "AK Weathering", name: "Medium Rust Deposits (AK4112)", hex: "DF7828", type: "effect" },
-  { range: "AK Weathering", name: "Moss Deposit (AK676)", hex: "485425", type: "effect" },
+  { range: "AK Weathering", name: "Moss Deposit (AK676)", hex: "567A41", type: "effect" },
   { range: "AK Weathering", name: "Neutral Grey Filter (AK4161)", hex: "7D7D7D", type: "wash" },
   { range: "AK Weathering", name: "Neutral Grey Wash (AK677)", hex: "8B8B8B", type: "wash" },
   { range: "AK Weathering", name: "OIF & OEF US Vehicles Streaking Effects (AK123)", hex: "433D2A", type: "effect" },
@@ -822,7 +819,7 @@ export const paintData = [
   { range: "AK Weathering", name: "Raw Umber Greenish Precision Panel Liner (AK12107)", hex: "4A3E30", type: "wash" },
   { range: "AK Weathering", name: "Rust Streaks (AK013)", hex: "593B32", type: "effect" },
   { range: "AK Weathering", name: "Salt Streaks For Ships (AK306)", hex: "C7C7C7", type: "effect" },
-  { range: "AK Weathering", name: "Sand Yellow Deposit (AK4061)", hex: "D4B978", type: "effect" },
+  { range: "AK Weathering", name: "Sand Yellow Deposit (AK4061)", hex: "74694E", type: "effect" },
   { range: "AK Weathering", name: "Sepia Precision Panel Liner (AK12103)", hex: "463E3B", type: "wash" },
   { range: "AK Weathering", name: "Shafts And Bearings Grease (AK2032)", hex: "48433B", type: "effect" },
   { range: "AK Weathering", name: "Slimy Grime Dark (AK026)", hex: "475040", type: "effect" },

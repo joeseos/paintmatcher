@@ -14,15 +14,25 @@ export function isHex(value) {
 }
 
 /**
+ * Contrast paints were part of Warhammer Colour before 2026-12-30, and may be saved that way.
+ * Two of them were also saved as another type.
+ * @param {{ range: string, name: string, type?: string }} paint
+ */
+function currentRange({ range, name, type }) {
+  const isContrast = type === 'contrast' || name === 'Hexwraith Flame' || name === 'Nighthaunt Gloom';
+  return range === 'Warhammer Colour' && isContrast ? 'Warhammer Contrast' : range;
+}
+
+/**
  * Just the paint, without anything else the object holds. A type or finish that this
- * version does not know is left out.
+ * version does not know is left out, and a range that has moved gets its current name.
  * @template {Omit<Paint, 'hex'> & { hex: string | null }} T
  * @param {T} paint
  * @returns {Pick<T, 'range' | 'name' | 'hex' | 'type' | 'finish'>}
  */
 export function copyPaint({ range, name, hex, type, finish }) {
   return {
-    range,
+    range: currentRange({ range, name, type }),
     name,
     hex,
     ...(type && Object.hasOwn(TYPE_LABELS, type) && { type }),

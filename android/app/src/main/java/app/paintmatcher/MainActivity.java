@@ -13,6 +13,7 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         // Until the page is there, show the background of the window behind it, which has the right theme.
-        getBridge().getWebView().setBackgroundColor(Color.TRANSPARENT);
+        // Without a working WebView there is no bridge, and Capacitor shows a message instead.
+        if (getBridge() != null) getBridge().getWebView().setBackgroundColor(Color.TRANSPARENT);
     }
 }

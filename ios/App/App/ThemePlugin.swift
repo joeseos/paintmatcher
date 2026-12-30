@@ -20,10 +20,10 @@ class ThemePlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     static func apply(to window: UIWindow?) {
-        switch UserDefaults.standard.string(forKey: "theme") {
-        case "light": window?.overrideUserInterfaceStyle = .light
-        case "dark": window?.overrideUserInterfaceStyle = .dark
-        default: window?.overrideUserInterfaceStyle = .unspecified
+        window?.overrideUserInterfaceStyle = switch UserDefaults.standard.string(forKey: "theme") {
+        case "light": .light
+        case "dark": .dark
+        default: .unspecified
         }
     }
 }

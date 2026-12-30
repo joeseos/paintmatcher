@@ -51,7 +51,7 @@ The gear in the header opens the settings page. There, visitors choose which bra
 
 ## Collections, recipes and sync
 
-Visitors can mark paints as owned or put them on a wish list. They can also write painting recipes: the steps for a miniature, such as the skin or the armour, each with the paints and mixes used in order, notes and photos.
+Visitors can mark paints as owned, with how many bottles they have, or put them on a wish list. They can also write painting recipes: the steps for a miniature, such as the skin or the armour, each with the paints and mixes used in order, notes and photos.
 
 All of it is saved in their browser, and they can connect Google Drive or Dropbox to have it on all their devices. It is then kept in their own storage, in a folder for Paint Matcher, and the site keeps no copy:
 
@@ -73,7 +73,7 @@ A recipe can be shared as a PDF. It is drawn in the browser by `src/lib/recipe-p
 
 ### Scanning barcodes
 
-On the collection page, visitors can scan the barcodes on their paints with the camera to mark them as owned. The barcodes are in `src/lib/barcodes.js`, which lists its source and the ranges that have none. The camera picture is read in the browser by [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) and never leaves the device.
+On the collection page, visitors can scan the barcodes on their paints with the camera to mark them as owned. Scanning a paint they own already offers to add another bottle. The barcodes are in `src/lib/barcodes.js`, which lists its source and the ranges that have none. The camera picture is read in the browser by [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) and never leaves the device.
 
 When a paint is renamed in `paint-data.js`, rename it in `barcodes.js` too. Otherwise its barcodes are no longer recognised.
 

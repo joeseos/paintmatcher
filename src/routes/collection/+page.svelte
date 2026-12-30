@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { page } from '$app/state';
   import ColorSwatch from '$lib/components/ColorSwatch.svelte';
+  import PaintCount from '$lib/components/PaintCount.svelte';
   import SaveButtons from '$lib/components/SaveButtons.svelte';
   import StorageWarning from '$lib/components/StorageWarning.svelte';
   import SyncNote from '$lib/components/SyncNote.svelte';
@@ -97,6 +98,7 @@
             <ColorSwatch hex={paint.hex} />
             <span class="name">{paint.name}</span>
           </a>
+          <PaintCount {paint} />
           <SaveButtons {paint} removable />
         </div>
       {/each}
@@ -273,9 +275,18 @@
   .name {
     font-size: 14px;
     font-weight: 500;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 640px) {
+    h2,
+    .row {
+      padding-inline: 14px;
+    }
+    .row {
+      gap: 8px;
+    }
   }
 
   .empty {

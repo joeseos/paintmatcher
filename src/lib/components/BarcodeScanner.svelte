@@ -3,8 +3,9 @@
   import { isApp } from '$lib/app.js';
   import { readBarcode } from '$lib/barcode-reader.js';
   import { collection } from '$lib/collection.svelte.js';
-  import { paintKey } from '$lib/paint.js';
+  import { MAX_AMOUNT, paintKey } from '$lib/paint.js';
   import ColorSwatch from './ColorSwatch.svelte';
+  import PaintCount from './PaintCount.svelte';
   import SaveButtons from './SaveButtons.svelte';
 
   /** @typedef {import('$lib/paint-data.js').Paint} Paint */
@@ -24,6 +25,8 @@
   let message = $state('Starting the camera...');
   let failed = $state(false);
   let unknownBarcode = $state(false);
+  /** The paint scanned last, if the visitor had it already. @type {Paint | null} */
+  let ownedAlready = $state(null);
   /** The paints scanned since the scanner was opened, latest first. @type {Paint[]} */
   let scanned = $state([]);
 
@@ -108,6 +111,7 @@
   /** @param {Paint | undefined} paint */
   function addPaint(paint) {
     unknownBarcode = !paint;
+    ownedAlready = null;
     // iPhones let no website vibrate, so the camera picture flashes too.
     navigator.vibrate?.(paint ? 50 : [50, 80, 50]);
     video.animate({ outlineColor: [paint ? '#4ade80' : '#facc15', 'transparent'] }, 800);
@@ -118,7 +122,8 @@
 
     const list = collection.listOf(paint);
     if (list === 'owned') {
-      message = `${paint.name} is already in your paints.`;
+      message = `You already have ${paint.name}.`;
+      if (collection.countOf(paint) < MAX_AMOUNT) ownedAlready = paint;
     } else {
       collection.set(paint, 'owned');
       message = list === 'wishlist'
@@ -127,6 +132,14 @@
     }
     const key = paintKey(paint);
     scanned = [paint, ...scanned.filter((other) => paintKey(other) !== key)];
+  }
+
+  function addAnother() {
+    const paint = ownedAlready;
+    ownedAlready = null;
+    const count = collection.countOf(paint) + 1;
+    collection.set(paint, 'owned', count);
+    message = `You now have ${count} of ${paint.name}.`;
   }
 
   /** @param {unknown} e */
@@ -151,10 +164,16 @@
     <video bind:this={video} playsinline muted></video>
   {/if}
 
-  <p class="message" role="status">
-    {message}
-    {#if unknownBarcode}<a href="/">Search for the paint by name</a> instead.{/if}
-  </p>
+  <div class="message">
+    <p role="status">
+      {message}
+      {#if unknownBarcode}<a href="/">Search for the paint by name</a> instead.{/if}
+      {#if ownedAlready}Is this another bottle?{/if}
+    </p>
+    {#if ownedAlready}
+      <button class="button" onclick={addAnother}>Add another</button>
+    {/if}
+  </div>
 
   <ul>
     {#each scanned as paint (paintKey(paint))}
@@ -164,6 +183,7 @@
           <span class="name">{paint.name}</span>
           <span class="range">{paint.range}</span>
         </span>
+        <PaintCount {paint} />
         <SaveButtons {paint} />
       </li>
     {/each}
@@ -223,7 +243,13 @@
   }
 
   .message {
-    padding: 14px 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    /* As high as with the button, so that the list stays in place. */
+    min-height: 64px;
+    padding: 10px 4px;
     font-size: 14px;
   }
   .message a {

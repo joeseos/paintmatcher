@@ -7,6 +7,7 @@ import { kindLabel } from './color-utils.js';
 const RANGE_ALIASES = {
   'AK 3rd Gen': 'AK Third Gen',
   'Pro Acryl': 'Monument Pro Acryl',
+  'Revell Email Color': 'Revell Enamel',
   'Warhammer Colour': 'New Citadel',
   'Warhammer Colour Spray': 'Citadel Spray',
 };
@@ -20,7 +21,8 @@ const searchText = (paint) =>
 
 /**
  * The first paints whose range, name, type and finish contain every word of the search. Those
- * that contain the words together, as they were typed, come first.
+ * with one of the words as their product code come first, so that "Humbrol 60" finds number 60
+ * before 160. Next are those that contain the words together, as they were typed.
  * @param {Paint[]} paints
  * @param {string} query
  * @param {number} [limit]
@@ -29,14 +31,17 @@ export function searchPaints(paints, query, limit = 8) {
   const phrase = normalizeSearch(query);
   if (phrase.length < 2) return [];
   const words = phrase.split(/\s+/);
+  const byCode = [];
   const together = [];
   const apart = [];
   for (const paint of paints) {
     const text = searchText(paint);
-    if (text.includes(phrase)) together.push(paint);
-    else if (words.every((word) => text.includes(word))) apart.push(paint);
+    if (!words.every((word) => text.includes(word))) continue;
+    if (words.some((word) => text.includes(`(${word})`))) byCode.push(paint);
+    else if (text.includes(phrase)) together.push(paint);
+    else apart.push(paint);
   }
-  return [...together, ...apart].slice(0, limit);
+  return [...byCode, ...together, ...apart].slice(0, limit);
 }
 
 /** @type {Promise<Paint[]> | null} */

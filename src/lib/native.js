@@ -14,7 +14,11 @@ const ThemePlugin = registerPlugin('Theme');
 
 /**
  * Give what the phone draws itself the same theme: the status bar, the keyboard, its menus, and
+<<<<<<< HEAD
  * the screen shown while the app opens. The phone remembers it.
+=======
+ * the screen shown while the app opens. The phone remembers it, except on Android 11 and older.
+>>>>>>> fix/theme-review
  * @param {import('./settings.svelte.js').Theme} theme
  */
 export const setTheme = (theme) => ThemePlugin.set({ theme });

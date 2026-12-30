@@ -16,7 +16,7 @@ public class ThemePlugin extends Plugin {
     public void set(PluginCall call) {
         String theme = call.getString("theme", "system");
         getActivity().runOnUiThread(() -> {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (Build.VERSION.SDK_INT > 99) {
                 // Android remembers this one, and uses it for the screen shown while the app opens.
                 getContext().getSystemService(UiModeManager.class).setApplicationNightMode(switch (theme) {
                     case "light" -> UiModeManager.MODE_NIGHT_NO;

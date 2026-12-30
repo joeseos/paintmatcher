@@ -9,13 +9,16 @@
  * Removing a paint keeps the entry with `list: null`. Without that marker, a second
  * device that still has the paint would bring it back on the next sync.
  *
+ * An owned paint can have a `count`, for someone with several bottles of it. It is only there
+ * when it is more than 1.
+ *
  * @typedef {import('./paint-data.js').Paint} Paint
  * @typedef {'owned' | 'wishlist'} ListName
- * @typedef {Paint & { list: ListName | null, updatedAt: number }} Entry
+ * @typedef {Paint & { list: ListName | null, updatedAt: number, count?: number }} Entry
  * @typedef {Record<string, Entry>} Entries
  */
 import { changeTime, mergeLatest } from './merge.js';
-import { copyPaint, isHex, paintKey } from './paint.js';
+import { cleanAmount, copyPaint, isHex, paintKey } from './paint.js';
 
 const FILE_VERSION = 1;
 
@@ -36,6 +39,23 @@ function isEntry(value) {
 }
 
 /**
+ * @param {Paint} paint
+ * @param {ListName | null} list
+ * @param {number} updatedAt
+ * @param {unknown} count
+ * @returns {Entry}
+ */
+function createEntry(paint, list, updatedAt, count) {
+  const amount = list === 'owned' ? cleanAmount(count) : 1;
+  return { ...copyPaint(paint), list, updatedAt, ...(amount > 1 && { count: amount }) };
+}
+
+/** How many bottles the visitor has. @param {Entry | undefined} entry */
+export function countOf(entry) {
+  return entry?.list === 'owned' ? (entry.count ?? 1) : 0;
+}
+
+/**
  * Read a saved collection. Entries that make no sense are skipped, but a file that is
  * not a collection at all throws, so that the caller never overwrites it by mistake.
  * @param {string} text
@@ -50,7 +70,7 @@ export function parseCollection(text) {
   const entries = {};
   for (const item of data.paints) {
     if (!isEntry(item)) continue;
-    const entry = { ...copyPaint(item), list: item.list, updatedAt: item.updatedAt };
+    const entry = createEntry(item, item.list, item.updatedAt, item.count);
     const key = paintKey(entry);
     // A paint can be there twice, from before and after its range was renamed.
     if (!entries[key] || entry.updatedAt > entries[key].updatedAt) entries[key] = entry;
@@ -69,12 +89,15 @@ export function serializeCollection(entries) {
 
 /**
  * Merge two copies of a collection. For each paint, the latest change wins.
+ *
+ * Versions of the apps from before the count drop it, but keep the time of the change. The
+ * higher count therefore wins when the times are the same.
  * @param {Entries} a
  * @param {Entries} b
  * @returns {Entries}
  */
 export function mergeCollections(a, b) {
-  return mergeLatest(a, b, (entry) => String(entry.list));
+  return mergeLatest(a, b, (entry) => `${entry.list} ${String(countOf(entry)).padStart(2, '0')}`);
 }
 
 /**
@@ -83,12 +106,13 @@ export function mergeCollections(a, b) {
  * @param {Paint} paint
  * @param {ListName | null} list
  * @param {number} now
+ * @param {number} [count] How many bottles, on the list of owned paints.
  * @returns {Entries}
  */
-export function withPaint(entries, paint, list, now) {
+export function withPaint(entries, paint, list, now, count) {
   const key = paintKey(paint);
   const updatedAt = changeTime(entries[key], now);
-  return { ...entries, [key]: { ...copyPaint(paint), list, updatedAt } };
+  return { ...entries, [key]: createEntry(paint, list, updatedAt, count) };
 }
 
 /**

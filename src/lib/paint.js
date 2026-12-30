@@ -3,6 +3,15 @@ import { FINISH_LABELS, TYPE_LABELS } from './color-utils.js';
 
 /** @typedef {import('./paint-data.js').Paint} Paint */
 
+/** The most parts of a paint in a mix, and the most bottles of a paint in the collection. */
+export const MAX_AMOUNT = 99;
+
+/** A whole number from 1 to MAX_AMOUNT, whatever was saved. @param {unknown} value */
+export function cleanAmount(value) {
+  const amount = Math.round(Number(value));
+  return amount >= 1 ? Math.min(amount, MAX_AMOUNT) : 1;
+}
+
 /** A paint is known by its range and name. @param {{ range: string, name: string }} paint */
 export function paintKey(paint) {
   return `${paint.range}|${paint.name}`;

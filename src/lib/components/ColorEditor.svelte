@@ -3,7 +3,8 @@
   import MoveButtons from '$lib/components/MoveButtons.svelte';
   import PaintPicker from '$lib/components/PaintPicker.svelte';
   import XIcon from '$lib/components/XIcon.svelte';
-  import { colorHex, MAX_PARTS } from '$lib/recipe-data.js';
+  import { MAX_AMOUNT } from '$lib/paint.js';
+  import { colorHex } from '$lib/recipe-data.js';
 
   /**
    * `index` is the place of this color among the `count` colors of its step.
@@ -36,7 +37,7 @@
   /** @param {number} paintIndex @param {number} change */
   function changeParts(paintIndex, change) {
     const paint = color.paints[paintIndex];
-    paint.parts = Math.min(MAX_PARTS, Math.max(1, paint.parts + change));
+    paint.parts = Math.min(MAX_AMOUNT, Math.max(1, paint.parts + change));
   }
 </script>
 
@@ -64,7 +65,7 @@
         <span class="parts" role="group" aria-label="Parts of {paint.name}">
           <button onclick={() => changeParts(paintIndex, -1)} disabled={paint.parts <= 1} aria-label="Fewer parts">−</button>
           <span aria-live="polite">{paint.parts} <span class="muted">{paint.parts === 1 ? 'part' : 'parts'}</span></span>
-          <button onclick={() => changeParts(paintIndex, 1)} disabled={paint.parts >= MAX_PARTS} aria-label="More parts">+</button>
+          <button onclick={() => changeParts(paintIndex, 1)} disabled={paint.parts >= MAX_AMOUNT} aria-label="More parts">+</button>
         </span>
       {/if}
       <button class="remove" onclick={() => removePaint(paintIndex)} aria-label="Remove {paint.name}" title="Remove">

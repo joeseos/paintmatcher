@@ -27,10 +27,9 @@
  */
 import { mixHex } from './color-utils.js';
 import { changeTime, mergeLatest } from './merge.js';
-import { copyPaint, isHex, paintKey } from './paint.js';
+import { cleanAmount, copyPaint, isHex, paintKey } from './paint.js';
 
 const FILE_VERSION = 1;
-export const MAX_PARTS = 99;
 
 /** Ids end up in file names, so nothing else is let through. @param {unknown} value */
 const isId = (value) => typeof value === 'string' && /^[0-9a-z-]{1,64}$/i.test(value);
@@ -53,11 +52,6 @@ const list = (value) =>
 const text = (value) => (typeof value === 'string' ? value : '');
 /** @param {unknown} value @returns {string[]} */
 const photoIds = (value) => (Array.isArray(value) ? [...new Set(value.filter(isId))] : []);
-/** @param {unknown} value */
-const partCount = (value) => {
-  const parts = Math.round(Number(value));
-  return parts >= 1 ? Math.min(parts, MAX_PARTS) : 1;
-};
 
 /**
  * Lists on the page are keyed by id, so each one must be there and be unique.
@@ -102,7 +96,7 @@ export function cleanContent(data) {
                 range: text(paint.range),
                 hex: isHex(paint.hex) ? paint.hex : null
               }),
-              parts: partCount(paint.parts)
+              parts: cleanAmount(paint.parts)
             }))
         }))
         .filter((color) => color.paints.length > 0),

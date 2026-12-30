@@ -17,6 +17,7 @@ const RANGE_ALIASES = {
   'Vallejo Wash FX': 'Vallejo Model Wash',
   'Warhammer Colour': 'New Citadel',
   'Warhammer Colour Spray': 'Citadel Spray',
+  'Warhammer Contrast': 'New Citadel Colour',
 };
 
 /** Lowercase, and treat "colour" and "color" as the same word. @param {string} text */

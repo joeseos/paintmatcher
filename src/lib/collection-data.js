@@ -50,7 +50,10 @@ export function parseCollection(text) {
   const entries = {};
   for (const item of data.paints) {
     if (!isEntry(item)) continue;
-    entries[paintKey(item)] = { ...copyPaint(item), list: item.list, updatedAt: item.updatedAt };
+    const entry = { ...copyPaint(item), list: item.list, updatedAt: item.updatedAt };
+    const key = paintKey(entry);
+    // A paint can be there twice, from before and after its range was renamed.
+    if (!entries[key] || entry.updatedAt > entries[key].updatedAt) entries[key] = entry;
   }
   return entries;
 }

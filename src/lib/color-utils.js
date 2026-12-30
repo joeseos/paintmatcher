@@ -141,6 +141,7 @@ export const TYPE_LABELS = {
   glaze: 'Glaze',
   effect: 'Effect',
   texture: 'Texture',
+  pigment: 'Pigment',
   varnish: 'Varnish',
   primer: 'Primer',
 };
@@ -167,15 +168,17 @@ export function kindLabel(paint) {
 /**
  * Paints in the same group can stand in for each other. A metallic or fluorescent finish
  * matters more than the type, so those are groups of their own. Gloss does not split a type:
- * a gloss wash is still a fair match for a wash. Primers only match primers, because a spray can
- * does not replace a pot of paint, and they are split by finish in the same way.
+ * a gloss wash is still a fair match for a wash. Primers, textures and pigments only match their own
+ * type, because a spray can, a paste or a dry powder does not replace a pot of paint. They are split
+ * by finish in the same way.
  * @param {Paint} paint
  * @returns {string}
  */
 export function matchGroup(paint) {
   const special = paint.finish === 'metallic' || paint.finish === 'fluorescent';
-  if (paint.type === 'primer') return special ? `primer ${paint.finish}` : 'primer';
-  return special ? paint.finish : paint.type ?? 'opaque';
+  const type = paint.type ?? 'opaque';
+  if (!special) return type;
+  return ['primer', 'texture', 'pigment'].includes(type) ? `${type} ${paint.finish}` : paint.finish;
 }
 
 /**

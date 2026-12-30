@@ -39,7 +39,7 @@ The apps are the same site, packaged by [Capacitor](https://capacitorjs.com/). `
 - Dropbox opens in a browser on top of the app and returns through the address `db-<app key>://2/token`, which the apps claim in `AndroidManifest.xml` and `Info.plist`. Change it there too if the app key changes.
 - Google Drive is not offered, because Google blocks its sign-in for websites inside apps.
 - What the phone draws itself, such as the status bar, the keyboard and the screen shown while the app opens, gets the theme from the settings page through a small plugin, `ThemePlugin`, in both projects.
-- The Buy Me a Coffee button is left out, because Apple and Google want such payments to go through them.
+- The Buy Me a Coffee button and the footer link to it are left out, because Apple and Google want such payments to go through them.
 
 To run them, open `android` in Android Studio, or `ios/App/App.xcodeproj` in Xcode 27 on a Mac.
 

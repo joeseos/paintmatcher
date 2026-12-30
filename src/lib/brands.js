@@ -14,6 +14,7 @@ export const BRANDS = [
   'Humbrol',
   'INSTAR',
   'Kimera Kolors',
+  'Liquitex',
   'Old Citadel',
   'Privateer Press',
   'Pro Acryl',

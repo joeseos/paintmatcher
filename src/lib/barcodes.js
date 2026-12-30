@@ -11,7 +11,7 @@
  * get zeros in front. A paint can have several, for example one from before Citadel was renamed, one
  * per region or one per bottle size.
  *
- * Total: 5319 barcodes for 4435 paints. No barcodes were found for Coat D'arms, Foundry, INSTAR,
+ * Total: 5340 barcodes for 4456 paints. No barcodes were found for Coat D'arms, Foundry, INSTAR,
  * Kimera Kolors, Old Citadel, Rackham, Scale 75 Artist, Testors Model Master, Two Thin Coats Dark Arts
  * and Warcolours, nor for the older half of Privateer Press P3, its sprays and about a third of the
  * discontinued Army Painter range.
@@ -470,6 +470,26 @@ export const barcodes = {
     "Yellow (AK11044)": ["8435568302778"],
     "Zinc Chromate Yellow (AK11858)": ["8435568315228"]
   },
+  "AK Acrylic Wash": {
+    "Black Night (AK19303)": ["8435568354388"],
+    "Blue Moon (AK19307)": ["8435568354425"],
+    "Carmine Dawn (AK19308)": ["8435568354432"],
+    "Crimson Veil (AK19310)": ["8435568354456"],
+    "Dark Grey (AK19314)": ["8435568354494"],
+    "Dirtveil (AK19317)": ["8435568354524"],
+    "Green (AK19312)": ["8435568354470"],
+    "Hazel Brown (AK19306)": ["8435568354418"],
+    "Invocation Purple (AK19309)": ["8435568354449"],
+    "Light Rust (AK19316)": ["8435568354517"],
+    "Obsidian Holt (AK19302)": ["8435568354371"],
+    "Pure Grime (AK19304)": ["8435568354395"],
+    "Putrid Green (AK19311)": ["8435568354463"],
+    "Rotwood Brown (AK19301)": ["8435568354364"],
+    "Sepia Filth (AK19305)": ["8435568354401"],
+    "Standard Rust (AK19315)": ["8435568354500"],
+    "Verdigris (AK19313)": ["8435568354487"],
+    "Woodgrain (AK19318)": ["8435568354531"]
+  },
   "AK Glow Precision Fluor": {
     "Green (AK12114)": ["8435568356474"],
     "Light Orange (AK12112)": ["8435568356450"],
@@ -670,6 +690,7 @@ export const barcodes = {
     "Dark Umber Pin Wash (AK325)": ["8435568337534"],
     "Dark Wash For Wood Deck (AK301)": ["8436535573016"],
     "Dark Yellow Wash (AK300)": ["8436535573009"],
+    "Decay Deposits For Abandoned Vehicles (AK675)": ["8436535576758"],
     "Dust Effects (AK015)": ["8436535570152"],
     "Earth Effects (AK017)": ["8436535570176"],
     "Engine Grime (AK082)": ["8436535570824"],
@@ -692,6 +713,7 @@ export const barcodes = {
     "Light Rust Deposits (AK4111)": ["8436535575348"],
     "Light Rust Wash (AK046)": ["8436535570466"],
     "Medium Rust Deposits (AK4112)": ["8436535575355"],
+    "Moss Deposit (AK676)": ["8436535576765"],
     "Neutral Grey Filter (AK4161)": ["8436535575843"],
     "Neutral Grey Wash (AK677)": ["8436535576772"],
     "OIF & OEF US Vehicles Streaking Effects (AK123)": ["8436535571234"],
@@ -705,6 +727,7 @@ export const barcodes = {
     "Raw Umber Greenish Precision Panel Liner (AK12107)": ["8435568348790"],
     "Rust Streaks (AK013)": ["8436535570138"],
     "Salt Streaks For Ships (AK306)": ["8436535573061"],
+    "Sand Yellow Deposit (AK4061)": ["8436535575119"],
     "Sepia Precision Panel Liner (AK12103)": ["8435568348752"],
     "Shafts And Bearings Grease (AK2032)": ["8436535520324", "8436535578288"],
     "Slimy Grime Dark (AK026)": ["8436535570268"],

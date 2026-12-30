@@ -43,6 +43,9 @@
  *     French Dragoon Green (70)
  *   - Pigments and textures are mostly read from the makers' photos of the product, so the light in
  *     the photo plays a part
+ *   - Three AK deposits are estimates, because no value was found. Sand Yellow (AK4061) uses AK's Sand
+ *     Yellow primer, Moss (AK676) uses Green Stuff World's Moss Patina, and Decay (AK675) follows a
+ *     shop's description, "pale grey-beige".
  *
  * "Warhammer Colour" is the current Citadel range, renamed by Games Workshop in March 2026.
  * "Old Citadel" is the range it replaced in 2012.
@@ -79,7 +82,7 @@
  *   - single products that read as another color, such as AK Raider Earth (AK1204, blue)
  *     and the AK Liquid Pigments Concrete, Dry Mud and Dark Mud
  *
- * Total: 6057 paints across 82 ranges
+ * Total: 6078 paints across 83 ranges
  *
  * @typedef {'opaque' | 'wash' | 'contrast' | 'ink' | 'glaze' | 'effect' | 'texture' | 'pigment' | 'varnish' | 'primer'} PaintType
  * @typedef {'standard' | 'metallic' | 'fluorescent' | 'gloss'} PaintFinish
@@ -578,6 +581,24 @@ export const paintData = [
   { range: "AK 3rd Gen", name: "WWI German Red Brown (AK11805)", hex: "673512" },
   { range: "AK 3rd Gen", name: "Yellow (AK11044)", hex: "FAB711" },
   { range: "AK 3rd Gen", name: "Zinc Chromate Yellow (AK11858)", hex: "E2D000" },
+  { range: "AK Acrylic Wash", name: "Black Night (AK19303)", hex: "101010", type: "wash" },
+  { range: "AK Acrylic Wash", name: "Blue Moon (AK19307)", hex: "4B6270", type: "wash" },
+  { range: "AK Acrylic Wash", name: "Carmine Dawn (AK19308)", hex: "DF3148", type: "wash" },
+  { range: "AK Acrylic Wash", name: "Crimson Veil (AK19310)", hex: "C06274", type: "wash" },
+  { range: "AK Acrylic Wash", name: "Dark Grey (AK19314)", hex: "4C4C4C", type: "wash" },
+  { range: "AK Acrylic Wash", name: "Dirtveil (AK19317)", hex: "D6D6CA", type: "wash" },
+  { range: "AK Acrylic Wash", name: "Green (AK19312)", hex: "6F7E2D", type: "wash" },
+  { range: "AK Acrylic Wash", name: "Hazel Brown (AK19306)", hex: "BA6E3D", type: "wash" },
+  { range: "AK Acrylic Wash", name: "Invocation Purple (AK19309)", hex: "3B2D68", type: "wash" },
+  { range: "AK Acrylic Wash", name: "Light Rust (AK19316)", hex: "D56E11", type: "wash" },
+  { range: "AK Acrylic Wash", name: "Obsidian Holt (AK19302)", hex: "44413C", type: "wash" },
+  { range: "AK Acrylic Wash", name: "Pure Grime (AK19304)", hex: "7A5F4C", type: "wash" },
+  { range: "AK Acrylic Wash", name: "Putrid Green (AK19311)", hex: "038561", type: "wash" },
+  { range: "AK Acrylic Wash", name: "Rotwood Brown (AK19301)", hex: "4A3524", type: "wash" },
+  { range: "AK Acrylic Wash", name: "Sepia Filth (AK19305)", hex: "84573A", type: "wash" },
+  { range: "AK Acrylic Wash", name: "Standard Rust (AK19315)", hex: "B04018", type: "wash" },
+  { range: "AK Acrylic Wash", name: "Verdigris (AK19313)", hex: "93CDB7", type: "wash" },
+  { range: "AK Acrylic Wash", name: "Woodgrain (AK19318)", hex: "66312B", type: "wash" },
   { range: "AK Glow Precision Fluor", name: "Green (AK12114)", hex: "51AE31", type: "effect", finish: "fluorescent" },
   { range: "AK Glow Precision Fluor", name: "Light Orange (AK12112)", hex: "F59E00", type: "effect", finish: "fluorescent" },
   { range: "AK Glow Precision Fluor", name: "Orange (AK12113)", hex: "EA5D0A", type: "effect", finish: "fluorescent" },
@@ -764,6 +785,7 @@ export const paintData = [
   { range: "AK Weathering", name: "Dark Umber Pin Wash (AK325)", hex: "3E2B2F", type: "wash" },
   { range: "AK Weathering", name: "Dark Wash For Wood Deck (AK301)", hex: "3C312E", type: "wash" },
   { range: "AK Weathering", name: "Dark Yellow Wash (AK300)", hex: "403516", type: "wash" },
+  { range: "AK Weathering", name: "Decay Deposits For Abandoned Vehicles (AK675)", hex: "BDB5A2", type: "effect" },
   { range: "AK Weathering", name: "Dust Effects (AK015)", hex: "DBD3C5", type: "effect" },
   { range: "AK Weathering", name: "Earth Effects (AK017)", hex: "4E310F", type: "effect" },
   { range: "AK Weathering", name: "Engine Grime (AK082)", hex: "222219", type: "effect" },
@@ -786,6 +808,7 @@ export const paintData = [
   { range: "AK Weathering", name: "Light Rust Deposits (AK4111)", hex: "E45E20", type: "effect" },
   { range: "AK Weathering", name: "Light Rust Wash (AK046)", hex: "94492E", type: "wash" },
   { range: "AK Weathering", name: "Medium Rust Deposits (AK4112)", hex: "DF7828", type: "effect" },
+  { range: "AK Weathering", name: "Moss Deposit (AK676)", hex: "485425", type: "effect" },
   { range: "AK Weathering", name: "Neutral Grey Filter (AK4161)", hex: "7D7D7D", type: "wash" },
   { range: "AK Weathering", name: "Neutral Grey Wash (AK677)", hex: "8B8B8B", type: "wash" },
   { range: "AK Weathering", name: "OIF & OEF US Vehicles Streaking Effects (AK123)", hex: "433D2A", type: "effect" },
@@ -799,6 +822,7 @@ export const paintData = [
   { range: "AK Weathering", name: "Raw Umber Greenish Precision Panel Liner (AK12107)", hex: "4A3E30", type: "wash" },
   { range: "AK Weathering", name: "Rust Streaks (AK013)", hex: "593B32", type: "effect" },
   { range: "AK Weathering", name: "Salt Streaks For Ships (AK306)", hex: "C7C7C7", type: "effect" },
+  { range: "AK Weathering", name: "Sand Yellow Deposit (AK4061)", hex: "D4B978", type: "effect" },
   { range: "AK Weathering", name: "Sepia Precision Panel Liner (AK12103)", hex: "463E3B", type: "wash" },
   { range: "AK Weathering", name: "Shafts And Bearings Grease (AK2032)", hex: "48433B", type: "effect" },
   { range: "AK Weathering", name: "Slimy Grime Dark (AK026)", hex: "475040", type: "effect" },

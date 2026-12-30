@@ -13,7 +13,8 @@
  *     (MIT, see THIRD_PARTY_NOTICES.md), which adds the makers' charts to the tables above
  *     https://github.com/WarHub/warhub-catalog
  *   - Enamels, pigments, enamel washes and weathering effects, from Humbrol, Revell, Secret Weapon,
- *     Tamiya and Testors too, Vallejo True Metallic Metal and Liquitex Acrylic Ink: WarHub catalog
+ *     Tamiya and Testors too, Vallejo Metal Color and True Metallic Metal,
+ *     and Liquitex Acrylic Ink: WarHub catalog
  *   - AK Brown Earth, Decay, Light Dust, Light Rust, Moss and Sand Yellow Deposits: AK's own product
  *     photos. Light Rust is the printed swatch, the others are the paint seen through the jar.
  *   - Warhammer Tone Pro: swatches sampled from Games Workshop's published range charts
@@ -29,6 +30,8 @@
  *     Hammered Copper and Tinny Tin have no Game Air match and keep their earlier values
  *   - Vallejo Model Color blues 70.899, 70.925, 70.930 and 70.965 (source reads as purple)
  *     and Old Gold 70.878 (source reads as dark brown)
+ *   - Vallejo Metal Color Copper, Gold, Burnt Iron and Exhaust Manifold (source is greyish) use the
+ *     values from Scalemates, https://www.scalemates.com/colors/vallejo-metal-color--808
  *   - P3 Brass Balls and Solid Gold (source is near-white), Warplock Bronze (source is orange)
  *   - AK 3rd Gen Astral Beryllium and Metallic Green (source is greyish), from AK's own chart
  *   - Warcolours glazes and one-coat paints use the values that Warcolours gives in its shop
@@ -81,7 +84,7 @@
  *   - single products that read as another color, such as AK Raider Earth (AK1204, blue)
  *     and the AK Liquid Pigments Concrete, Dry Mud and Dark Mud
  *
- * Total: 6083 paints across 84 ranges
+ * Total: 6100 paints across 85 ranges
  *
  * @typedef {'opaque' | 'wash' | 'contrast' | 'ink' | 'glaze' | 'effect' | 'texture' | 'pigment' | 'varnish' | 'primer'} PaintType
  * @typedef {'standard' | 'metallic' | 'fluorescent' | 'gloss'} PaintFinish
@@ -5000,6 +5003,23 @@ export const paintData = [
   { range: "Vallejo Hobby Paint Spray", name: "US Olive Drab (28.005)", hex: "635C4C", type: "primer" },
   { range: "Vallejo Hobby Paint Spray", name: "White (28.010)", hex: "FFFFFF", type: "primer" },
   { range: "Vallejo Hobby Paint Spray", name: "Wolf Grey (28.020)", hex: "B0C0D0", type: "primer" },
+  { range: "Vallejo Metal Color", name: "Aluminium (77.701)", hex: "AEAEAE", finish: "metallic" },
+  { range: "Vallejo Metal Color", name: "Burnt Iron (77.721)", hex: "474141", finish: "metallic" },
+  { range: "Vallejo Metal Color", name: "Chrome (77.707)", hex: "AFAFAF", finish: "metallic" },
+  { range: "Vallejo Metal Color", name: "Copper (77.710)", hex: "74513E", finish: "metallic" },
+  { range: "Vallejo Metal Color", name: "Dark Aluminium (77.703)", hex: "949496", finish: "metallic" },
+  { range: "Vallejo Metal Color", name: "Dull Aluminium (77.717)", hex: "BBBBBB", finish: "metallic" },
+  { range: "Vallejo Metal Color", name: "Duraluminium (77.702)", hex: "A4A4A4", finish: "metallic" },
+  { range: "Vallejo Metal Color", name: "Exhaust Manifold (77.723)", hex: "49443E", finish: "metallic" },
+  { range: "Vallejo Metal Color", name: "Gold (77.725)", hex: "8F7341", finish: "metallic" },
+  { range: "Vallejo Metal Color", name: "Gunmetal Grey (77.720)", hex: "737373", finish: "metallic" },
+  { range: "Vallejo Metal Color", name: "Jet Exhaust (77.713)", hex: "797979", finish: "metallic" },
+  { range: "Vallejo Metal Color", name: "Magnesium (77.711)", hex: "858585", finish: "metallic" },
+  { range: "Vallejo Metal Color", name: "Pale Burnt Metal (77.704)", hex: "A9A9A9", finish: "metallic" },
+  { range: "Vallejo Metal Color", name: "Semi Matt Aluminium (77.716)", hex: "C0C1C3", finish: "metallic" },
+  { range: "Vallejo Metal Color", name: "Silver (77.724)", hex: "A0A0A0", finish: "metallic" },
+  { range: "Vallejo Metal Color", name: "Steel (77.712)", hex: "757573", finish: "metallic" },
+  { range: "Vallejo Metal Color", name: "White Aluminium (77.706)", hex: "BAB9BE", finish: "metallic" },
   { range: "Vallejo Model Color", name: "Amaranth Red (70.829)", hex: "D14E30" },
   { range: "Vallejo Model Color", name: "Andrea Blue (70.841)", hex: "0270AF" },
   { range: "Vallejo Model Color", name: "Azure (70.902)", hex: "5B6B9E" },

@@ -11,7 +11,7 @@
  * get zeros in front. A paint can have several, for example one from before Citadel was renamed, one
  * per region or one per bottle size.
  *
- * Total: 5345 barcodes for 4461 paints. No barcodes were found for Coat D'arms, Foundry, INSTAR,
+ * Total: 5362 barcodes for 4478 paints. No barcodes were found for Coat D'arms, Foundry, INSTAR,
  * Kimera Kolors, Old Citadel, Rackham, Scale 75 Artist, Testors Model Master, Two Thin Coats Dark Arts
  * and Warcolours, nor for the older half of Privateer Press P3, its sprays and about a third of the
  * discontinued Army Painter range.
@@ -3693,6 +3693,25 @@ export const barcodes = {
     "US Olive Drab (28.005)": ["8429551280051"],
     "White (28.010)": ["8429551280105"],
     "Wolf Grey (28.020)": ["8429551280204"]
+  },
+  "Vallejo Metal Color": {
+    "Aluminium (77.701)": ["8429551777018"],
+    "Burnt Iron (77.721)": ["8429551777216"],
+    "Chrome (77.707)": ["8429551777070"],
+    "Copper (77.710)": ["8429551777100"],
+    "Dark Aluminium (77.703)": ["8429551777032"],
+    "Dull Aluminium (77.717)": ["8429551777179"],
+    "Duraluminium (77.702)": ["8429551777025"],
+    "Exhaust Manifold (77.723)": ["8429551777230"],
+    "Gold (77.725)": ["8429551777254"],
+    "Gunmetal Grey (77.720)": ["8429551777209"],
+    "Jet Exhaust (77.713)": ["8429551777131"],
+    "Magnesium (77.711)": ["8429551777117"],
+    "Pale Burnt Metal (77.704)": ["8429551777049"],
+    "Semi Matt Aluminium (77.716)": ["8429551777162"],
+    "Silver (77.724)": ["8429551777247"],
+    "Steel (77.712)": ["8429551777124"],
+    "White Aluminium (77.706)": ["8429551777063"]
   },
   "Vallejo Model Color": {
     "Amaranth Red (70.829)": ["8429551708296"],

@@ -79,7 +79,7 @@
  *   - single products that read as another color, such as AK Raider Earth (AK1204, blue)
  *     and the AK Liquid Pigments Concrete, Dry Mud and Dark Mud
  *
- * Total: 6078 paints across 83 ranges
+ * Total: 6083 paints across 83 ranges
  *
  * @typedef {'opaque' | 'wash' | 'contrast' | 'ink' | 'glaze' | 'effect' | 'texture' | 'pigment' | 'varnish' | 'primer'} PaintType
  * @typedef {'standard' | 'metallic' | 'fluorescent' | 'gloss'} PaintFinish
@@ -5731,9 +5731,12 @@ export const paintData = [
   { range: "Warhammer Colour", name: "Astorath Red", hex: "A9311E" },
   { range: "Warhammer Colour", name: "Astrogranite", hex: "767675", type: "texture" },
   { range: "Warhammer Colour", name: "Astrogranite Debris", hex: "9D9D9D", type: "texture" },
+  { range: "Warhammer Colour", name: "Asurmen Blue", hex: "1975A4", type: "contrast" },
   { range: "Warhammer Colour", name: "Athonian Camoshade", hex: "8B8B66", type: "wash" },
   { range: "Warhammer Colour", name: "Auric Armour Gold", hex: "FFC451", finish: "metallic" },
   { range: "Warhammer Colour", name: "Averland Sunset", hex: "FBB81C" },
+  { range: "Warhammer Colour", name: "Baal Red", hex: "AD2E39", type: "contrast" },
+  { range: "Warhammer Colour", name: "Bad Moon Yellow", hex: "C3B21A", type: "contrast" },
   { range: "Warhammer Colour", name: "Baharroth Blue", hex: "54BDCA" },
   { range: "Warhammer Colour", name: "Balor Brown", hex: "875408" },
   { range: "Warhammer Colour", name: "Balthasar Gold", hex: "A77353", finish: "metallic" },
@@ -5828,7 +5831,7 @@ export const paintData = [
   { range: "Warhammer Colour", name: "Hashut Copper", hex: "BA885F", finish: "metallic" },
   { range: "Warhammer Colour", name: "Hellion Green", hex: "7FC1A5" },
   { range: "Warhammer Colour", name: "Hexos Palesun", hex: "FFF55A" },
-  { range: "Warhammer Colour", name: "Hexwraith Flame", hex: "29A236", type: "effect" },
+  { range: "Warhammer Colour", name: "Hexwraith Flame", hex: "26944D", type: "contrast" },
   { range: "Warhammer Colour", name: "Hobgrot Hide", hex: "9C823B" },
   { range: "Warhammer Colour", name: "Hoeth Blue", hex: "4C78AF" },
   { range: "Warhammer Colour", name: "Imperial Fist", hex: "BD9C44", type: "contrast" },
@@ -5838,6 +5841,7 @@ export const paintData = [
   { range: "Warhammer Colour", name: "Iron Hands Steel", hex: "B2A79F", finish: "metallic" },
   { range: "Warhammer Colour", name: "Iron Warriors", hex: "706E6B", finish: "metallic" },
   { range: "Warhammer Colour", name: "Ironbreaker", hex: "899092", finish: "metallic" },
+  { range: "Warhammer Colour", name: "Ironjawz Yellow", hex: "C2A24F", type: "contrast" },
   { range: "Warhammer Colour", name: "Iyanden Yellow", hex: "DB7F0C", type: "contrast" },
   { range: "Warhammer Colour", name: "Jokaero Orange", hex: "ED3814" },
   { range: "Warhammer Colour", name: "Kabalite Green", hex: "008962" },
@@ -5855,6 +5859,7 @@ export const paintData = [
   { range: "Warhammer Colour", name: "Lamenters Yellow", hex: "FFF56B", type: "glaze" },
   { range: "Warhammer Colour", name: "Leadbelcher", hex: "969696", finish: "metallic" },
   { range: "Warhammer Colour", name: "Leviadon Blue", hex: "000A13", type: "contrast" },
+  { range: "Warhammer Colour", name: "Leviathan Purple", hex: "1F1F5B", type: "contrast" },
   { range: "Warhammer Colour", name: "Liberator Gold", hex: "E1BA7F", finish: "metallic" },
   { range: "Warhammer Colour", name: "Longbeard Grey", hex: "DBDCC6" },
   { range: "Warhammer Colour", name: "Loren Forest", hex: "486C25" },
@@ -5883,7 +5888,7 @@ export const paintData = [
   { range: "Warhammer Colour", name: "Necron Compound", hex: "DADDDF", finish: "metallic" },
   { range: "Warhammer Colour", name: "Niblet Green", hex: "378C35" },
   { range: "Warhammer Colour", name: "Night Lords Blue", hex: "002B5C" },
-  { range: "Warhammer Colour", name: "Nighthaunt Gloom", hex: "3A686E", type: "effect" },
+  { range: "Warhammer Colour", name: "Nighthaunt Gloom", hex: "48777D", type: "contrast" },
   { range: "Warhammer Colour", name: "Nihilakh Oxide", hex: "66B39A", type: "effect" },
   { range: "Warhammer Colour", name: "Nocturne Green", hex: "162A29" },
   { range: "Warhammer Colour", name: "Nuln Oil", hex: "000000", type: "wash" },

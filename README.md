@@ -49,6 +49,8 @@ To run them, open `android` in Android Studio, or `ios/App/App.xcodeproj` in Xco
 
 The gear in the header opens the settings page. There, visitors choose which brands they get matches from (`src/lib/brands.js` lists them), and whether a paint is matched with its own brand. They also choose a light or dark theme, or follow the phone or computer. These choices stay on the device. The page also has the cloud storage connection, and explains how matching works.
 
+Visitors can fill in their name there too. It is shown on the recipe PDFs they share, and syncs like their paints and recipes.
+
 ## Collections, recipes and sync
 
 Visitors can mark paints as owned, with how many bottles they have, or put them on a wish list. They can also write painting recipes: the steps for a miniature, such as the skin or the armour, each with the paints and mixes used in order, notes and photos.
@@ -57,6 +59,7 @@ All of it is saved in their browser, and they can connect Google Drive or Dropbo
 
 - `paint-matcher-collection.json` holds the paints
 - `paint-matcher-recipes.json` holds the recipes
+- `paint-matcher-profile.json` holds the visitor's name
 - `photo-<id>.jpg` is a photo in a recipe, scaled down to at most 1600 pixels
 
 A saved paint is identified by its range and name, and carries its own copy of the hex value. If the catalog later renames or removes a paint, the saved one still shows and can still be matched, but it is not linked to the renamed paint. Paints in recipes work the same way.

@@ -1,8 +1,9 @@
 <script>
   import { collectionDocument } from '$lib/collection.svelte.js';
+  import { profileDocument } from '$lib/profile.svelte.js';
   import { recipesDocument } from '$lib/recipes.svelte.js';
 
-  const problem = $derived(collectionDocument.problem ?? recipesDocument.problem);
+  const problem = $derived(collectionDocument.problem ?? recipesDocument.problem ?? profileDocument.problem);
 </script>
 
 {#if problem}

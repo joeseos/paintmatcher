@@ -8,6 +8,7 @@ import {
 import { AuthError, ConflictError, cloudStores } from './cloud-files.js';
 import { collectionDocument } from './collection.svelte.js';
 import { photos } from './photos.svelte.js';
+import { profileDocument } from './profile.svelte.js';
 import { discardedPhotos, usedPhotos } from './recipe-data.js';
 import { recipesDocument } from './recipes.svelte.js';
 
@@ -60,6 +61,7 @@ async function syncOnce({ id, provider }, token) {
     return entries;
   }
 
+  await syncDocument(profileDocument);
   await syncDocument(collectionDocument);
   const recipes = await syncDocument(recipesDocument);
   await syncPhotos(cloud, token, recipes, () => checkConnected(id));
@@ -196,7 +198,7 @@ export const cloud = {
   start() {
     sync();
 
-    const stopListening = [collectionDocument, recipesDocument].map((document) => document.onChange(() => {
+    const stopListening = [profileDocument, collectionDocument, recipesDocument].map((document) => document.onChange(() => {
       if (!state.provider) return;
       // Not "synced" any more, and it will be syncing in a moment.
       if (state.status === 'synced') state.status = 'syncing';

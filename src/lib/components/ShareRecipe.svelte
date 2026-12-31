@@ -1,4 +1,5 @@
 <script>
+  import { profile } from '$lib/profile.svelte.js';
   import { recipePdf } from '$lib/recipe-pdf.js';
   import { hasShareMenu, shareFile } from '$lib/share-file.js';
 
@@ -20,7 +21,7 @@
     working = true;
     failed = false;
     try {
-      const file = waiting ?? (await recipePdf(recipe));
+      const file = waiting ?? (await recipePdf(recipe, profile.name));
       waiting = (await shareFile(file)) ? null : file;
     } catch (e) {
       console.error('Could not share the recipe:', e);

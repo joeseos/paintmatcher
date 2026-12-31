@@ -10,6 +10,7 @@
   import { install } from '$lib/install.svelte.js';
   import { photos } from '$lib/photos.svelte.js';
   import { usedPhotos } from '$lib/recipe-data.js';
+  import { profileDocument } from '$lib/profile.svelte.js';
   import { recipesDocument } from '$lib/recipes.svelte.js';
   import { settings } from '$lib/settings.svelte.js';
   import { cloud } from '$lib/sync.svelte.js';
@@ -18,7 +19,8 @@
 
   onMount(() => {
     const stops = [
-      settings.start(), install.start(), collectionDocument.start(), recipesDocument.start(), cloud.start()
+      settings.start(), install.start(), profileDocument.start(), collectionDocument.start(), recipesDocument.start(),
+      cloud.start()
     ];
     if (isApp) import('$lib/native.js').then(({ startApp }) => stops.push(startApp()));
     if (isInstalled()) navigator.serviceWorker?.register('/service-worker.js');

@@ -4,23 +4,24 @@
 
 <main>
   <h1>Privacy</h1>
-  <p class="updated">For paintmatcher.app and the Paint Matcher apps for Android and iOS. Last changed on 29 December 2026.</p>
+  <p class="updated">For paintmatcher.app and the Paint Matcher apps for Android and iOS. Last changed on 31 December 2026.</p>
 
   <p>
     Paint Matcher has no accounts, no ads and no tracking. What you save stays with you, and the
     maker of Paint Matcher cannot see it.
   </p>
 
-  <h2>Your paints, recipes and photos</h2>
+  <h2>Your paints, recipes, photos and name</h2>
   <p>
     They are saved on your own device: in the app, or in your browser if you use the website. To
     delete them, remove them in Paint Matcher, delete the app, or clear the website's data in your browser.
-    A PDF of a recipe is made on your device too, and only goes where you send it.
+    A PDF of a recipe is made on your device too, and only goes where you send it. It shows your name if you
+    filled one in on the settings page.
   </p>
 
   <h2>Cloud storage</h2>
   <p>
-    If you choose to connect Dropbox or Google Drive, your paints, recipes and photos are also copied to
+    If you choose to connect Dropbox or Google Drive, your paints, recipes, photos and name are also copied to
     your own storage there. They go straight from your device to Dropbox or Google, whose own privacy
     policies apply. Paint Matcher can only open the files that it made. The access is kept on your device,
     and you can end it with Disconnect on the settings page. The files stay in your storage until you delete them.

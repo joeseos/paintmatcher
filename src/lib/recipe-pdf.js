@@ -57,6 +57,7 @@ const STYLES = {
   brand: style(600, 13, '#ffffff'),
   brandLink: style(500, 10, '#a4a7b3'),
   title: { ...style(700, 30, '#ffffff'), height: 36 },
+  author: { ...style(500, 12, '#c3c5cf'), height: 24 },
   heading: style(650, 16, INK),
   strong: style(600, 11.5, INK),
   body: style(400, 11.5, INK),
@@ -396,8 +397,8 @@ function paginate(blocks, start) {
 /** Anything a phone or computer may not allow in the name of a file is left out. @param {string} name */
 const fileName = (name) => `${name.replace(/[^\p{L}\p{M}\p{N}()_-]+/gu, ' ').trim().slice(0, 80) || 'Recipe'}.pdf`;
 
-/** @param {Recipe} recipe @returns {Promise<File>} */
-export async function recipePdf(recipe) {
+/** @param {Recipe} recipe @param {string} author Can be empty. @returns {Promise<File>} */
+export async function recipePdf(recipe, author) {
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(PAGE.width * SCALE);
   canvas.height = Math.round(PAGE.height * SCALE);
@@ -408,7 +409,7 @@ export async function recipePdf(recipe) {
 
   const name = recipe.name.trim() || 'Untitled recipe';
   // The fonts are split by alphabet, and the browser only fetches the files that the text needs.
-  const text = JSON.stringify(recipe);
+  const text = JSON.stringify(recipe) + author;
   const [loaded, logo] = await Promise.all([
     loadPhotos(recipe),
     fetch('/web-app-manifest-192x192.png').then((response) => response.blob()).then((blob) => createImageBitmap(blob)),
@@ -417,6 +418,7 @@ export async function recipePdf(recipe) {
   ]);
 
   const titleLines = wrap(context, [{ text: name, style: STYLES.title }], WIDTH);
+  if (author.trim()) titleLines.push(...wrap(context, [{ text: `Recipe by ${author.trim()}`, style: STYLES.author }], WIDTH));
   const titleTop = 92;
   const headerHeight = titleTop + linesHeight(titleLines) + 22;
 

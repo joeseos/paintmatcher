@@ -4,6 +4,7 @@
   import InstallHint from '$lib/components/InstallHint.svelte';
   import Switch from '$lib/components/Switch.svelte';
   import SyncPanel from '$lib/components/SyncPanel.svelte';
+  import { profile } from '$lib/profile.svelte.js';
   import { settings } from '$lib/settings.svelte.js';
 
   /** @type {{ id: import('$lib/settings.svelte.js').Theme, label: string }[]} */
@@ -59,6 +60,14 @@
       {#each themes as { id, label } (id)}
         <button aria-pressed={settings.theme === id} onclick={() => (settings.theme = id)}>{label}</button>
       {/each}
+    </div>
+  </section>
+
+  <section>
+    <h2><label for="name">Your name</label></h2>
+    <div class="card">
+      <input id="name" type="text" bind:value={profile.name} autocomplete="nickname" maxlength="60" aria-describedby="name-hint" />
+      <p id="name-hint">Shown on the recipe PDFs you share. Leave it empty to share them without a name.</p>
     </div>
   </section>
 
@@ -193,6 +202,21 @@
   .themes button[aria-pressed='true'] {
     background: var(--bg-hover);
     color: var(--fg);
+  }
+
+  input {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--fg);
+    font: inherit;
+    /* Phones zoom in on a smaller field. */
+    font-size: 16px;
+  }
+  input:focus {
+    border-color: var(--fg-muted);
   }
 
   .button:disabled {

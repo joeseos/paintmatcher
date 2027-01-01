@@ -111,10 +111,10 @@
 
 <main>
   <h1 class="sr-only">Paint Matcher</h1>
-  <div class="sticky top-(--header-height) z-50 border-b border-base-300 bg-base-100">
-    <div class="relative mx-auto max-w-2xl px-4 py-2" onfocusout={handleFocusOut}>
-      <label class="input w-full bg-base-200 focus-within:input-primary">
-        <Icon name="search" size={16} />
+  <div class="sticky top-(--header-height) z-50 border-b border-base-300 bg-base-200">
+    <div class="relative mx-auto max-w-2xl px-4 py-3" onfocusout={handleFocusOut}>
+      <label class="input h-11 w-full gap-3 rounded-xl px-4 not-focus-within:border-base-300 [&>svg]:shrink-0 [&>svg]:text-muted">
+        <Icon name="search" size={18} />
         <input
           bind:this={inputRef}
           bind:value={query}
@@ -127,14 +127,14 @@
           spellcheck="false"
         />
         {#if query}
-          <button class="btn btn-ghost btn-circle btn-sm -mr-2" onclick={clearQuery} aria-label="Clear search">
+          <button class="btn btn-ghost btn-circle btn-sm -mr-2 text-muted" onclick={clearQuery} aria-label="Clear search">
             <Icon name="x" size={16} />
           </button>
         {/if}
       </label>
 
       {#if showSuggestions}
-        <div class="panel absolute inset-x-4 top-full overflow-hidden shadow-xl">
+        <div class="panel absolute inset-x-4 top-full -mt-1.5 overflow-hidden rounded-xl shadow-xl">
           {#each suggestions as paint (paintKey(paint))}
             <!-- Without preventDefault, pressing down takes focus from the field and closes the list before the click. -->
             <button

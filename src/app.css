@@ -158,6 +158,12 @@
   .textarea {
     font-size: 14px;
   }
+  .input:focus-within,
+  .textarea:focus {
+    border-color: color-mix(in oklab, var(--color-base-content) 50%, transparent);
+    outline: 3px solid color-mix(in oklab, var(--color-base-content) 8%, transparent);
+    outline-offset: 0;
+  }
   /* Phones zoom in on a field with smaller text. */
   @media (pointer: coarse) {
     .input,

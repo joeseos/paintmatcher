@@ -57,9 +57,8 @@
       </h3>
       <ul>
         {#each items as m (paintKey(m.paint))}
-          <!-- The colors touch each other, so that they are easy to compare. -->
-          <li class="flex items-center gap-3 pr-3 not-last:[&>div]:border-b">
-            <span class="w-11 shrink-0 self-stretch" style="background-color: #{m.paint.hex};" aria-hidden="true"></span>
+          <li class="flex items-center gap-3 pr-3 pl-4 not-last:[&>div]:border-b">
+            <ColorSwatch hex={m.paint.hex} size={36} />
             <div class="flex min-w-0 flex-1 items-center gap-3 border-base-300 py-2">
               <div class="min-w-0 flex-1">
                 <p class="line-clamp-2 text-[13px] leading-snug font-medium">{m.paint.name}</p>

@@ -7,6 +7,7 @@
   import { onMount } from 'svelte';
   import { page } from '$app/state';
   import { BRANDS, brandOf } from '$lib/brands.js';
+  import ColorSwatch from '$lib/components/ColorSwatch.svelte';
   import Icon from '$lib/components/Icon.svelte';
   import PaintResult from '$lib/components/PaintResult.svelte';
   import Switch from '$lib/components/Switch.svelte';
@@ -154,11 +155,11 @@
           {#each suggestions as paint (paintKey(paint))}
             <!-- Without preventDefault, pressing down takes focus from the field and closes the list before the click. -->
             <button
-              class="flex cursor-pointer items-center gap-3 border-base-300 pr-4 text-left not-last:border-b hover:bg-base-200 focus-visible:bg-base-200"
+              class="flex cursor-pointer items-center gap-3 border-base-300 px-4 text-left not-last:border-b hover:bg-base-200 focus-visible:bg-base-200"
               onmousedown={(event) => event.preventDefault()}
               onclick={() => selectPaint(paint)}
             >
-              <span class="w-9 self-stretch" style="background-color: #{paint.hex};" aria-hidden="true"></span>
+              <ColorSwatch hex={paint.hex} size={24} />
               <span class="py-2.5 text-[13px] font-medium">{paint.name}</span>
               <span class="ml-auto text-right text-xs text-muted">{paint.range}</span>
             </button>

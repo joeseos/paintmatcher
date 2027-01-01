@@ -96,9 +96,9 @@
       <h2 class="mb-1.5">{range}</h2>
       <div class="panel overflow-hidden">
         {#each paints as paint (paint.name)}
-          <div class="flex items-center gap-1 border-base-300 pr-3 not-last:border-b sm:gap-3">
+          <div class="flex items-center gap-1 border-base-300 pr-3 pl-4 not-last:border-b sm:gap-3">
             <a class="flex min-w-0 flex-1 items-center gap-3 self-stretch hover:underline" href={matchLink(paint)} title="Find matches for {paint.name}">
-              <span class="min-h-11 w-11 shrink-0 self-stretch" style="background-color: #{paint.hex};" aria-hidden="true"></span>
+              <span class="py-2"><ColorSwatch hex={paint.hex} size={32} /></span>
               <span class="py-2 text-[13px] leading-tight font-medium wrap-anywhere">{paint.name}</span>
             </a>
             <PaintCount {paint} />

@@ -134,6 +134,6 @@
     @apply btn btn-sm shrink-0 border-base-300 bg-base-100 font-medium;
   }
   .filter-button[aria-pressed='true'] {
-    @apply border-primary text-primary;
+    @apply border-primary;
   }
 </style>

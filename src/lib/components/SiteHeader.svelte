@@ -94,8 +94,10 @@
     white-space: nowrap;
     color: var(--color-muted);
   }
-  .tab[aria-current],
-  .settings[aria-current] {
+  .tab[aria-current] {
+    color: var(--color-base-content);
+  }
+  .tab[aria-current]::before {
     color: var(--color-primary);
   }
 

@@ -20,7 +20,7 @@
 
 {#if install.offered}
   <div>
-    <button class="button" onclick={install.ask}>Install Paint Matcher as an app</button>
+    <button class="btn" onclick={install.ask}>Install Paint Matcher as an app</button>
   </div>
 {:else if onIphone}
   <p>

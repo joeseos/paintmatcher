@@ -123,16 +123,16 @@
   }
 </script>
 
-<div class="editor">
+<div class="flex flex-col gap-4">
   <StorageWarning />
 
-  <section class="card">
-    <label class="field">
-      <span>Miniature</span>
-      <input class="text-input" type="text" bind:value={draft.name} placeholder="What did you paint?" maxlength="200" />
+  <section class="panel gap-5 p-5">
+    <label class="flex flex-col gap-2">
+      <span class="field-name">Miniature</span>
+      <input class="input w-full" type="text" bind:value={draft.name} placeholder="What did you paint?" maxlength="200" />
     </label>
-    <div class="field">
-      <span>Photos of the finished miniature</span>
+    <div class="flex flex-col gap-2">
+      <span class="field-name">Photos of the finished miniature</span>
       <PhotoPicker
         ids={draft.photos}
         label="Finished miniature"
@@ -140,33 +140,33 @@
         onremove={(photoId) => removePhoto(null, photoId)}
       />
     </div>
-    <label class="field">
-      <span>Notes</span>
-      <textarea class="text-input" bind:value={draft.notes} rows="2" placeholder="Primer, basing, varnish, things to remember"></textarea>
+    <label class="flex flex-col gap-2">
+      <span class="field-name">Notes</span>
+      <textarea class="textarea min-h-17 w-full [field-sizing:content]" bind:value={draft.notes} rows="2" placeholder="Primer, basing, varnish, things to remember"></textarea>
     </label>
   </section>
 
   {#each draft.steps as step, index (step.id)}
     {@const name = stepName(step, index)}
-    <section class="card" aria-label={name}>
-      <div class="field">
-        <div class="step-header">
-          <label for="title-{step.id}">Name</label>
+    <section class="panel gap-5 p-5" aria-label={name}>
+      <div class="flex flex-col gap-2">
+        <div class="-mr-2 flex items-center">
+          <label class="field-name flex-1" for="title-{step.id}">Name</label>
           <MoveButtons
             {index}
             count={draft.steps.length}
             label={name}
             onmove={(change) => move(draft.steps, index, change)}
           />
-          <button class="icon-button" onclick={() => removeStep(index)} aria-label="Remove {name}" title="Remove">
+          <button class="btn btn-ghost btn-square btn-sm" onclick={() => removeStep(index)} aria-label="Remove {name}" title="Remove">
             <Icon name="x" />
           </button>
         </div>
-        <input class="text-input" id="title-{step.id}" type="text" bind:value={step.title} placeholder="Step {index + 1}" maxlength="200" />
+        <input class="input w-full" id="title-{step.id}" type="text" bind:value={step.title} placeholder="Step {index + 1}" maxlength="200" />
       </div>
 
-      <div class="field">
-        <span>Paints and mixes, in the order you used them</span>
+      <div class="flex flex-col gap-2">
+        <span class="field-name">Paints and mixes, in the order you used them</span>
         {#each step.colors as color, colorIndex (color.id)}
           <ColorEditor
             bind:color={step.colors[colorIndex]}
@@ -179,17 +179,17 @@
         {#if pickingFor === step.id}
           <PaintPicker onpick={(paint) => addColor(step, paint)} onclose={() => (pickingFor = null)} />
         {:else}
-          <button class="button" onclick={() => (pickingFor = step.id)}>{step.colors.length > 0 ? 'Add next paint' : 'Add paint'}</button>
+          <button class="btn btn-sm self-start" onclick={() => (pickingFor = step.id)}>{step.colors.length > 0 ? 'Add next paint' : 'Add paint'}</button>
         {/if}
       </div>
 
-      <label class="field">
-        <span>Notes</span>
-        <textarea class="text-input" bind:value={step.notes} rows="2" placeholder="Two thin coats, brush used, drying time"></textarea>
+      <label class="flex flex-col gap-2">
+        <span class="field-name">Notes</span>
+        <textarea class="textarea min-h-17 w-full [field-sizing:content]" bind:value={step.notes} rows="2" placeholder="Two thin coats, brush used, drying time"></textarea>
       </label>
 
-      <div class="field">
-        <span>Photos</span>
+      <div class="flex flex-col gap-2">
+        <span class="field-name">Photos</span>
         <PhotoPicker
           ids={step.photos}
           label={name}
@@ -200,55 +200,13 @@
     </section>
   {/each}
 
-  <button class="button primary add-step" onclick={addStep}>Add step</button>
+  <button class="btn btn-primary btn-lg" onclick={addStep}>Add step</button>
 </div>
 
 <style>
-  .editor {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .card {
-    gap: 16px;
-    padding-bottom: 20px;
-  }
-
-  .step-header {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    margin-right: -8px;
-  }
-
-  .step-header label {
-    flex: 1;
-  }
-
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .field > span,
-  .step-header label {
-    font-size: 12px;
+  .field-name {
+    font-size: 13px;
     font-weight: 500;
-    color: var(--fg-muted);
-  }
-
-  textarea {
-    resize: vertical;
-    field-sizing: content;
-    min-height: 68px;
-  }
-
-  .button {
-    align-self: flex-start;
-  }
-  .add-step {
-    align-self: stretch;
-    padding: 13px;
+    color: var(--color-muted);
   }
 </style>

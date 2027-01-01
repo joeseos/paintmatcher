@@ -16,10 +16,10 @@
 
 <main class="column">
   {#if recipes.loaded && (exists || (isNew && !recipes.isDeleted(id)))}
-    <div class="heading">
-      <h1>{title}</h1>
-      <span class="hint">Saved as you go</span>
-      <a class="button" href={exists ? `/recipes/${id}` : '/recipes'}>Done</a>
+    <div class="flex items-center gap-3">
+      <h1 class="flex-1">{title}</h1>
+      <span class="text-xs text-muted">Saved as you go</span>
+      <a class="btn btn-primary" href={exists ? `/recipes/${id}` : '/recipes'}>Done</a>
     </div>
     {#key id}
       <RecipeEditor {id} />

@@ -16,18 +16,20 @@
 <style>
   footer {
     padding: 16px;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--color-base-300);
     font-size: 12px;
-    color: var(--fg-muted);
+    color: var(--color-muted);
     text-align: center;
   }
   a {
-    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
   .coffee {
     white-space: nowrap;
   }
   .coffee svg {
+    display: inline;
     width: 14px;
     height: 14px;
     margin-right: 3px;

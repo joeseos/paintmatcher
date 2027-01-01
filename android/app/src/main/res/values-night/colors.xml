@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The same as the dark background in src/app.css. -->
-    <color name="background">#0f3129</color>
+    <color name="background">#151318</color>
 </resources>

@@ -26,63 +26,63 @@
   <title>Settings | Paint Matcher</title>
 </svelte:head>
 
-<main class="column">
+<main class="column gap-6">
   <h1>Settings</h1>
 
-  <section>
+  <section class="flex flex-col gap-2">
     <h2>Matches</h2>
-    <div class="card">
+    <div class="panel gap-4 p-5 text-sm text-muted">
       <p id="brands-label">Show matches from these brands. You can still search for paints from all of them.</p>
-      <div class="brands" role="group" aria-labelledby="brands-label">
+      <div class="flex flex-wrap gap-2" role="group" aria-labelledby="brands-label">
         {#each BRANDS as brand (brand)}
           {@const shown = !settings.hiddenBrands.includes(brand)}
-          <button class="brand" aria-pressed={shown} onclick={() => toggle(brand)}>
+          <button class="btn btn-sm border-base-300 bg-base-100 font-medium aria-pressed:text-base-content not-aria-pressed:text-muted [&[aria-pressed=true]_svg]:text-primary" aria-pressed={shown} onclick={() => toggle(brand)}>
             <Icon name={shown ? 'check' : 'plus'} size={14} strokeWidth={2.5} />
             {brand}
           </button>
         {/each}
       </div>
-      <div class="all">
-        <button class="button" onclick={() => (settings.hiddenBrands = [])} disabled={settings.hiddenBrands.length === 0}>
+      <div class="flex gap-2">
+        <button class="btn btn-sm" onclick={() => (settings.hiddenBrands = [])} disabled={settings.hiddenBrands.length === 0}>
           Turn all on
         </button>
-        <button class="button" onclick={() => (settings.hiddenBrands = BRANDS)} disabled={settings.hiddenBrands.length === BRANDS.length}>
+        <button class="btn btn-sm" onclick={() => (settings.hiddenBrands = BRANDS)} disabled={settings.hiddenBrands.length === BRANDS.length}>
           Turn all off
         </button>
       </div>
-      <hr />
+      <hr class="border-base-300" />
       <Switch bind:checked={settings.sameBrand}>Show matches from the same brand as the paint</Switch>
     </div>
   </section>
 
-  <section>
+  <section class="flex flex-col gap-2">
     <h2 id="theme-label">Theme</h2>
-    <div class="themes" role="group" aria-labelledby="theme-label">
+    <div class="tabs tabs-box border border-base-300 bg-base-100" role="group" aria-labelledby="theme-label">
       {#each themes as { id, label } (id)}
-        <button aria-pressed={settings.theme === id} onclick={() => (settings.theme = id)}>{label}</button>
+        <button class="tab flex-1 font-medium text-muted aria-pressed:bg-primary aria-pressed:text-primary-content" aria-pressed={settings.theme === id} onclick={() => (settings.theme = id)}>{label}</button>
       {/each}
     </div>
   </section>
 
-  <section>
+  <section class="flex flex-col gap-2">
     <h2><label for="name">Your name</label></h2>
-    <div class="card">
-      <input class="text-input" id="name" type="text" bind:value={profile.name} autocomplete="nickname" maxlength="60" aria-describedby="name-hint" />
+    <div class="panel gap-4 p-5 text-sm text-muted">
+      <input class="input w-full text-base-content" id="name" type="text" bind:value={profile.name} autocomplete="nickname" maxlength="60" aria-describedby="name-hint" />
       <p id="name-hint">Shown on the recipe PDFs you share. Leave it empty to share them without a name.</p>
     </div>
   </section>
 
-  <section id="sync">
+  <section class="flex flex-col gap-2" id="sync">
     <h2>Sync</h2>
-    <div class="card">
+    <div class="panel gap-4 p-5 text-sm text-muted">
       <SyncPanel />
     </div>
   </section>
 
-  <section id="about">
+  <section class="flex flex-col gap-2" id="about">
     <h2>About</h2>
-    <div class="card">
-      <h3>How matching works</h3>
+    <div class="panel gap-4 p-5 text-sm text-muted">
+      <h3 class="font-semibold text-base-content">How matching works</h3>
       <p>
         Paint Matcher compares colors with Delta E 2000 (CIEDE2000), which measures how different two colors look
         to the eye. 100% is the same color, above 70% is a match, and less is a near match. Between metallics,
@@ -94,107 +94,14 @@
       <!-- In the apps, Apple and Google want payments to go through their own systems. -->
       {#if !isApp}
         <InstallHint />
-        <hr />
+        <hr class="border-base-300" />
         <p>Enjoying this tool? Consider supporting its development:</p>
-        <a class="coffee" href={COFFEE_URL} target="_blank" rel="noopener noreferrer">
-          <img src="https://cdn.buymeacoffee.com/buttons/v2/default-orange.png" alt="Buy Me A Coffee" />
+        <a class="self-start" href={COFFEE_URL} target="_blank" rel="noopener noreferrer">
+          <img src="https://cdn.buymeacoffee.com/buttons/v2/default-orange.png" class="h-8" alt="Buy Me A Coffee" />
         </a>
       {/if}
-      <hr />
-      <p><a href="/privacy">Privacy</a></p>
+      <hr class="border-base-300" />
+      <p><a class="link text-base-content" href="/privacy">Privacy</a></p>
     </div>
   </section>
 </main>
-
-<style>
-  main {
-    gap: 24px;
-  }
-
-  section {
-    scroll-margin-top: 16px;
-  }
-
-  h2 {
-    margin-bottom: 8px;
-  }
-
-  h3 {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--fg);
-  }
-
-  .card {
-    font-size: 13px;
-    color: var(--fg-muted);
-  }
-  .card p a {
-    color: var(--fg);
-  }
-
-  hr {
-    border: none;
-    border-top: 1px solid var(--border);
-  }
-
-  .brands,
-  .all {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    padding: 8px 14px 8px 11px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 500;
-  }
-  .brand[aria-pressed='true'] {
-    background: var(--bg-hover);
-    border-color: var(--ring);
-    color: var(--fg);
-  }
-  .brand[aria-pressed='true'] :global(svg) {
-    color: var(--accent);
-  }
-
-  .themes {
-    display: flex;
-    gap: 4px;
-    padding: 4px;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-  }
-  .themes button {
-    flex: 1;
-    padding: 9px;
-    border-radius: var(--radius-sm);
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--fg-muted);
-  }
-  .themes button[aria-pressed='true'] {
-    background: var(--accent);
-    color: var(--on-accent);
-  }
-
-  .button:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
-
-  .coffee {
-    align-self: flex-start;
-  }
-  .coffee img {
-    display: block;
-    height: 32px;
-  }
-</style>

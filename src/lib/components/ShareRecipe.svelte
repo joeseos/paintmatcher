@@ -32,5 +32,5 @@
   }
 </script>
 
-<button class="button" onclick={share} disabled={working}>{label}</button>
-{#if failed}<p class="hint" role="alert">The PDF could not be made. Please try again.</p>{/if}
+<button class="btn btn-primary btn-sm" onclick={share} disabled={working}>{label}</button>
+{#if failed}<p class="text-xs text-muted" role="alert">The PDF could not be made. Please try again.</p>{/if}

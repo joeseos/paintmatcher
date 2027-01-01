@@ -1,59 +1,91 @@
+@import 'tailwindcss';
 @import '@fontsource-variable/inter/wght.css';
 @import '@fontsource-variable/jetbrains-mono/wght.css';
-@import '@fontsource/barlow-condensed/600.css';
 
-:root {
-  color-scheme: dark;
-  /* A cutting mat. The background is its green, and --mat-line the grid printed on it. */
-  --bg: #0f3129;
-  --mat-line: rgba(255, 255, 255, 0.045);
-  --bg-card: #16211d;
-  --bg-field: #0e1613;
-  --bg-hover: rgba(226, 245, 236, 0.09);
-  --fg: #eaf2ee;
-  --fg-muted: #a3b8ae;
-  --border: #2b443b;
-  --ring: #4a675c;
-  --accent: #f2c53d;
-  --on-accent: #1f1a07;
-  --good: #5fd38a;
-  --warning: #f2c53d;
-  /* The wood of a paint rack. */
-  --wood: #b98a52;
-  --wood-edge: #8a6236;
-  /* The same in both themes. */
-  --on-wood: #241505;
-  --button: #f2c53d;
-  --on-button: #1f1a07;
-  --font-sans: 'Inter Variable', system-ui, -apple-system, sans-serif;
-  /* Narrow, like the lettering on paint bottles. For names and headings. */
-  --font-display: 'Barlow Condensed', 'Inter Variable', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', monospace;
-  --radius: 12px;
-  --radius-sm: 8px;
-  /* The safe areas are what a phone covers with its status bar, camera cutout and home indicator. */
-  --header-height: calc(70px + env(safe-area-inset-top));
-  --bottom-height: env(safe-area-inset-bottom);
+/* The components, such as "btn" and "card", are daisyUI's: https://daisyui.com/components/ */
+@plugin 'daisyui' {
+  themes: false;
+  exclude: rootscrollgutter;
 }
 
-/* Set by showTheme in app.html. The apps have the background too, in colors.xml and Background.colorset. */
-:root[data-theme='light'] {
+/* Set by showTheme in app.html. The apps have base-200 too, in colors.xml and Background.colorset. */
+@plugin 'daisyui/theme' {
+  name: 'light';
+  default: true;
   color-scheme: light;
-  --bg: #c5dbcf;
-  --mat-line: rgba(255, 255, 255, 0.22);
-  --bg-card: #ffffff;
-  --bg-field: #f0f6f3;
-  --bg-hover: rgba(15, 75, 58, 0.09);
-  --fg: #12241d;
-  --fg-muted: #43594f;
-  --border: #a9c4b6;
-  --ring: #7f9f90;
-  --accent: #0d5a46;
-  --on-accent: #ffffff;
-  --good: #14733a;
-  --warning: #744b00;
-  --wood: #dcb27a;
-  --wood-edge: #b58549;
+  --color-base-100: #ffffff;
+  --color-base-200: #f2f2f5;
+  --color-base-300: #dfdfe5;
+  --color-base-content: #1c1a20;
+  --color-primary: #c0262d;
+  --color-primary-content: #ffffff;
+  --color-secondary: #2f5d8c;
+  --color-secondary-content: #ffffff;
+  --color-accent: #2f5d8c;
+  --color-accent-content: #ffffff;
+  --color-neutral: #2b2930;
+  --color-neutral-content: #ffffff;
+  --color-info: #2f5d8c;
+  --color-info-content: #ffffff;
+  --color-success: #15743a;
+  --color-success-content: #ffffff;
+  --color-warning: #8f5a00;
+  --color-warning-content: #ffffff;
+  --color-error: #b3261e;
+  --color-error-content: #ffffff;
+  --radius-selector: 1rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin 'daisyui/theme' {
+  name: 'dark';
+  color-scheme: dark;
+  --color-base-100: #201e24;
+  --color-base-200: #151318;
+  --color-base-300: #38353e;
+  --color-base-content: #eeecf1;
+  --color-primary: #dc4146;
+  --color-primary-content: #ffffff;
+  --color-secondary: #7fb0dd;
+  --color-secondary-content: #0d1a26;
+  --color-accent: #7fb0dd;
+  --color-accent-content: #0d1a26;
+  --color-neutral: #38353e;
+  --color-neutral-content: #eeecf1;
+  --color-info: #7fb0dd;
+  --color-info-content: #0d1a26;
+  --color-success: #56c980;
+  --color-success-content: #06200f;
+  --color-warning: #f0b93a;
+  --color-warning-content: #241800;
+  --color-error: #f2777a;
+  --color-error-content: #2a0507;
+  --radius-selector: 1rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-sans: 'Inter Variable', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', monospace;
+  --color-muted: color-mix(in oklab, var(--color-base-content) 68%, transparent);
+}
+
+:root {
+  /* The safe areas are what a phone covers with its status bar, camera cutout and home indicator. */
+  --header-height: calc(64px + env(safe-area-inset-top));
+  --bottom-height: env(safe-area-inset-bottom);
 }
 
 @media (max-width: 640px) {
@@ -79,177 +111,52 @@
     --bottom-height: calc(56px + env(safe-area-inset-bottom));
   }
   .tab-bar:not(.always) {
-    display: block;
+    display: flex;
   }
 }
 
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+@layer base {
+  /* Keeps what gets focus from ending up behind the fixed header or tabs. */
+  html {
+    scroll-padding: var(--header-height) 0 var(--bottom-height);
+  }
+  body {
+    padding: var(--header-height) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+    background: var(--color-base-200);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  h2 {
+    font-size: 1rem;
+    font-weight: 600;
+  }
 }
 
-/* Keeps what gets focus from ending up behind the fixed header or tabs. */
-html {
-  scroll-padding: var(--header-height) 0 var(--bottom-height);
+@layer components {
+  /* The layout of most pages. */
+  .column {
+    @apply mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 pt-6 pb-10;
+  }
+  /* A paint or step on a white panel. */
+  .panel {
+    @apply card card-border border-base-300 bg-base-100;
+  }
+  /* Shown where there is nothing to list yet. */
+  .empty {
+    @apply flex flex-col gap-2 px-4 py-12 text-center text-sm text-muted;
+  }
 }
 
-body {
-  font-family: var(--font-sans);
-  padding: var(--header-height) env(safe-area-inset-right) 0 env(safe-area-inset-left);
-  background-color: var(--bg);
-  background-image:
-    linear-gradient(var(--mat-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--mat-line) 1px, transparent 1px),
-    linear-gradient(var(--mat-line) 2px, transparent 2px),
-    linear-gradient(90deg, var(--mat-line) 2px, transparent 2px);
-  background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
-  background-position: center top;
-  color: var(--fg);
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-::selection {
-  background: color-mix(in srgb, var(--fg) 12%, transparent);
-}
-
-h1,
-h2 {
-  font-family: var(--font-display);
-  font-size: 21px;
-  font-weight: 600;
-  line-height: 1.15;
-}
-h1 {
-  font-size: 32px;
-}
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-input::placeholder,
-textarea::placeholder {
-  color: var(--fg-muted);
-}
-
-input:focus,
-textarea:focus {
-  outline: none;
-}
-
-button {
-  cursor: pointer;
-  border: none;
-  background: none;
-  font-family: inherit;
-  color: inherit;
-}
-
-.button {
-  padding: 8px 14px;
-  border: 1px solid var(--ring);
-  border-radius: var(--radius-sm);
-  /* On top of the card color, so that the grid of the mat does not show through. */
-  background: linear-gradient(var(--bg-hover), var(--bg-hover)) var(--bg-card);
-  color: var(--fg);
-  font-size: 13px;
-  font-weight: 500;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.button:hover {
-  border-color: var(--fg-muted);
-}
-.button.primary {
-  background: var(--button);
-  border-color: transparent;
-  color: var(--on-button);
-  font-weight: 600;
-}
-.button.primary:hover {
-  background: color-mix(in srgb, var(--button) 88%, #fff);
-}
-.button.quiet {
-  background: none;
-  border-color: var(--border);
-  color: var(--fg-muted);
-}
-
-.icon-button {
-  display: flex;
-  padding: 9px;
-  border-radius: 6px;
-  color: var(--fg-muted);
-}
-.icon-button:hover:enabled {
-  background: var(--bg-hover);
-  color: var(--fg);
-}
-.icon-button:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.text-input {
-  width: 100%;
-  padding: 10px 12px;
-  background: var(--bg-field);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  color: var(--fg);
-  font: inherit;
-  /* Phones zoom in on a smaller field. */
-  font-size: 16px;
-}
-.text-input:focus {
-  border-color: var(--accent);
-}
-
-/* The layout of most pages. */
-.column {
-  max-width: 680px;
-  margin: 0 auto;
-  padding: 24px 16px 40px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 16px 20px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-/* Shown where there is nothing to list yet. */
-.empty {
-  padding: 40px 16px;
-  text-align: center;
-  font-size: 14px;
-  color: var(--fg-muted);
-}
-.empty p + p {
-  margin-top: 6px;
-}
-.empty a {
-  color: var(--fg);
-}
-
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: var(--ring);
-  border-radius: 3px;
+@layer utilities {
+  /* Phones zoom in on a field with smaller text. */
+  .input,
+  .textarea {
+    font-size: 16px;
+  }
 }

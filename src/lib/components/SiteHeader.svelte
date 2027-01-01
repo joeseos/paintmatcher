@@ -25,15 +25,15 @@
     <!-- The apps have the tabs at the bottom instead, and so does the installed site on phones (see app.css). -->
     {#if !isApp}
       <!-- Load the code of these pages ahead, so that switching does not wait for it. -->
-      <nav data-sveltekit-preload-code="eager">
+      <nav class="tabs tabs-border" data-sveltekit-preload-code="eager">
         {#each navLinks as { href, label } (href)}
-          <a class="nav-link" {href} aria-current={isCurrent(href, page.url.pathname) ? 'page' : undefined}>
-            {label}{#if counts[href] > 0}<span class="nav-count">{counts[href]}</span>{/if}
+          <a class="tab" {href} aria-current={isCurrent(href, page.url.pathname) ? 'page' : undefined}>
+            {label}{#if counts[href] > 0}<span class="badge badge-sm badge-ghost ml-1 px-1.5 tabular-nums">{counts[href]}</span>{/if}
           </a>
         {/each}
       </nav>
     {/if}
-    <a class="settings" href="/settings" aria-label="Settings" title="Settings" aria-current={page.url.pathname === '/settings' ? 'page' : undefined}>
+    <a class="settings btn btn-ghost btn-square" href="/settings" aria-label="Settings" title="Settings" aria-current={page.url.pathname === '/settings' ? 'page' : undefined}>
       <Icon name="settings" size={20} strokeWidth={1.75} />
     </a>
   </div>
@@ -43,8 +43,8 @@
   header {
     height: var(--header-height);
     padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
-    background: var(--bg);
-    border-bottom: 1px solid var(--border);
+    background: var(--color-base-100);
+    border-bottom: 1px solid var(--color-base-300);
     /*
      * Not sticky: on an iPhone, a sticky header moves along when the page is pulled past its top.
      * Once installed there, the status bar takes this background. With the meta tag
@@ -56,28 +56,26 @@
   }
 
   .header-inner {
-    max-width: 680px;
+    max-width: 42rem;
     height: 100%;
     margin: 0 auto;
-    padding: 16px;
+    padding: 0 16px;
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
   }
 
   .brand {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
     flex: 1;
     min-width: 0;
-    color: inherit;
-    text-decoration: none;
   }
 
   img {
     flex-shrink: 0;
-    border-radius: 10px;
+    border-radius: 9px;
   }
 
   .brand-text {
@@ -86,70 +84,36 @@
 
   .title {
     display: block;
-    font-family: var(--font-display);
-    font-size: 23px;
-    font-weight: 600;
-    line-height: 1.05;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
   }
 
   .subtitle {
     display: block;
     font-size: 11px;
-    color: var(--fg-muted);
+    line-height: 1.4;
+    color: var(--color-muted);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
+  /* The line below the current tab lies on the edge of the header. */
   nav {
-    display: flex;
-    gap: 2px;
+    height: 100%;
   }
-
-  .nav-link {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 8px 10px;
-    border-radius: var(--radius-sm);
-    color: var(--fg-muted);
-    font-size: 13px;
+  .tab {
+    --tab-p: 0.375rem;
+    flex-wrap: nowrap;
+    height: 100%;
     font-weight: 500;
-    text-decoration: none;
     white-space: nowrap;
+    color: var(--color-muted);
   }
-  /* Phones keep the last thing touched in :hover, and it would then look selected too. */
-  @media (hover: hover) {
-    .nav-link:hover {
-      background: var(--bg-hover);
-    }
-  }
-  .nav-link[aria-current] {
-    background: var(--bg-hover);
-    color: var(--accent);
-  }
-
-  .settings {
-    display: flex;
-    padding: 9px;
-    border-radius: var(--radius-sm);
-    color: var(--fg-muted);
-  }
-  @media (hover: hover) {
-    .settings:hover {
-      background: var(--bg-hover);
-    }
-  }
+  .tab[aria-current],
   .settings[aria-current] {
-    background: var(--bg-hover);
-    color: var(--accent);
-  }
-
-  .nav-count {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--fg-muted);
+    color: var(--color-primary);
   }
 
   @media (display-mode: standalone) and (max-width: 640px) {
@@ -161,15 +125,20 @@
   @media (max-width: 640px) {
     .header-inner {
       flex-wrap: wrap;
-      gap: 10px;
-      padding: 12px 16px 8px;
+      gap: 0 12px;
+    }
+    .brand,
+    .settings {
+      margin-top: 4px;
     }
     /* The tabs get a row of their own, below the name and the settings. */
     nav {
       order: 1;
       width: 100%;
+      height: 40px;
+      align-self: flex-end;
     }
-    .nav-link {
+    .tab {
       flex: 1;
     }
   }

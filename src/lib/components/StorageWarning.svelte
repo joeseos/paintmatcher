@@ -7,7 +7,7 @@
 </script>
 
 {#if problem}
-  <p role="alert">
+  <p class="text-sm text-warning" role="alert">
     {#if problem === 'blocked'}
       This device is not letting Paint Matcher save, so changes will be lost when you close it. It may be out of space.
     {:else}
@@ -15,10 +15,3 @@
     {/if}
   </p>
 {/if}
-
-<style>
-  p {
-    font-size: 13px;
-    color: var(--warning);
-  }
-</style>

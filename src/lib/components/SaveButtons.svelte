@@ -51,29 +51,29 @@
 <style>
   .save-buttons {
     display: flex;
-    gap: 4px;
+    gap: 6px;
     flex-shrink: 0;
   }
 
+  /* In the color of the text around them, because they are also shown on top of a paint color. */
   button {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
-    height: 34px;
-    border-radius: var(--radius-sm);
-    border: 1px solid currentColor;
-    border-color: color-mix(in srgb, currentColor 25%, transparent);
-    opacity: 0.65;
-    transition: opacity 0.15s, background-color 0.15s;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-field);
+    background: color-mix(in srgb, currentColor 8%, transparent);
+    cursor: pointer;
+    transition: background-color 0.15s;
   }
-  button:hover,
-  button:focus-visible {
-    opacity: 1;
+  @media (hover: hover) {
+    button:hover {
+      background: color-mix(in srgb, currentColor 16%, transparent);
+    }
   }
   button.active {
-    opacity: 1;
-    background: color-mix(in srgb, currentColor 18%, transparent);
-    border-color: currentColor;
+    color: var(--active, var(--color-primary));
+    background: color-mix(in srgb, currentColor 16%, transparent);
   }
 </style>

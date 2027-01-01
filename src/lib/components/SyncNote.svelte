@@ -6,7 +6,7 @@
   let { what } = $props();
 </script>
 
-<p>
+<p class="text-xs text-muted [&_a]:link [&_a]:text-base-content">
   {#if cloud.provider && cloud.status === 'signed-out'}
     Your latest {what} are saved only on this device, until you <a href="/settings#sync">sync with {cloud.providerName} again</a>.
   {:else if cloud.provider && cloud.status === 'error'}
@@ -19,13 +19,3 @@
     Your {what} are saved only on this device.
   {/if}
 </p>
-
-<style>
-  p {
-    font-size: 12px;
-    color: var(--fg-muted);
-  }
-  a {
-    color: var(--fg);
-  }
-</style>

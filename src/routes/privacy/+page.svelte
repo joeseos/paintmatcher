@@ -4,9 +4,9 @@
 
 <main class="column">
   <h1>Privacy</h1>
-  <p class="updated">For paintmatcher.app and the Paint Matcher apps for Android and iOS. Last changed on 31 December 2026.</p>
+  <p class="text-xs text-muted">For paintmatcher.app and the Paint Matcher apps for Android and iOS. Last changed on 31 December 2026.</p>
 
-  <div class="card">
+  <div class="panel gap-2 p-5 text-sm text-muted [&_a]:link [&_h2]:mt-4 [&_h2]:text-base-content">
     <p>
       Paint Matcher has no accounts, no ads and no tracking. What you save stays with you, and the
       maker of Paint Matcher cannot see it.
@@ -48,27 +48,3 @@
     </p>
   </div>
 </main>
-
-<style>
-  main {
-    display: block;
-    font-size: 14px;
-  }
-  h2 {
-    margin: 24px 0 4px;
-    font-size: 19px;
-  }
-  .card {
-    display: block;
-  }
-  p {
-    color: var(--fg-muted);
-  }
-  .updated {
-    margin-bottom: 16px;
-    font-size: 12px;
-  }
-  a {
-    color: var(--fg);
-  }
-</style>

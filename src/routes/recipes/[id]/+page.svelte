@@ -52,59 +52,59 @@
 
 <main class="column">
   {#if recipe}
-    <div class="heading">
-      <h1>{name}</h1>
-      <div class="actions">
-        <button class="button quiet" onclick={remove}>Delete</button>
-        <a class="button" href="/recipes/{id}/edit">Edit</a>
+    <div class="flex flex-wrap items-center gap-3">
+      <h1 class="flex-auto wrap-anywhere">{name}</h1>
+      <div class="flex flex-wrap gap-2">
+        <button class="btn btn-ghost btn-sm" onclick={remove}>Delete</button>
+        <a class="btn btn-sm border-base-300 bg-base-100" href="/recipes/{id}/edit">Edit</a>
         <ShareRecipe {recipe} />
       </div>
     </div>
 
     {@render gallery(recipe.photos, name)}
-    {#if recipe.notes.trim()}<p class="notes">{recipe.notes}</p>{/if}
+    {#if recipe.notes.trim()}<p class="text-sm wrap-anywhere whitespace-pre-line text-muted">{recipe.notes}</p>{/if}
 
     {#each recipe.steps as step, index (step.id)}
-      <section class="card">
-        <h2>{stepName(step, index)}</h2>
+      <section class="panel gap-4 p-5">
+        <h2 class="wrap-anywhere">{stepName(step, index)}</h2>
         {#each step.colors as color, colorIndex (color.id)}
-          <div class="color">
-            {#if step.colors.length > 1}<span class="number">{colorIndex + 1}</span>{/if}
-            <ColorSwatch hex={colorHex(color)} mix={color.paints.length > 1} />
-            <div class="color-info">
-              {#if color.title.trim()}<p class="color-title">{color.title}</p>{/if}
+          <div class="flex items-center gap-3 text-sm">
+            {#if step.colors.length > 1}<span class="w-3 font-semibold text-muted tabular-nums">{colorIndex + 1}</span>{/if}
+            <ColorSwatch hex={colorHex(color)} size={40} />
+            <div class="min-w-0 wrap-anywhere">
+              {#if color.title.trim()}<p class="font-semibold">{color.title}</p>{/if}
               {#if color.paints.length === 1}
                 {color.paints[0].name}
-                <span class="muted">{color.paints[0].range}</span>
+                <span class="text-xs text-muted">{color.paints[0].range}</span>
               {:else}
                 {#each color.paints as paint, paintIndex}
-                  {#if paintIndex > 0}<span class="muted">{' + '}</span>{/if}<span class="muted">{paint.parts} ×</span> {paint.name}
+                  {#if paintIndex > 0}<span class="text-xs text-muted">{' + '}</span>{/if}<span class="text-xs text-muted">{paint.parts} ×</span> {paint.name}
                 {/each}
               {/if}
             </div>
           </div>
         {/each}
-        {#if step.notes.trim()}<p class="notes">{step.notes}</p>{/if}
+        {#if step.notes.trim()}<p class="text-sm wrap-anywhere whitespace-pre-line text-muted">{step.notes}</p>{/if}
         {@render gallery(step.photos, stepName(step, index))}
       </section>
     {/each}
 
     {#if paints.length > 0}
-      <section class="card">
+      <section class="panel gap-3 p-5">
         <h2>Paints used</h2>
         {#each paints as paint (paintKey(paint))}
-          <div class="paint">
+          <div class="flex items-center gap-3 text-sm">
             {#if paint.hex !== null}
-              <a href={matchLink(paint)} title="Find matches for {paint.name}">
-                <ColorSwatch hex={paint.hex} />
-                <span class="paint-info">
-                  <span class="paint-name">{paint.name}</span>
-                  <span class="muted">{paint.range}</span>
+              <a class="group flex min-w-0 flex-1 items-center gap-3" href={matchLink(paint)} title="Find matches for {paint.name}">
+                <ColorSwatch hex={paint.hex} size={36} />
+                <span class="flex min-w-0 flex-col wrap-anywhere">
+                  <span class="font-medium group-hover:underline">{paint.name}</span>
+                  <span class="text-xs text-muted">{paint.range}</span>
                 </span>
               </a>
               <SaveButtons {paint} />
             {:else}
-              <ColorSwatch hex={null} />
+              <ColorSwatch hex={null} size={36} />
               <span>{paint.name}</span>
             {/if}
           </div>
@@ -123,80 +123,6 @@
 </dialog>
 
 <style>
-  /* The buttons go below a name that leaves no room for them. */
-  .heading {
-    flex-wrap: wrap;
-  }
-  main .heading h1 {
-    flex: 1 1 auto;
-    overflow-wrap: anywhere;
-  }
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-
-  .card {
-    padding-bottom: 18px;
-  }
-
-  h2 {
-    overflow-wrap: anywhere;
-  }
-  .number {
-    color: var(--fg-muted);
-    font-family: var(--font-mono);
-    font-weight: 500;
-  }
-
-  .color,
-  .paint,
-  .paint a {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 14px;
-  }
-  .color-info,
-  .paint > span {
-    overflow-wrap: anywhere;
-  }
-  .color-title {
-    font-weight: 600;
-  }
-
-  .paint a {
-    flex: 1;
-    min-width: 0;
-    color: var(--fg);
-    text-decoration: none;
-  }
-  .paint a:hover .paint-name {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  .paint-info {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.35;
-  }
-  .paint-name {
-    font-weight: 500;
-  }
-
-  .muted {
-    color: var(--fg-muted);
-    font-size: 12px;
-  }
-
-  .notes {
-    white-space: pre-line;
-    overflow-wrap: anywhere;
-    color: var(--fg-muted);
-    font-size: 14px;
-  }
-
   .photos {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -204,7 +130,7 @@
   }
   .photos button {
     aspect-ratio: 1;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-field);
     overflow: hidden;
   }
   .photos.single {
@@ -213,7 +139,7 @@
   /* A single photo is shown whole. Miniatures are often taller than they are wide. */
   .photos.single button {
     aspect-ratio: auto;
-    background: var(--bg-hover);
+    background: var(--color-base-200);
   }
   .photos.single :global(img) {
     height: auto;

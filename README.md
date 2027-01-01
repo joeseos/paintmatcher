@@ -45,6 +45,10 @@ To run them, open `android` in Android Studio, or `ios/App/App.xcodeproj` in Xco
 
 `.github/workflows/apps.yml` builds both apps for each pull request and each push to `main`. The Android app can be downloaded from the run and installed on a phone. The version is `1.0.<number of the run>`, so that every build has a higher one than the last.
 
+## Styling
+
+The site uses [Tailwind CSS](https://tailwindcss.com) with the components of [daisyUI](https://daisyui.com/components/). The light and dark theme are in `src/app.css`.
+
 ## Settings
 
 The gear in the header opens the settings page. There, visitors choose which brands they get matches from (`src/lib/brands.js` lists them), and whether a paint is matched with its own brand. They also choose a light or dark theme, or follow the phone or computer. These choices stay on the device. The page also has the cloud storage connection, and explains how matching works.

@@ -51,8 +51,8 @@
     height: 100%;
     min-height: 80px;
     padding: 8px;
-    background: var(--bg-hover);
-    color: var(--fg-muted);
+    background: var(--color-base-200);
+    color: var(--color-muted);
     font-size: 11px;
     text-align: center;
   }

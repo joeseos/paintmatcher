@@ -7,7 +7,7 @@
     <link rel="shortcut icon" href="%sveltekit.assets%/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="%sveltekit.assets%/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0f3129" />
+    <meta name="theme-color" content="#151318" />
     <script>
       // Here, before anything is drawn, so that a page never starts in the wrong colors.
       // settings.svelte.js calls this again when the theme changes. The colors are in app.css.
@@ -15,7 +15,7 @@
         const light = theme === 'light' || (theme !== 'dark' && matchMedia('(prefers-color-scheme: light)').matches);
         document.documentElement.dataset.theme = light ? 'light' : 'dark';
         // The background, for the bars that the browser or phone draws around the page.
-        document.querySelector('meta[name="theme-color"]').content = light ? '#c5dbcf' : '#0f3129';
+        document.querySelector('meta[name="theme-color"]').content = light ? '#f2f2f5' : '#151318';
       }
       try {
         showTheme(JSON.parse(localStorage.getItem('paint-matcher-settings')).theme);

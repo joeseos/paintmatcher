@@ -159,7 +159,7 @@
 <dialog bind:this={dialog} aria-label="Scan barcodes" {onclose}>
   <div class="top">
     <h2>Scan barcodes</h2>
-    <button class="done" onclick={() => dialog.close()}>Done</button>
+    <button class="btn btn-sm" onclick={() => dialog.close()}>Done</button>
   </div>
 
   {#if !failed}
@@ -174,7 +174,7 @@
       {#if ownedAlready}Is this another bottle?{/if}
     </p>
     {#if ownedAlready}
-      <button class="button" onclick={addAnother}>Add another</button>
+      <button class="btn btn-sm" onclick={addAnother}>Add another</button>
     {/if}
   </div>
 
@@ -184,7 +184,7 @@
         <ColorSwatch hex={paint.hex} />
         <span class="paint">
           <span class="name">{paint.name}</span>
-          <span class="range">{paint.range}</span>
+          <span class="range-name">{paint.range}</span>
         </span>
         <PaintCount {paint} />
         <SaveButtons {paint} />
@@ -202,8 +202,8 @@
     margin: 0 auto;
     padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
     border: none;
-    background: var(--bg);
-    color: var(--fg);
+    background: var(--color-base-100);
+    color: var(--color-base-content);
     overflow-y: auto;
   }
   dialog::backdrop {
@@ -217,17 +217,6 @@
     margin-bottom: 12px;
   }
 
-  .done {
-    padding: 8px 14px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    font-size: 13px;
-    font-weight: 500;
-  }
-  .done:hover {
-    background: var(--bg-hover);
-  }
-
   video {
     display: block;
     width: 100%;
@@ -235,7 +224,7 @@
     max-height: 50dvh;
     aspect-ratio: 1;
     object-fit: cover;
-    border-radius: var(--radius);
+    border-radius: var(--radius-box);
     outline: 4px solid transparent;
     background: #000;
   }
@@ -263,7 +252,7 @@
     align-items: center;
     gap: 12px;
     padding: 8px 4px;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--color-base-300);
   }
 
   .paint {
@@ -276,8 +265,8 @@
     font-size: 14px;
     font-weight: 500;
   }
-  .range {
+  .range-name {
     font-size: 12px;
-    color: var(--fg-muted);
+    color: var(--color-muted);
   }
 </style>

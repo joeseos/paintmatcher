@@ -13,7 +13,7 @@
 <StorageWarning />
 
 {#if cloud.provider}
-  <div class="row">
+  <div class="flex flex-wrap items-center justify-between gap-3">
     <p role="status">
       {#if cloud.status === 'syncing'}
         Syncing with {cloud.providerName}…
@@ -29,58 +29,34 @@
         Connected to {cloud.providerName}.
       {/if}
     </p>
-    <div class="actions">
+    <div class="flex flex-wrap gap-2">
       {#if cloud.status === 'signed-out'}
-        <button class="button" onclick={() => cloud.connect(cloud.provider)}>
+        <button class="btn btn-sm" onclick={() => cloud.connect(cloud.provider)}>
           {cloud.provider === 'google' ? 'Sync now' : 'Sign in again'}
         </button>
       {:else if cloud.status === 'error'}
-        <button class="button" onclick={cloud.sync}>Try again</button>
+        <button class="btn btn-sm" onclick={cloud.sync}>Try again</button>
       {/if}
-      <button class="button quiet" onclick={cloud.disconnect}>Disconnect</button>
+      <button class="btn btn-ghost btn-sm" onclick={cloud.disconnect}>Disconnect</button>
     </div>
   </div>
 {:else if providers.length > 0}
   <p>
     Your paints and recipes are saved on this device. Connect your own cloud storage to have them on all your devices.
   </p>
-  <div class="actions">
+  <div class="flex flex-wrap gap-2">
     {#each providers as provider (provider)}
-      <button class="button" onclick={() => cloud.connect(provider)}>Connect {PROVIDER_NAMES[provider]}</button>
+      <button class="btn btn-sm" onclick={() => cloud.connect(provider)}>Connect {PROVIDER_NAMES[provider]}</button>
     {/each}
   </div>
-  <p class="fine-print">
+  <p class="text-xs">
     They are kept as files in your storage. Paint Matcher cannot see your other files.
   </p>
 {:else}
   <p>Your paints and recipes are saved on this device.</p>
 {/if}
 {#if cloud.connectProblem === 'cancelled'}
-  <p class="problem" role="alert">Connecting was cancelled. Nothing has changed.</p>
+  <p class="text-warning" role="alert">Connecting was cancelled. Nothing has changed.</p>
 {:else if cloud.connectProblem === 'failed'}
-  <p class="problem" role="alert">Could not connect. Try again, and allow access to files when asked.</p>
+  <p class="text-warning" role="alert">Could not connect. Try again, and allow access to files when asked.</p>
 {/if}
-
-<style>
-  .row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .fine-print {
-    font-size: 12px;
-  }
-
-  .problem {
-    color: var(--warning);
-  }
-</style>

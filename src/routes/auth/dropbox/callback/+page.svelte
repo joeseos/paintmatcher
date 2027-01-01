@@ -15,15 +15,6 @@
   <title>Connecting Dropbox | Paint Matcher</title>
 </svelte:head>
 
-<main>
+<main class="empty">
   <p role="status">Connecting Dropbox…</p>
 </main>
-
-<style>
-  main {
-    padding: 40px 16px;
-    text-align: center;
-    font-size: 13px;
-    color: var(--fg-muted);
-  }
-</style>

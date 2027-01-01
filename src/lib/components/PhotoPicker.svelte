@@ -70,7 +70,7 @@
   .add {
     position: relative;
     aspect-ratio: 1;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-field);
     overflow: hidden;
   }
 
@@ -94,15 +94,15 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    border: 1px dashed var(--ring);
-    color: var(--fg-muted);
+    border: 1px dashed var(--color-muted);
+    color: var(--color-muted);
     font-size: 12px;
     cursor: pointer;
   }
   .add:hover,
   .add:focus-within {
-    border-color: var(--fg-muted);
-    color: var(--fg);
+    border-color: var(--color-muted);
+    color: var(--color-base-content);
   }
   .add.busy {
     cursor: progress;
@@ -117,7 +117,7 @@
 
   .problem {
     margin-top: 8px;
-    color: var(--warning);
+    color: var(--color-warning);
     font-size: 13px;
   }
 </style>

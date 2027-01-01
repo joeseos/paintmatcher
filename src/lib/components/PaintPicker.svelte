@@ -77,7 +77,7 @@
       <button class="result" onclick={() => onpick({ ...copyPaint(paint), parts: 1 })}>
         <ColorSwatch hex={paint.hex} size={18} />
         <span class="name">{paint.name}</span>
-        <span class="range">
+        <span class="range-name">
           {paint.range}{#if typed && collection.listOf(paint) === 'owned'}, owned{/if}
         </span>
       </button>
@@ -88,7 +88,7 @@
       <button class="result" onclick={() => onpick({ range: '', name: typed, hex: null, parts: 1 })}>
         <ColorSwatch hex={null} size={18} />
         <span class="name">Add “{typed}” as written</span>
-        <span class="range">Primer, medium, other</span>
+        <span class="range-name">Primer, medium, other</span>
       </button>
     {/if}
     {#if status === 'failed'}
@@ -99,9 +99,9 @@
 
 <style>
   .picker {
-    border: 1px solid var(--ring);
-    border-radius: var(--radius-sm);
-    background: var(--bg-field);
+    border: 1px solid var(--color-base-300);
+    border-radius: var(--radius-field);
+    background: var(--color-base-100);
     overflow: hidden;
   }
 
@@ -117,18 +117,19 @@
     padding: 0 14px;
     background: none;
     border: none;
-    color: var(--fg);
+    color: var(--color-base-content);
     font: inherit;
     font-size: 16px;
+    outline: none;
   }
 
   .cancel {
     padding: 12px 14px;
-    color: var(--fg-muted);
+    color: var(--color-muted);
     font-size: 13px;
   }
   .cancel:hover {
-    color: var(--fg);
+    color: var(--color-base-content);
   }
 
   .results {
@@ -142,13 +143,13 @@
     gap: 10px;
     width: 100%;
     padding: 10px 14px;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--color-base-300);
     text-align: left;
     font-size: 13px;
   }
   .result:hover,
   .result:focus-visible {
-    background: var(--bg-hover);
+    background: var(--color-base-200);
   }
 
   .name {
@@ -156,17 +157,17 @@
     overflow-wrap: anywhere;
   }
 
-  .range {
+  .range-name {
     margin-left: auto;
-    color: var(--fg-muted);
+    color: var(--color-muted);
     font-size: 11px;
     text-align: right;
   }
 
   .hint {
     padding: 8px 14px;
-    border-top: 1px solid var(--border);
-    color: var(--fg-muted);
+    border-top: 1px solid var(--color-base-300);
+    color: var(--color-muted);
     font-size: 12px;
   }
 </style>

@@ -1,6 +1,5 @@
 <script>
   import ColorSwatch from '$lib/components/ColorSwatch.svelte';
-  import Miniature from '$lib/components/Miniature.svelte';
   import Photo from '$lib/components/Photo.svelte';
   import StorageWarning from '$lib/components/StorageWarning.svelte';
   import SyncNote from '$lib/components/SyncNote.svelte';
@@ -16,35 +15,35 @@
 </svelte:head>
 
 <main class="column">
-  <div class="heading">
+  <div class="flex items-center justify-between">
     <h1>Recipes</h1>
-    <a class="button primary" href="/recipes/new">New recipe</a>
+    <a class="btn btn-primary" href="/recipes/new">New recipe</a>
   </div>
 
   <StorageWarning />
 
   {#if recipes.list.length > 0}
-    <ul>
+    <ul class="flex flex-col gap-3">
       {#each recipes.list as recipe (recipe.id)}
         {@const paints = paintsIn(recipe)}
         {@const cover = photosIn(recipe)[0]}
         <li>
-          <a class="recipe" href="/recipes/{recipe.id}">
+          <a class="panel min-h-28 flex-row overflow-hidden hover:bg-base-200" href="/recipes/{recipe.id}">
             {#if cover}
               <span class="cover"><Photo id={cover} alt="" /></span>
             {/if}
-            <span class="info">
-              <span class="name">{recipeName(recipe)}</span>
-              <span class="meta">
+            <span class="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-5 py-4">
+              <span class="font-semibold wrap-anywhere">{recipeName(recipe)}</span>
+              <span class="text-xs text-muted">
                 {recipe.steps.length} step{recipe.steps.length === 1 ? '' : 's'},
                 {paints.length} paint{paints.length === 1 ? '' : 's'}
               </span>
               {#if paints.length > 0}
-                <span class="swatches">
+                <span class="mt-2 flex flex-wrap items-center gap-1.5">
                   {#each paints.slice(0, SWATCHES) as paint (paintKey(paint))}
-                    <ColorSwatch hex={paint.hex} size={18} />
+                    <ColorSwatch hex={paint.hex} size={26} />
                   {/each}
-                  {#if paints.length > SWATCHES}<span class="meta">+{paints.length - SWATCHES}</span>{/if}
+                  {#if paints.length > SWATCHES}<span class="text-xs text-muted">+{paints.length - SWATCHES}</span>{/if}
                 </span>
               {/if}
             </span>
@@ -54,7 +53,6 @@
     </ul>
   {:else if recipes.loaded}
     <div class="empty">
-      <Miniature primed />
       <p>Write down how you painted a miniature, so you can do it again.</p>
       <p>Add the paints and mixes you used in each step, with notes and photos.</p>
     </div>
@@ -64,72 +62,14 @@
 </main>
 
 <style>
-  ul {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .recipe {
-    display: flex;
-    min-height: 104px;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    overflow: hidden;
-    color: var(--fg);
-    text-decoration: none;
-  }
-  .recipe:hover {
-    background: var(--bg-hover);
-  }
-
+  /* Out of the flow, so that a tall photo does not stretch the row. */
   .cover {
     position: relative;
     width: 112px;
     flex-shrink: 0;
   }
-  /* Out of the flow, so that a tall photo does not stretch the row. */
   .cover > :global(*) {
     position: absolute;
     inset: 0;
-  }
-
-  .info {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 4px;
-    padding: 14px 18px;
-  }
-
-  .name {
-    font-family: var(--font-display);
-    font-size: 22px;
-    font-weight: 600;
-    line-height: 1.15;
-    overflow-wrap: anywhere;
-  }
-
-  .meta {
-    font-size: 12px;
-    color: var(--fg-muted);
-  }
-
-  .swatches {
-    display: flex;
-    align-items: center;
-    align-self: flex-start;
-    gap: 5px;
-    margin-top: 8px;
-    padding: 0 6px;
-    border-bottom: 5px solid var(--wood);
-  }
-
-  .empty :global(svg) {
-    margin: 0 auto 20px;
   }
 </style>

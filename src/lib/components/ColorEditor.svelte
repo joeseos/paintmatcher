@@ -38,12 +38,12 @@
 <div class="color">
   <label class="title">
     {#if count > 1}<span class="number">{index + 1}</span>{/if}
-    <input class="text-input" type="text" bind:value={color.title} placeholder="Base coat, layer, glaze…" aria-label="What you did with this paint or mix" maxlength="200" />
+    <input class="input" type="text" bind:value={color.title} placeholder="Base coat, layer, glaze…" aria-label="What you did with this paint or mix" maxlength="200" />
   </label>
 
   {#if isMix}
     <div class="mix-header">
-      <ColorSwatch hex={colorHex(color)} mix />
+      <ColorSwatch hex={colorHex(color)} />
       <span>Mix <span class="muted">(estimated color)</span></span>
     </div>
   {/if}
@@ -53,7 +53,7 @@
       <ColorSwatch hex={paint.hex} size={isMix ? 20 : 28} />
       <span class="info">
         <span class="name">{paint.name}</span>
-        {#if paint.range}<span class="muted range">{paint.range}</span>{/if}
+        {#if paint.range}<span class="muted range-name">{paint.range}</span>{/if}
       </span>
       {#if isMix}
         <span class="parts" role="group" aria-label="Parts of {paint.name}">
@@ -62,7 +62,7 @@
           <button onclick={() => paint.parts++} disabled={paint.parts >= MAX_AMOUNT} aria-label="More parts">+</button>
         </span>
       {/if}
-      <button class="icon-button" onclick={() => removePaint(paintIndex)} aria-label="Remove {paint.name}" title="Remove">
+      <button class="btn btn-ghost btn-square btn-sm" onclick={() => removePaint(paintIndex)} aria-label="Remove {paint.name}" title="Remove">
         <Icon name="x" size={14} />
       </button>
     </div>
@@ -86,8 +86,8 @@
     flex-direction: column;
     gap: 8px;
     padding: 10px 12px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-base-300);
+    border-radius: var(--radius-field);
     font-size: 14px;
   }
 
@@ -97,7 +97,7 @@
     gap: 10px;
   }
   .number {
-    color: var(--fg-muted);
+    color: var(--color-muted);
     font-family: var(--font-mono);
     font-weight: 500;
   }
@@ -133,10 +133,10 @@
   }
 
   .muted {
-    color: var(--fg-muted);
+    color: var(--color-muted);
     font-weight: 400;
   }
-  .range {
+  .range-name {
     font-size: 12px;
   }
 
@@ -150,12 +150,12 @@
   .parts button {
     width: 32px;
     height: 32px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--color-base-300);
     border-radius: 6px;
     font-size: 16px;
   }
   .parts button:hover:enabled {
-    background: var(--bg-hover);
+    background: var(--color-base-200);
   }
   .parts button:disabled {
     opacity: 0.35;
@@ -169,10 +169,10 @@
   .mix {
     margin-right: auto;
     padding: 4px 0;
-    color: var(--fg-muted);
+    color: var(--color-muted);
     font-size: 13px;
   }
   .mix:hover {
-    color: var(--fg);
+    color: var(--color-base-content);
   }
 </style>

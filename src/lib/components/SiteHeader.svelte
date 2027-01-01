@@ -17,10 +17,7 @@
   <div class="header-inner">
     <a class="brand" href="/">
       <img src="/web-app-manifest-192x192.png" alt="" width="38" height="38" />
-      <span class="brand-text">
-        <span class="title">Paint Matcher</span>
-        <span class="subtitle">Find matching paints across miniature paint ranges</span>
-      </span>
+      <span class="title">Paint Matcher</span>
     </a>
     <!-- The apps have the tabs at the bottom instead, and so does the installed site on phones (see app.css). -->
     {#if !isApp}
@@ -78,25 +75,10 @@
     border-radius: 9px;
   }
 
-  .brand-text {
-    min-width: 0;
-  }
-
   .title {
-    display: block;
+    font-size: 17px;
     font-weight: 700;
     letter-spacing: -0.01em;
-    line-height: 1.25;
-  }
-
-  .subtitle {
-    display: block;
-    font-size: 11px;
-    line-height: 1.4;
-    color: var(--color-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   /* The line below the current tab lies on the edge of the header. */

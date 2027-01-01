@@ -1,5 +1,5 @@
 /** Finding paints by name, for the search page and the recipe editor. */
-import { kindLabel } from './color-utils.js';
+import { kindLabel } from './paint.js';
 
 /** @typedef {import('./paint-data.js').Paint} Paint */
 

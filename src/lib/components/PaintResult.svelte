@@ -2,13 +2,14 @@
   import ColorSwatch from '$lib/components/ColorSwatch.svelte';
   import Icon from '$lib/components/Icon.svelte';
   import SaveButtons from '$lib/components/SaveButtons.svelte';
-  import { MAX_MATCH_DELTA_E, getContrastColor, kindLabel } from '$lib/color-utils.js';
-  import { paintKey } from '$lib/paint.js';
+  import { getContrastColor } from '$lib/color-utils.js';
+  import { kindLabel, paintKey } from '$lib/paint.js';
+  import { MAX_MATCH_DELTA_E } from '$lib/paint-matching.js';
 
   /**
    * @type {{
    *   paint: import('$lib/paint-data.js').Paint,
-   *   matches: import('$lib/color-utils.js').PaintMatch[]
+   *   matches: import('$lib/paint-matching.js').PaintMatch[]
    * }}
    */
   let { paint, matches } = $props();
@@ -51,7 +52,7 @@
     </div>
   </div>
 
-  {#snippet section(/** @type {import('$lib/color-utils.js').MatchQuality} */ quality, /** @type {string} */ label)}
+  {#snippet section(/** @type {import('$lib/paint-matching.js').MatchQuality} */ quality, /** @type {string} */ label)}
     {@const items = matches.filter((match) => match.quality === quality)}
     {#if items.length > 0}
       <div class="match-section">

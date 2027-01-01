@@ -11,8 +11,8 @@
   import PaintResult from '$lib/components/PaintResult.svelte';
   import Switch from '$lib/components/Switch.svelte';
   import { collection } from '$lib/collection.svelte.js';
-  import { buildLabCache, findMatches } from '$lib/color-utils.js';
   import { paintKey } from '$lib/paint.js';
+  import { buildLabCache, findMatches } from '$lib/paint-matching.js';
   import { loadPaints, searchPaints } from '$lib/paint-search.js';
   import { recipes } from '$lib/recipes.svelte.js';
   import { settings } from '$lib/settings.svelte.js';

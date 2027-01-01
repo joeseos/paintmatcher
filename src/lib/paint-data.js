@@ -59,7 +59,7 @@
  *
  * Add a new brand to brands.js too, so that visitors can turn it off.
  *
- * Type and finish decide which paints are matched with each other (see matchGroup in color-utils.js).
+ * Type and finish decide which paints are matched with each other (see matchGroup in paint-matching.js).
  * Both are left out of an entry when they have the default value:
  *   - type: "opaque" (default), "wash", "contrast", "ink", "glaze", "effect" (blood, rust, streaks,
  *     liquid pigments and similar), "texture" (mud, earth, snow and other pastes), "pigment" (dry

@@ -1,28 +1,18 @@
 <script>
   import ColorSwatch from '$lib/components/ColorSwatch.svelte';
   import SaveButtons from '$lib/components/SaveButtons.svelte';
-  import { getContrastColor, kindLabel } from '$lib/color-utils.js';
+  import { MAX_MATCH_DELTA_E, getContrastColor, kindLabel } from '$lib/color-utils.js';
   import { paintKey } from '$lib/paint.js';
 
   /**
    * @type {{
    *   paint: import('$lib/paint-data.js').Paint,
-   *   matches: import('$lib/color-utils.js').PaintMatch[],
-   *   query: string
+   *   matches: import('$lib/color-utils.js').PaintMatch[]
    * }}
    */
-  let { paint, matches, query } = $props();
+  let { paint, matches } = $props();
 
   let copiedHex = $state(false);
-
-  /** Split a name around the part that matches the search. @param {string} name @param {string} q */
-  function splitName(name, q) {
-    const norm = q.toLowerCase().trim();
-    const idx = norm ? name.toLowerCase().indexOf(norm) : -1;
-    if (idx === -1) return { before: name, match: '', after: '' };
-    const end = idx + norm.length;
-    return { before: name.slice(0, idx), match: name.slice(idx, end), after: name.slice(end) };
-  }
 
   async function copyHex() {
     try {
@@ -34,21 +24,16 @@
     }
   }
 
-  const nameParts = $derived(splitName(paint.name, query));
   const textColor = $derived(getContrastColor(paint.hex));
-  const closeMatches = $derived(matches.filter((m) => m.quality === 'match'));
-  const nearMatches = $derived(matches.filter((m) => m.quality === 'near'));
-  const farMatches = $derived(matches.filter((m) => m.quality === 'poor'));
 </script>
 
 <div class="result-card">
-  <!-- Selected paint header -->
   <div
     class="color-header"
     style="background-color: #{paint.hex}; color: {textColor};"
   >
     <div class="header-info">
-      <span class="header-name">{nameParts.before}{#if nameParts.match}<mark>{nameParts.match}</mark>{/if}{nameParts.after}</span>
+      <span class="header-name"><mark>{paint.name}</mark></span>
       <span class="header-range">{paint.range} · {kindLabel(paint)}</span>
     </div>
     <div class="header-actions">
@@ -65,12 +50,12 @@
     </div>
   </div>
 
-  <!-- Match sections -->
-  {#snippet section(/** @type {string} */ label, /** @type {'match' | 'near' | 'far'} */ kind, /** @type {typeof matches} */ items)}
+  {#snippet section(/** @type {import('$lib/color-utils.js').MatchQuality} */ quality, /** @type {string} */ label)}
+    {@const items = matches.filter((match) => match.quality === quality)}
     {#if items.length > 0}
       <div class="match-section">
         <div class="section-header">
-          <span class="section-label {kind}-label">{label}</span>
+          <span class="section-label {quality}-label">{label}</span>
           <span class="section-count">{items.length}</span>
         </div>
         {#each items as m (paintKey(m.paint))}
@@ -82,11 +67,11 @@
             </div>
             <div class="equiv-meta">
               <span class="equiv-hex">#{m.paint.hex}</span>
-              <span class="delta-badge {kind}-badge" title="ΔE {m.deltaE.toFixed(1)}">
-                {#if kind === 'far'}
+              <span class="delta-badge {quality}-badge" title="ΔE {m.deltaE.toFixed(1)}">
+                {#if quality === 'poor'}
                   ΔE {Math.round(m.deltaE)}
                 {:else}
-                  {Math.round(Math.max(0, 100 - (m.deltaE / 10) * 100))}%
+                  {Math.round(100 - (m.deltaE / MAX_MATCH_DELTA_E) * 100)}%
                 {/if}
               </span>
             </div>
@@ -97,14 +82,12 @@
     {/if}
   {/snippet}
 
-  {@render section('Match', 'match', closeMatches)}
-  {@render section('Near match', 'near', nearMatches)}
-  {@render section('Closest available, visibly different', 'far', farMatches)}
+  {@render section('match', 'Match')}
+  {@render section('near', 'Near match')}
+  {@render section('poor', 'Closest available, visibly different')}
 
   {#if matches.length === 0}
-    <div class="no-matches">
-      <p>No similar paints found</p>
-    </div>
+    <p class="no-matches">No similar paints found</p>
   {/if}
 </div>
 
@@ -202,7 +185,7 @@
     color: var(--warning);
   }
 
-  .far-label {
+  .poor-label {
     color: var(--fg-muted);
   }
 
@@ -276,7 +259,7 @@
     background: color-mix(in srgb, var(--warning) 10%, transparent);
   }
 
-  .far-badge {
+  .poor-badge {
     color: var(--fg-muted);
     background: var(--bg-hover);
   }

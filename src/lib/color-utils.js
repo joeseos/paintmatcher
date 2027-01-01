@@ -186,7 +186,7 @@ export function matchGroup(paint) {
  */
 
 /** Up to this distance a paint counts as a match. */
-const MAX_MATCH_DELTA_E = 10;
+export const MAX_MATCH_DELTA_E = 10;
 
 /**
  * Classify a Delta E 2000 value.
@@ -208,16 +208,11 @@ function matchQuality(de) {
  */
 
 /**
- * Precompute LAB values for all paints (call once on load).
  * @param {Paint[]} paints
  * @returns {Map<Paint, {L: number, a: number, b: number}>}
  */
 export function buildLabCache(paints) {
-  const cache = new Map();
-  for (const paint of paints) {
-    cache.set(paint, hexToLab(paint.hex));
-  }
-  return cache;
+  return new Map(paints.map((paint) => [paint, hexToLab(paint.hex)]));
 }
 
 /** Some groups are small, so a paint with fewer matches than this also gets its closest misses. */
@@ -235,33 +230,29 @@ const METALLIC_K_L = 2;
 /**
  * Find matching paints sorted by Delta E 2000.
  * @param {Paint} target - The paint to match against
- * @param {Paint[]} allPaints - Full paint list
- * @param {Map<Paint, {L: number, a: number, b: number}>} labCache - Precomputed LAB values
+ * @param {Paint[]} candidates
+ * @param {Map<Paint, {L: number, a: number, b: number}>} labCache - Has every candidate (see buildLabCache)
  * @param {{ sameGroup: boolean }} options
  *   sameGroup: only match paints of the same type and finish (see matchGroup)
  * @returns {PaintMatch[]}
  */
-export function findMatches(target, allPaints, labCache, { sameGroup }) {
+export function findMatches(target, candidates, labCache, { sameGroup }) {
+  // A saved paint can be gone from the catalog.
   const targetLab = labCache.get(target) ?? hexToLab(target.hex);
   const targetGroup = matchGroup(target);
   const results = [];
 
-  for (const paint of allPaints) {
+  for (const paint of candidates) {
     if (paint === target) continue;
 
     const inGroup = matchGroup(paint) === targetGroup;
     if (sameGroup && !inGroup) continue;
 
-    const paintLab = labCache.get(paint) ?? hexToLab(paint.hex);
     const bothMetallic = inGroup && target.finish === 'metallic';
-    const de = deltaE(targetLab, paintLab, bothMetallic ? METALLIC_K_L : 1);
+    const de = deltaE(targetLab, labCache.get(paint), bothMetallic ? METALLIC_K_L : 1);
 
     if (de <= MAX_MISS_DELTA_E) {
-      results.push({
-        paint,
-        deltaE: de,
-        quality: matchQuality(de),
-      });
+      results.push({ paint, deltaE: de, quality: matchQuality(de) });
     }
   }
 

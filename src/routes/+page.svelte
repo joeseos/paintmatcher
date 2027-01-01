@@ -17,7 +17,6 @@
   import { recipes } from '$lib/recipes.svelte.js';
   import { settings } from '$lib/settings.svelte.js';
 
-  // --- State ---
   /** @type {import('$lib/paint-data.js').Paint[]} */
   let allPaints = $state.raw([]);
   /** @type {'loading' | 'ready' | 'failed'} */
@@ -29,7 +28,6 @@
 
   /** @type {import('$lib/paint-data.js').Paint | null} */
   let selectedPaint = $state.raw(null);
-  let selectedName = $state('');
 
   /** Only match paints of the same type and finish. */
   let sameGroup = $state(true);
@@ -48,7 +46,6 @@
   const matches = $derived(selectedPaint ? findMatches(selectedPaint, candidates, labCache, { sameGroup }) : []);
   const equivalentCount = $derived(matches.filter((m) => m.quality !== 'poor').length);
 
-  // --- Load data ---
   onMount(load);
 
   async function load() {
@@ -78,19 +75,12 @@
     if (paint) selectPaint(paint);
   }
 
-  // --- Search suggestions ---
-  const suggestions = $derived.by(() => {
-    if (selectedPaint && query === selectedName) return [];
-    return searchPaints(allPaints, query);
-  });
-
+  const suggestions = $derived(selectedPaint ? [] : searchPaints(allPaints, query));
   const showSuggestions = $derived(isFocused && suggestions.length > 0);
 
-  // --- Actions ---
   /** @param {import('$lib/paint-data.js').Paint} paint */
   function selectPaint(paint) {
     query = paint.name;
-    selectedName = paint.name;
     selectedPaint = paint;
     lastPaint = paint;
     isFocused = false;
@@ -101,15 +91,11 @@
     query = '';
     selectedPaint = null;
     lastPaint = null;
-    selectedName = '';
     inputRef?.focus();
   }
 
   function handleInput() {
-    if (selectedPaint && query !== selectedName) {
-      selectedPaint = null;
-      selectedName = '';
-    }
+    if (query !== selectedPaint?.name) selectedPaint = null;
   }
 
   /** Moving on to a suggestion with the keyboard keeps the list open. @param {FocusEvent & { currentTarget: HTMLElement }} event */
@@ -177,9 +163,7 @@
           <p>Showing matches from {brandCount} of {BRANDS.length} brands. <a href="/settings">Change</a></p>
         {/if}
       </div>
-      <div class="results-list">
-        <PaintResult paint={selectedPaint} {matches} query={selectedName} />
-      </div>
+      <PaintResult paint={selectedPaint} {matches} />
     {:else if status === 'failed'}
       <div class="empty-state" role="alert">
         <p class="empty-primary">The paint list could not be loaded. Check your connection.</p>
@@ -335,12 +319,6 @@
   }
   .filters a {
     color: var(--fg);
-  }
-
-  .results-list {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
   }
 
   .empty-state { text-align: center; padding: 56px 16px; }

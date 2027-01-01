@@ -33,12 +33,6 @@
     if (color.paints.length === 1) onremove();
     else color.paints.splice(paintIndex, 1);
   }
-
-  /** @param {number} paintIndex @param {number} change */
-  function changeParts(paintIndex, change) {
-    const paint = color.paints[paintIndex];
-    paint.parts = Math.min(MAX_AMOUNT, Math.max(1, paint.parts + change));
-  }
 </script>
 
 <div class="color">
@@ -63,9 +57,9 @@
       </span>
       {#if isMix}
         <span class="parts" role="group" aria-label="Parts of {paint.name}">
-          <button onclick={() => changeParts(paintIndex, -1)} disabled={paint.parts <= 1} aria-label="Fewer parts">−</button>
+          <button onclick={() => paint.parts--} disabled={paint.parts <= 1} aria-label="Fewer parts">−</button>
           <span aria-live="polite">{paint.parts} <span class="muted">{paint.parts === 1 ? 'part' : 'parts'}</span></span>
-          <button onclick={() => changeParts(paintIndex, 1)} disabled={paint.parts >= MAX_AMOUNT} aria-label="More parts">+</button>
+          <button onclick={() => paint.parts++} disabled={paint.parts >= MAX_AMOUNT} aria-label="More parts">+</button>
         </span>
       {/if}
       <button class="remove" onclick={() => removePaint(paintIndex)} aria-label="Remove {paint.name}" title="Remove">
@@ -120,7 +114,6 @@
     font-size: 16px;
   }
   input:focus {
-    outline: none;
     border-color: var(--fg-muted);
   }
 

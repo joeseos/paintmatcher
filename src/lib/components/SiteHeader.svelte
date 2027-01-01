@@ -15,9 +15,7 @@
 <header>
   <div class="header-inner">
     <a class="brand" href="/">
-      <span class="logo-icon" aria-hidden="true">
-        <img src="/web-app-manifest-192x192.png" alt="" width="38" height="38" />
-      </span>
+      <img src="/web-app-manifest-192x192.png" alt="" width="38" height="38" />
       <span class="brand-text">
         <span class="title">Paint Matcher</span>
         <span class="subtitle">Find matching paints across miniature paint ranges</span>
@@ -79,21 +77,9 @@
     text-decoration: none;
   }
 
-  .logo-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  img {
     flex-shrink: 0;
-    overflow: hidden;
-  }
-
-  .logo-icon img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
+    border-radius: 10px;
   }
 
   .brand-text {

@@ -7,7 +7,7 @@
   import StorageWarning from '$lib/components/StorageWarning.svelte';
   import XIcon from '$lib/components/XIcon.svelte';
   import {
-    cleanContent, emptyRecipe, emptyStep, isBlank, isBlankStep, newId, stepName
+    cleanContent, emptyRecipe, emptyStep, isBlank, isBlankStep, stepName
   } from '$lib/recipe-data.js';
   import { recipes } from '$lib/recipes.svelte.js';
 
@@ -118,7 +118,7 @@
    * @param {import('$lib/recipe-data.js').Ingredient} paint
    */
   function addColor(step, paint) {
-    step.colors.push({ id: newId(), title: '', paints: [paint] });
+    step.colors.push({ id: crypto.randomUUID(), title: '', paints: [paint] });
     pickingFor = null;
   }
 </script>

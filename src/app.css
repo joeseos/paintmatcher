@@ -125,7 +125,6 @@ button {
   color: var(--fg-muted);
 }
 
-/* Scrollbar styling */
 ::-webkit-scrollbar {
   width: 6px;
 }

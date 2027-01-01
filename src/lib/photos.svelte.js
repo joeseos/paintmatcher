@@ -3,7 +3,6 @@
  * so they are kept in this browser's IndexedDB. A photo never changes once it is saved: a
  * new picture gets a new id.
  */
-import { newId } from './recipe-data.js';
 
 /** @typedef {{ id: string, blob: Blob, savedAt: number }} StoredPhoto */
 
@@ -92,7 +91,7 @@ export const photos = {
 
   /** Save a picture that the visitor picked. @param {Blob} file @returns {Promise<string>} its id */
   async add(file) {
-    const id = newId();
+    const id = crypto.randomUUID();
     await photos.store(id, await shrink(file));
     // Ask the browser not to clear the photos when it runs low on space. It may say no.
     navigator.storage?.persist?.().catch(() => {});

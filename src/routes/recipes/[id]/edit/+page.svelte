@@ -19,7 +19,7 @@
     <div class="flex items-center gap-3">
       <h1 class="flex-1">{title}</h1>
       <span class="text-xs text-muted">Saved as you go</span>
-      <a class="btn btn-primary" href={exists ? `/recipes/${id}` : '/recipes'}>Done</a>
+      <a class="btn btn-primary btn-sm" href={exists ? `/recipes/${id}` : '/recipes'}>Done</a>
     </div>
     {#key id}
       <RecipeEditor {id} />

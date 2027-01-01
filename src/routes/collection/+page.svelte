@@ -57,7 +57,7 @@
 <main class="column">
   <div class="flex items-center justify-between">
     <h1>My collection</h1>
-    <button class="btn btn-primary" onclick={() => (scanning = true)}>
+    <button class="btn btn-primary btn-sm" onclick={() => (scanning = true)}>
       <Icon name="barcode" />
       Scan barcodes
     </button>
@@ -68,7 +68,7 @@
 
   <div class="tabs tabs-box border border-base-300 bg-base-100">
     {#each tabs as { id, label, count } (id)}
-      <button class="tab flex-1 font-medium text-muted aria-pressed:bg-primary aria-pressed:text-primary-content" aria-pressed={tab === id} onclick={() => (tab = id)}>
+      <button class="tab flex-1 text-[13px] font-medium text-muted aria-pressed:bg-primary aria-pressed:text-primary-content" aria-pressed={tab === id} onclick={() => (tab = id)}>
         {label} <span class="ml-1.5 text-xs tabular-nums opacity-80">{count}</span>
       </button>
     {/each}
@@ -84,7 +84,7 @@
           aria-pressed={family?.id === id}
           onclick={() => (chosenFamily = family?.id === id ? null : id)}
         >
-          <ColorSwatch {hex} size={16} />
+          <ColorSwatch {hex} size={12} />
           {label} <span class="text-xs tabular-nums text-muted">{paints.length}</span>
         </button>
       {/each}
@@ -93,13 +93,13 @@
 
   {#each groups as [range, paints] (range)}
     <section>
-      <h2 class="mb-2">{range}</h2>
+      <h2 class="mb-1.5">{range}</h2>
       <div class="panel overflow-hidden">
         {#each paints as paint (paint.name)}
           <div class="flex items-center gap-1 border-base-300 pr-3 not-last:border-b sm:gap-3">
             <a class="flex min-w-0 flex-1 items-center gap-3 self-stretch hover:underline" href={matchLink(paint)} title="Find matches for {paint.name}">
-              <span class="min-h-14 w-14 shrink-0 self-stretch" style="background-color: #{paint.hex};" aria-hidden="true"></span>
-              <span class="py-2 text-sm leading-tight font-medium wrap-anywhere">{paint.name}</span>
+              <span class="min-h-11 w-11 shrink-0 self-stretch" style="background-color: #{paint.hex};" aria-hidden="true"></span>
+              <span class="py-2 text-[13px] leading-tight font-medium wrap-anywhere">{paint.name}</span>
             </a>
             <PaintCount {paint} />
             <SaveButtons {paint} removable />

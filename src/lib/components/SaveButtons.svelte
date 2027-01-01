@@ -60,8 +60,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
     border-radius: var(--radius-field);
     background: color-mix(in srgb, currentColor 8%, transparent);
     cursor: pointer;

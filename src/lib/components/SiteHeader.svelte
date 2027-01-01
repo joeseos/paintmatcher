@@ -16,7 +16,7 @@
 <header>
   <div class="header-inner">
     <a class="brand" href="/">
-      <img src="/web-app-manifest-192x192.png" alt="" width="38" height="38" />
+      <img src="/web-app-manifest-192x192.png" alt="" width="28" height="28" />
       <span class="title">Paint Matcher</span>
     </a>
     <!-- The apps have the tabs at the bottom instead, and so does the installed site on phones (see app.css). -->
@@ -31,7 +31,7 @@
       </nav>
     {/if}
     <a class="settings btn btn-ghost btn-square" href="/settings" aria-label="Settings" title="Settings" aria-current={page.url.pathname === '/settings' ? 'page' : undefined}>
-      <Icon name="settings" size={20} strokeWidth={1.75} />
+      <Icon name="settings" size={18} strokeWidth={1.75} />
     </a>
   </div>
 </header>
@@ -65,18 +65,18 @@
   .brand {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     flex: 1;
     min-width: 0;
   }
 
   img {
     flex-shrink: 0;
-    border-radius: 9px;
+    border-radius: 7px;
   }
 
   .title {
-    font-size: 17px;
+    font-size: 15px;
     font-weight: 700;
     letter-spacing: -0.01em;
   }
@@ -89,6 +89,7 @@
     --tab-p: 0.375rem;
     flex-wrap: nowrap;
     height: 100%;
+    font-size: 13px;
     font-weight: 500;
     white-space: nowrap;
     color: var(--color-muted);
@@ -117,7 +118,7 @@
     nav {
       order: 1;
       width: 100%;
-      height: 40px;
+      height: 36px;
       align-self: flex-end;
     }
     .tab {

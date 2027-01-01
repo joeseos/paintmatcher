@@ -34,10 +34,10 @@
   --color-error: #b3261e;
   --color-error-content: #ffffff;
   --radius-selector: 1rem;
-  --radius-field: 0.5rem;
-  --radius-box: 0.75rem;
+  --radius-field: 0.375rem;
+  --radius-box: 0.5rem;
   --size-selector: 0.25rem;
-  --size-field: 0.25rem;
+  --size-field: 0.225rem;
   --border: 1px;
   --depth: 0;
   --noise: 0;
@@ -67,10 +67,10 @@
   --color-error: #f2777a;
   --color-error-content: #2a0507;
   --radius-selector: 1rem;
-  --radius-field: 0.5rem;
-  --radius-box: 0.75rem;
+  --radius-field: 0.375rem;
+  --radius-box: 0.5rem;
   --size-selector: 0.25rem;
-  --size-field: 0.25rem;
+  --size-field: 0.225rem;
   --border: 1px;
   --depth: 0;
   --noise: 0;
@@ -84,13 +84,13 @@
 
 :root {
   /* The safe areas are what a phone covers with its status bar, camera cutout and home indicator. */
-  --header-height: calc(64px + env(safe-area-inset-top));
+  --header-height: calc(52px + env(safe-area-inset-top));
   --bottom-height: env(safe-area-inset-bottom);
 }
 
 @media (max-width: 640px) {
   :root {
-    --header-height: calc(104px + env(safe-area-inset-top));
+    --header-height: calc(84px + env(safe-area-inset-top));
   }
 }
 
@@ -99,7 +99,7 @@
  * once the site is installed on the home screen.
  */
 :root:has(.tab-bar.always) {
-  --header-height: calc(60px + env(safe-area-inset-top));
+  --header-height: calc(48px + env(safe-area-inset-top));
   --bottom-height: calc(56px + env(safe-area-inset-bottom));
 }
 .tab-bar:not(.always) {
@@ -107,7 +107,7 @@
 }
 @media (display-mode: standalone) and (max-width: 640px) {
   :root {
-    --header-height: calc(60px + env(safe-area-inset-top));
+    --header-height: calc(48px + env(safe-area-inset-top));
     --bottom-height: calc(56px + env(safe-area-inset-bottom));
   }
   .tab-bar:not(.always) {
@@ -127,13 +127,13 @@
     -moz-osx-font-smoothing: grayscale;
   }
   h1 {
-    font-size: 1.5rem;
+    font-size: 1.25rem;
     font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 1.25;
   }
   h2 {
-    font-size: 1rem;
+    font-size: 0.875rem;
     font-weight: 600;
   }
 }
@@ -141,7 +141,7 @@
 @layer components {
   /* The layout of most pages. */
   .column {
-    @apply mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 pt-6 pb-10;
+    @apply mx-auto flex w-full max-w-2xl flex-col gap-3 px-4 pt-4 pb-8;
   }
   /* A paint or step on a white panel. */
   .panel {
@@ -154,9 +154,15 @@
 }
 
 @layer utilities {
-  /* Phones zoom in on a field with smaller text. */
   .input,
   .textarea {
-    font-size: 16px;
+    font-size: 14px;
+  }
+  /* Phones zoom in on a field with smaller text. */
+  @media (pointer: coarse) {
+    .input,
+    .textarea {
+      font-size: 16px;
+    }
   }
 }

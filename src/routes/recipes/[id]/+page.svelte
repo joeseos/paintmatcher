@@ -62,15 +62,15 @@
     </div>
 
     {@render gallery(recipe.photos, name)}
-    {#if recipe.notes.trim()}<p class="text-sm wrap-anywhere whitespace-pre-line text-muted">{recipe.notes}</p>{/if}
+    {#if recipe.notes.trim()}<p class="text-[13px] wrap-anywhere whitespace-pre-line text-muted">{recipe.notes}</p>{/if}
 
     {#each recipe.steps as step, index (step.id)}
-      <section class="panel gap-4 p-5">
+      <section class="panel gap-2.5 px-4 py-3">
         <h2 class="wrap-anywhere">{stepName(step, index)}</h2>
         {#each step.colors as color, colorIndex (color.id)}
-          <div class="flex items-center gap-3 text-sm">
+          <div class="flex items-center gap-3 text-[13px]">
             {#if step.colors.length > 1}<span class="w-3 font-semibold text-muted tabular-nums">{colorIndex + 1}</span>{/if}
-            <ColorSwatch hex={colorHex(color)} size={40} />
+            <ColorSwatch hex={colorHex(color)} size={28} />
             <div class="min-w-0 wrap-anywhere">
               {#if color.title.trim()}<p class="font-semibold">{color.title}</p>{/if}
               {#if color.paints.length === 1}
@@ -84,19 +84,19 @@
             </div>
           </div>
         {/each}
-        {#if step.notes.trim()}<p class="text-sm wrap-anywhere whitespace-pre-line text-muted">{step.notes}</p>{/if}
+        {#if step.notes.trim()}<p class="text-[13px] wrap-anywhere whitespace-pre-line text-muted">{step.notes}</p>{/if}
         {@render gallery(step.photos, stepName(step, index))}
       </section>
     {/each}
 
     {#if paints.length > 0}
-      <section class="panel gap-3 p-5">
+      <section class="panel gap-2.5 px-4 py-3">
         <h2>Paints used</h2>
         {#each paints as paint (paintKey(paint))}
-          <div class="flex items-center gap-3 text-sm">
+          <div class="flex items-center gap-3 text-[13px]">
             {#if paint.hex !== null}
               <a class="group flex min-w-0 flex-1 items-center gap-3" href={matchLink(paint)} title="Find matches for {paint.name}">
-                <ColorSwatch hex={paint.hex} size={36} />
+                <ColorSwatch hex={paint.hex} size={28} />
                 <span class="flex min-w-0 flex-col wrap-anywhere">
                   <span class="font-medium group-hover:underline">{paint.name}</span>
                   <span class="text-xs text-muted">{paint.range}</span>
@@ -104,7 +104,7 @@
               </a>
               <SaveButtons {paint} />
             {:else}
-              <ColorSwatch hex={null} size={36} />
+              <ColorSwatch hex={null} size={28} />
               <span>{paint.name}</span>
             {/if}
           </div>

@@ -26,12 +26,12 @@
   <title>Settings | Paint Matcher</title>
 </svelte:head>
 
-<main class="column gap-6">
+<main class="column gap-5">
   <h1>Settings</h1>
 
   <section class="flex flex-col gap-2">
     <h2>Matches</h2>
-    <div class="panel gap-4 p-5 text-sm text-muted">
+    <div class="panel gap-3 p-4 text-[13px] text-muted">
       <p id="brands-label">Show matches from these brands. You can still search for paints from all of them.</p>
       <div class="flex flex-wrap gap-2" role="group" aria-labelledby="brands-label">
         {#each BRANDS as brand (brand)}
@@ -59,14 +59,14 @@
     <h2 id="theme-label">Theme</h2>
     <div class="tabs tabs-box border border-base-300 bg-base-100" role="group" aria-labelledby="theme-label">
       {#each themes as { id, label } (id)}
-        <button class="tab flex-1 font-medium text-muted aria-pressed:bg-primary aria-pressed:text-primary-content" aria-pressed={settings.theme === id} onclick={() => (settings.theme = id)}>{label}</button>
+        <button class="tab flex-1 text-[13px] font-medium text-muted aria-pressed:bg-primary aria-pressed:text-primary-content" aria-pressed={settings.theme === id} onclick={() => (settings.theme = id)}>{label}</button>
       {/each}
     </div>
   </section>
 
   <section class="flex flex-col gap-2">
     <h2><label for="name">Your name</label></h2>
-    <div class="panel gap-4 p-5 text-sm text-muted">
+    <div class="panel gap-3 p-4 text-[13px] text-muted">
       <input class="input w-full text-base-content" id="name" type="text" bind:value={profile.name} autocomplete="nickname" maxlength="60" aria-describedby="name-hint" />
       <p id="name-hint">Shown on the recipe PDFs you share. Leave it empty to share them without a name.</p>
     </div>
@@ -74,14 +74,14 @@
 
   <section class="flex flex-col gap-2" id="sync">
     <h2>Sync</h2>
-    <div class="panel gap-4 p-5 text-sm text-muted">
+    <div class="panel gap-3 p-4 text-[13px] text-muted">
       <SyncPanel />
     </div>
   </section>
 
   <section class="flex flex-col gap-2" id="about">
     <h2>About</h2>
-    <div class="panel gap-4 p-5 text-sm text-muted">
+    <div class="panel gap-3 p-4 text-[13px] text-muted">
       <h3 class="font-semibold text-base-content">How matching works</h3>
       <p>
         Paint Matcher compares colors with Delta E 2000 (CIEDE2000), which measures how different two colors look

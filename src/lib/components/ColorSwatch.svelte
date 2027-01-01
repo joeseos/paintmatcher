@@ -15,7 +15,7 @@
 <style>
   .swatch {
     display: block;
-    border-radius: 8px;
+    border-radius: 6px;
     flex-shrink: 0;
     box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-base-content) 15%, transparent);
   }

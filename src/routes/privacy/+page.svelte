@@ -6,7 +6,7 @@
   <h1>Privacy</h1>
   <p class="text-xs text-muted">For paintmatcher.app and the Paint Matcher apps for Android and iOS. Last changed on 31 December 2026.</p>
 
-  <div class="panel gap-2 p-5 text-sm text-muted [&_a]:link [&_h2]:mt-4 [&_h2]:text-base-content">
+  <div class="panel gap-2 p-4 text-[13px] text-muted [&_a]:link [&_h2]:mt-4 [&_h2]:text-base-content">
     <p>
       Paint Matcher has no accounts, no ads and no tracking. What you save stays with you, and the
       maker of Paint Matcher cannot see it.

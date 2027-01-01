@@ -128,9 +128,9 @@
 <main>
   <h1 class="sr-only">Paint Matcher</h1>
   <div class="sticky top-(--header-height) z-50 border-b border-base-300 bg-base-100">
-    <div class="relative mx-auto max-w-2xl px-4 py-3" onfocusout={handleFocusOut}>
-      <label class="input input-lg w-full bg-base-200 focus-within:input-primary">
-        <Icon name="search" size={18} />
+    <div class="relative mx-auto max-w-2xl px-4 py-2" onfocusout={handleFocusOut}>
+      <label class="input w-full bg-base-200 focus-within:input-primary">
+        <Icon name="search" size={16} />
         <input
           bind:this={inputRef}
           bind:value={query}
@@ -144,7 +144,7 @@
         />
         {#if query}
           <button class="btn btn-ghost btn-circle btn-sm -mr-2" onclick={clearQuery} aria-label="Clear search">
-            <Icon name="x" size={18} />
+            <Icon name="x" size={16} />
           </button>
         {/if}
       </label>
@@ -158,8 +158,8 @@
               onmousedown={(event) => event.preventDefault()}
               onclick={() => selectPaint(paint)}
             >
-              <span class="w-11 self-stretch" style="background-color: #{paint.hex};" aria-hidden="true"></span>
-              <span class="py-3 text-sm font-medium">{paint.name}</span>
+              <span class="w-9 self-stretch" style="background-color: #{paint.hex};" aria-hidden="true"></span>
+              <span class="py-2.5 text-[13px] font-medium">{paint.name}</span>
               <span class="ml-auto text-right text-xs text-muted">{paint.range}</span>
             </button>
           {/each}
@@ -170,7 +170,7 @@
 
   <div class="column">
     {#if selectedPaint}
-      <div class="flex flex-col gap-3 text-sm">
+      <div class="flex flex-col gap-2 text-[13px]">
         <p class="text-muted">
           {equivalentCount} equivalent{equivalentCount !== 1 ? 's' : ''} found for <strong class="text-base-content">{selectedPaint.name}</strong>
         </p>
@@ -192,13 +192,13 @@
       </div>
     {:else}
       <div>
-        <h2 class="text-xl font-bold tracking-tight">Find the same color in another brand</h2>
-        <p class="mt-1 text-sm text-muted">Search by name, or start with one of these Warhammer paints.</p>
+        <h2 class="text-base font-bold tracking-tight">Find the same color in another brand</h2>
+        <p class="mt-0.5 text-[13px] text-muted">Search by name, or pick a Warhammer paint.</p>
       </div>
       <div class="grid grid-cols-3 overflow-hidden rounded-box sm:grid-cols-6">
         {#each starters as { name, paint } (name)}
           <button
-            class="flex h-20 cursor-pointer items-end bg-base-300 p-2.5 text-left text-xs leading-tight font-semibold -outline-offset-4 sm:h-28"
+            class="flex h-14 cursor-pointer items-end bg-base-300 p-2 text-left text-[11px] leading-tight font-medium -outline-offset-4 sm:h-16"
             style={paint && `background-color: #${paint.hex}; color: ${getContrastColor(paint.hex)};`}
             disabled={!paint}
             onclick={() => selectPaint(paint)}

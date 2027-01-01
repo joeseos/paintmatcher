@@ -126,7 +126,7 @@
 <div class="flex flex-col gap-4">
   <StorageWarning />
 
-  <section class="panel gap-5 p-5">
+  <section class="panel gap-4 p-4">
     <label class="flex flex-col gap-2">
       <span class="field-name">Miniature</span>
       <input class="input w-full" type="text" bind:value={draft.name} placeholder="What did you paint?" maxlength="200" />
@@ -148,7 +148,7 @@
 
   {#each draft.steps as step, index (step.id)}
     {@const name = stepName(step, index)}
-    <section class="panel gap-5 p-5" aria-label={name}>
+    <section class="panel gap-4 p-4" aria-label={name}>
       <div class="flex flex-col gap-2">
         <div class="-mr-2 flex items-center">
           <label class="field-name flex-1" for="title-{step.id}">Name</label>
@@ -200,7 +200,7 @@
     </section>
   {/each}
 
-  <button class="btn btn-primary btn-lg" onclick={addStep}>Add step</button>
+  <button class="btn btn-primary" onclick={addStep}>Add step</button>
 </div>
 
 <style>

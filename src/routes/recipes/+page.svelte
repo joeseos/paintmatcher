@@ -17,31 +17,31 @@
 <main class="column">
   <div class="flex items-center justify-between">
     <h1>Recipes</h1>
-    <a class="btn btn-primary" href="/recipes/new">New recipe</a>
+    <a class="btn btn-primary btn-sm" href="/recipes/new">New recipe</a>
   </div>
 
   <StorageWarning />
 
   {#if recipes.list.length > 0}
-    <ul class="flex flex-col gap-3">
+    <ul class="flex flex-col gap-2">
       {#each recipes.list as recipe (recipe.id)}
         {@const paints = paintsIn(recipe)}
         {@const cover = photosIn(recipe)[0]}
         <li>
-          <a class="panel min-h-28 flex-row overflow-hidden hover:bg-base-200" href="/recipes/{recipe.id}">
+          <a class="panel min-h-20 flex-row overflow-hidden hover:bg-base-200" href="/recipes/{recipe.id}">
             {#if cover}
               <span class="cover"><Photo id={cover} alt="" /></span>
             {/if}
-            <span class="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-5 py-4">
-              <span class="font-semibold wrap-anywhere">{recipeName(recipe)}</span>
+            <span class="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-4 py-3">
+              <span class="text-sm font-semibold wrap-anywhere">{recipeName(recipe)}</span>
               <span class="text-xs text-muted">
                 {recipe.steps.length} step{recipe.steps.length === 1 ? '' : 's'},
                 {paints.length} paint{paints.length === 1 ? '' : 's'}
               </span>
               {#if paints.length > 0}
-                <span class="mt-2 flex flex-wrap items-center gap-1.5">
+                <span class="mt-1.5 flex flex-wrap items-center gap-1">
                   {#each paints.slice(0, SWATCHES) as paint (paintKey(paint))}
-                    <ColorSwatch hex={paint.hex} size={26} />
+                    <ColorSwatch hex={paint.hex} size={20} />
                   {/each}
                   {#if paints.length > SWATCHES}<span class="text-xs text-muted">+{paints.length - SWATCHES}</span>{/if}
                 </span>
@@ -65,7 +65,7 @@
   /* Out of the flow, so that a tall photo does not stretch the row. */
   .cover {
     position: relative;
-    width: 112px;
+    width: 88px;
     flex-shrink: 0;
   }
   .cover > :global(*) {

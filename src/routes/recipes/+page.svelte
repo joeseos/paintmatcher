@@ -1,5 +1,6 @@
 <script>
   import ColorSwatch from '$lib/components/ColorSwatch.svelte';
+  import Miniature from '$lib/components/Miniature.svelte';
   import Photo from '$lib/components/Photo.svelte';
   import StorageWarning from '$lib/components/StorageWarning.svelte';
   import SyncNote from '$lib/components/SyncNote.svelte';
@@ -17,7 +18,7 @@
 <main class="column">
   <div class="heading">
     <h1>Recipes</h1>
-    <a class="button" href="/recipes/new">New recipe</a>
+    <a class="button primary" href="/recipes/new">New recipe</a>
   </div>
 
   <StorageWarning />
@@ -53,6 +54,7 @@
     </ul>
   {:else if recipes.loaded}
     <div class="empty">
+      <Miniature primed />
       <p>Write down how you painted a miniature, so you can do it again.</p>
       <p>Add the paints and mixes you used in each step, with notes and photos.</p>
     </div>
@@ -105,8 +107,10 @@
   }
 
   .name {
-    font-size: 15px;
+    font-family: var(--font-display);
+    font-size: 22px;
     font-weight: 600;
+    line-height: 1.15;
     overflow-wrap: anywhere;
   }
 
@@ -118,7 +122,14 @@
   .swatches {
     display: flex;
     align-items: center;
-    gap: 4px;
-    margin-top: 6px;
+    align-self: flex-start;
+    gap: 5px;
+    margin-top: 8px;
+    padding: 0 6px;
+    border-bottom: 5px solid var(--wood);
+  }
+
+  .empty :global(svg) {
+    margin: 0 auto 20px;
   }
 </style>

@@ -43,7 +43,7 @@
   header {
     height: var(--header-height);
     padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
-    background: var(--bg-card);
+    background: var(--bg);
     border-bottom: 1px solid var(--border);
     /*
      * Not sticky: on an iPhone, a sticky header moves along when the page is pulled past its top.
@@ -86,10 +86,10 @@
 
   .title {
     display: block;
-    font-size: 16px;
+    font-family: var(--font-display);
+    font-size: 23px;
     font-weight: 600;
-    letter-spacing: -0.01em;
-    line-height: 1.2;
+    line-height: 1.05;
   }
 
   .subtitle {
@@ -127,7 +127,7 @@
   }
   .nav-link[aria-current] {
     background: var(--bg-hover);
-    color: var(--fg);
+    color: var(--accent);
   }
 
   .settings {
@@ -143,7 +143,7 @@
   }
   .settings[aria-current] {
     background: var(--bg-hover);
-    color: var(--fg);
+    color: var(--accent);
   }
 
   .nav-count {

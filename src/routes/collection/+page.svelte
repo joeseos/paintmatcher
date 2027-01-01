@@ -57,7 +57,7 @@
 <main class="column">
   <div class="title">
     <h1>My collection</h1>
-    <button class="scan" onclick={() => (scanning = true)}>
+    <button class="button primary scan" onclick={() => (scanning = true)}>
       <Icon name="barcode" />
       Scan barcodes
     </button>
@@ -135,14 +135,6 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 9px 14px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    font-size: 13px;
-    font-weight: 500;
-  }
-  .scan:hover {
-    background: var(--bg-hover);
   }
 
   .tabs {
@@ -153,15 +145,17 @@
 
   .tab {
     padding: 10px 14px;
-    font-size: 14px;
-    font-weight: 500;
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.2;
     color: var(--fg-muted);
-    border-bottom: 2px solid transparent;
+    border-bottom: 3px solid transparent;
     margin-bottom: -1px;
   }
   .tab[aria-pressed='true'] {
     color: var(--fg);
-    border-bottom-color: var(--fg);
+    border-bottom-color: var(--accent);
   }
 
   .count {
@@ -182,6 +176,7 @@
     gap: 7px;
     flex-shrink: 0;
     padding: 6px 12px;
+    background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: 999px;
     font-size: 13px;
@@ -191,12 +186,12 @@
   /* Phones keep the last thing touched in :hover, and it would then look selected too. */
   @media (hover: hover) {
     .filter:hover {
-      background: var(--bg-hover);
+      border-color: var(--ring);
     }
   }
   .filter[aria-pressed='true'] {
-    background: var(--bg-hover);
-    border-color: var(--fg);
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
   }
 
   .dot {
@@ -224,14 +219,17 @@
     background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 12px 0 8px;
+    padding-bottom: 6px;
+    overflow: hidden;
   }
 
   h2 {
-    padding: 0 20px 6px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--fg-muted);
+    margin-bottom: 6px;
+    padding: 6px 20px 7px;
+    background: var(--wood);
+    border-bottom: 3px solid var(--wood-edge);
+    color: var(--on-wood);
+    font-size: 19px;
   }
 
   .row {

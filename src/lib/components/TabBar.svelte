@@ -24,7 +24,7 @@
     z-index: 100;
     height: var(--bottom-height);
     padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    background: var(--bg-card);
+    background: var(--bg);
     border-top: 1px solid var(--border);
   }
 
@@ -49,6 +49,6 @@
     -webkit-tap-highlight-color: transparent;
   }
   a[aria-current] {
-    color: var(--fg);
+    color: var(--accent);
   }
 </style>

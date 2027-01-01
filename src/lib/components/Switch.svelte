@@ -37,17 +37,13 @@
     width: 14px;
     height: 14px;
     border-radius: 50%;
-    background: #fff;
+    background: var(--bg-card);
     transition: transform 0.15s;
   }
   input:checked {
-    background: #15803d;
+    background: var(--accent);
   }
   input:checked::after {
     transform: translateX(14px);
-  }
-  input:focus-visible {
-    outline: 2px solid var(--fg);
-    outline-offset: 2px;
   }
 </style>

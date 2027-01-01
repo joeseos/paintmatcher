@@ -217,11 +217,6 @@
     margin-bottom: 12px;
   }
 
-  h2 {
-    font-size: 16px;
-    font-weight: 600;
-  }
-
   .done {
     padding: 8px 14px;
     border: 1px solid var(--border);

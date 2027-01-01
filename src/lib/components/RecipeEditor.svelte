@@ -200,7 +200,7 @@
     </section>
   {/each}
 
-  <button class="button add-step" onclick={addStep}>Add step</button>
+  <button class="button primary add-step" onclick={addStep}>Add step</button>
 </div>
 
 <style>

@@ -43,7 +43,7 @@
 
   {#if isMix}
     <div class="mix-header">
-      <ColorSwatch hex={colorHex(color)} />
+      <ColorSwatch hex={colorHex(color)} mix />
       <span>Mix <span class="muted">(estimated color)</span></span>
     </div>
   {/if}

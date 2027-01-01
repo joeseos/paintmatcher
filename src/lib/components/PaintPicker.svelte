@@ -101,7 +101,7 @@
   .picker {
     border: 1px solid var(--ring);
     border-radius: var(--radius-sm);
-    background: var(--bg);
+    background: var(--bg-field);
     overflow: hidden;
   }
 

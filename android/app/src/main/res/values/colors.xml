@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The same as the light background in src/app.css. The dark one is in values-night. -->
-    <color name="background">#f4f4f6</color>
+    <color name="background">#c5dbcf</color>
     <color name="icon_background">#121318</color>
 </resources>

@@ -117,8 +117,6 @@
 
   h2 {
     margin-bottom: 8px;
-    font-size: 15px;
-    font-weight: 600;
   }
 
   h3 {
@@ -159,11 +157,11 @@
   }
   .brand[aria-pressed='true'] {
     background: var(--bg-hover);
-    border-color: var(--fg-muted);
+    border-color: var(--ring);
     color: var(--fg);
   }
   .brand[aria-pressed='true'] :global(svg) {
-    color: var(--good);
+    color: var(--accent);
   }
 
   .themes {
@@ -183,8 +181,8 @@
     color: var(--fg-muted);
   }
   .themes button[aria-pressed='true'] {
-    background: var(--bg-hover);
-    color: var(--fg);
+    background: var(--accent);
+    color: var(--on-accent);
   }
 
   .button:disabled {

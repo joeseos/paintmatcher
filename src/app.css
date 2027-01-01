@@ -1,19 +1,33 @@
 @import '@fontsource-variable/inter/wght.css';
 @import '@fontsource-variable/jetbrains-mono/wght.css';
+@import '@fontsource/barlow-condensed/600.css';
 
 :root {
   color-scheme: dark;
-  --bg: #121318;
-  --bg-card: #1a1b22;
-  --bg-hover: #22232c;
-  --fg: #e8e9ed;
-  --fg-muted: #7c7f8a;
-  --fg-subtle: #52545e;
-  --border: #2a2b35;
-  --ring: #3d3f4d;
-  --good: #4ade80;
-  --warning: #facc15;
+  /* A cutting mat. The background is its green, and --mat-line the grid printed on it. */
+  --bg: #0f3129;
+  --mat-line: rgba(255, 255, 255, 0.045);
+  --bg-card: #16211d;
+  --bg-field: #0e1613;
+  --bg-hover: rgba(226, 245, 236, 0.09);
+  --fg: #eaf2ee;
+  --fg-muted: #a3b8ae;
+  --border: #2b443b;
+  --ring: #4a675c;
+  --accent: #f2c53d;
+  --on-accent: #1f1a07;
+  --good: #5fd38a;
+  --warning: #f2c53d;
+  /* The wood of a paint rack. */
+  --wood: #b98a52;
+  --wood-edge: #8a6236;
+  /* The same in both themes. */
+  --on-wood: #241505;
+  --button: #f2c53d;
+  --on-button: #1f1a07;
   --font-sans: 'Inter Variable', system-ui, -apple-system, sans-serif;
+  /* Narrow, like the lettering on paint bottles. For names and headings. */
+  --font-display: 'Barlow Condensed', 'Inter Variable', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', monospace;
   --radius: 12px;
   --radius-sm: 8px;
@@ -25,16 +39,21 @@
 /* Set by showTheme in app.html. The apps have the background too, in colors.xml and Background.colorset. */
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: #f4f4f6;
+  --bg: #c5dbcf;
+  --mat-line: rgba(255, 255, 255, 0.22);
   --bg-card: #ffffff;
-  --bg-hover: #ebebef;
-  --fg: #1b1c22;
-  --fg-muted: #5f626d;
-  --fg-subtle: #858893;
-  --border: #dcdde3;
-  --ring: #b9bbc5;
-  --good: #15803d;
-  --warning: #a16207;
+  --bg-field: #f0f6f3;
+  --bg-hover: rgba(15, 75, 58, 0.09);
+  --fg: #12241d;
+  --fg-muted: #43594f;
+  --border: #a9c4b6;
+  --ring: #7f9f90;
+  --accent: #0d5a46;
+  --on-accent: #ffffff;
+  --good: #14733a;
+  --warning: #744b00;
+  --wood: #dcb27a;
+  --wood-edge: #b58549;
 }
 
 @media (max-width: 640px) {
@@ -79,6 +98,13 @@ body {
   font-family: var(--font-sans);
   padding: var(--header-height) env(safe-area-inset-right) 0 env(safe-area-inset-left);
   background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--mat-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mat-line) 1px, transparent 1px),
+    linear-gradient(var(--mat-line) 2px, transparent 2px),
+    linear-gradient(90deg, var(--mat-line) 2px, transparent 2px);
+  background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+  background-position: center top;
   color: var(--fg);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -89,10 +115,20 @@ body {
   background: color-mix(in srgb, var(--fg) 12%, transparent);
 }
 
-h1 {
-  font-size: 20px;
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-size: 21px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+h1 {
+  font-size: 32px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 input::placeholder,
@@ -117,7 +153,8 @@ button {
   padding: 8px 14px;
   border: 1px solid var(--ring);
   border-radius: var(--radius-sm);
-  background: var(--bg-hover);
+  /* On top of the card color, so that the grid of the mat does not show through. */
+  background: linear-gradient(var(--bg-hover), var(--bg-hover)) var(--bg-card);
   color: var(--fg);
   font-size: 13px;
   font-weight: 500;
@@ -126,6 +163,15 @@ button {
 }
 .button:hover {
   border-color: var(--fg-muted);
+}
+.button.primary {
+  background: var(--button);
+  border-color: transparent;
+  color: var(--on-button);
+  font-weight: 600;
+}
+.button.primary:hover {
+  background: color-mix(in srgb, var(--button) 88%, #fff);
 }
 .button.quiet {
   background: none;
@@ -151,7 +197,7 @@ button {
 .text-input {
   width: 100%;
   padding: 10px 12px;
-  background: var(--bg);
+  background: var(--bg-field);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   color: var(--fg);
@@ -160,7 +206,7 @@ button {
   font-size: 16px;
 }
 .text-input:focus {
-  border-color: var(--fg-muted);
+  border-color: var(--accent);
 }
 
 /* The layout of most pages. */

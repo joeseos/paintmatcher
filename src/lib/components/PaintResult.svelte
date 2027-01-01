@@ -35,7 +35,7 @@
     style="background-color: #{paint.hex}; color: {textColor};"
   >
     <div class="header-info">
-      <span class="header-name"><mark>{paint.name}</mark></span>
+      <span class="header-name">{paint.name}</span>
       <span class="header-range">{paint.range} · {kindLabel(paint)}</span>
     </div>
     <div class="header-actions">
@@ -51,6 +51,9 @@
       <SaveButtons {paint} />
     </div>
   </div>
+  <svg class="brush-edge" viewBox="0 0 400 20" preserveAspectRatio="none" fill="#{paint.hex}" aria-hidden="true">
+    <path d="M0 0h400v7c-22 3-40 1-62 3s-34 6-58 5-30-5-54-4-38 7-66 7-36-6-60-6-32 4-52 3S16 9 0 11ZM24 15c30 3 62 1 92 3-32 2-66 1-92-3ZM268 18c36 0 70-4 104-5-30 5-68 8-104 5Z" />
+  </svg>
 
   {#snippet section(/** @type {import('$lib/paint-matching.js').MatchQuality} */ quality, /** @type {string} */ label)}
     {@const items = matches.filter((match) => match.quality === quality)}
@@ -102,11 +105,10 @@
   }
 
   .color-header {
-    padding: 16px 20px;
+    padding: 20px 20px 12px;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    flex-direction: column;
+    gap: 22px;
   }
 
   .header-info {
@@ -117,43 +119,42 @@
   }
 
   .header-name {
-    font-size: 16px;
+    font-family: var(--font-display);
+    font-size: 34px;
     font-weight: 600;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .header-name mark {
-    background: rgba(255, 255, 255, 0.2);
-    color: inherit;
-    font-weight: 700;
-    border-radius: 3px;
-    padding: 0 2px;
+    line-height: 1.05;
+    overflow-wrap: anywhere;
   }
 
   .header-range {
-    font-size: 12px;
-    opacity: 0.75;
+    font-size: 13px;
+    opacity: 0.85;
   }
 
   .header-actions {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 8px;
-    flex-shrink: 0;
+  }
+
+  .brush-edge {
+    display: block;
+    width: 100%;
+    height: 18px;
   }
 
   .copy-btn {
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 500;
     font-family: var(--font-mono);
-    opacity: 0.7;
+    opacity: 0.85;
     transition: opacity 0.15s;
-    padding: 4px 8px;
+    padding: 6px 8px;
+    margin-left: -8px;
     border-radius: 6px;
     flex-shrink: 0;
   }
@@ -161,7 +162,7 @@
     opacity: 1;
   }
 
-  .match-section {
+  .match-section + .match-section {
     border-top: 1px solid var(--border);
   }
 
@@ -169,14 +170,13 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 10px 20px 6px;
+    padding: 12px 20px 4px;
   }
 
   .section-label {
-    font-size: 11px;
+    font-family: var(--font-display);
+    font-size: 19px;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
   }
 
   .match-label {
@@ -192,8 +192,8 @@
   }
 
   .section-count {
-    font-size: 11px;
-    color: var(--fg-subtle);
+    font-size: 13px;
+    color: var(--fg-muted);
   }
 
   .equiv-row {
@@ -240,13 +240,13 @@
   .equiv-hex {
     font-family: var(--font-mono);
     font-size: 11px;
-    color: var(--fg-subtle);
+    color: var(--fg-muted);
   }
 
   .delta-badge {
     font-family: var(--font-mono);
-    font-size: 10px;
-    font-weight: 500;
+    font-size: 12px;
+    font-weight: 600;
     padding: 1px 6px;
     border-radius: 4px;
   }

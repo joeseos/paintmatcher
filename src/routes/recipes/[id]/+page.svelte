@@ -70,7 +70,7 @@
         {#each step.colors as color, colorIndex (color.id)}
           <div class="color">
             {#if step.colors.length > 1}<span class="number">{colorIndex + 1}</span>{/if}
-            <ColorSwatch hex={colorHex(color)} />
+            <ColorSwatch hex={colorHex(color)} mix={color.paints.length > 1} />
             <div class="color-info">
               {#if color.title.trim()}<p class="color-title">{color.title}</p>{/if}
               {#if color.paints.length === 1}
@@ -142,8 +142,6 @@
   }
 
   h2 {
-    font-size: 15px;
-    font-weight: 600;
     overflow-wrap: anywhere;
   }
   .number {

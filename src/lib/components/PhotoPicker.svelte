@@ -1,6 +1,6 @@
 <script>
   import Photo from '$lib/components/Photo.svelte';
-  import XIcon from '$lib/components/XIcon.svelte';
+  import Icon from '$lib/components/Icon.svelte';
   import { photos, UnreadablePhotoError } from '$lib/photos.svelte.js';
 
   /**
@@ -45,13 +45,13 @@
     <div class="photo">
       <Photo {id} alt="{label}, photo {index + 1}" />
       <button onclick={() => remove(id)} aria-label="Remove photo {index + 1}" title="Remove photo">
-        <XIcon size={14} strokeWidth={2.5} />
+        <Icon name="x" size={14} strokeWidth={2.5} />
       </button>
     </div>
   {/each}
   <label class="add" class:busy={adding}>
     <input type="file" accept="image/*" multiple onchange={add} disabled={adding} aria-label="Add photos: {label}" />
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
+    <Icon name="camera" size={20} strokeWidth={1.75} />
     <span>{adding ? 'Adding…' : 'Add photo'}</span>
   </label>
 </div>

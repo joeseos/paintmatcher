@@ -1,7 +1,38 @@
-/** What every kind of saved paint has in common. */
-import { FINISH_LABELS, TYPE_LABELS } from './color-utils.js';
+/** What every paint has in common, from the catalog or saved. */
 
 /** @typedef {import('./paint-data.js').Paint} Paint */
+
+const TYPE_LABELS = {
+  opaque: 'Opaque',
+  wash: 'Wash',
+  contrast: 'Contrast',
+  ink: 'Ink',
+  glaze: 'Glaze',
+  effect: 'Effect',
+  texture: 'Texture',
+  pigment: 'Pigment',
+  varnish: 'Varnish',
+  primer: 'Primer',
+};
+
+const FINISH_LABELS = {
+  standard: '',
+  metallic: 'Metallic',
+  fluorescent: 'Fluorescent',
+  gloss: 'Gloss',
+};
+
+/**
+ * Type and finish as text, e.g. "Wash", "Metallic" or "Contrast, metallic".
+ * @param {Paint} paint
+ * @returns {string}
+ */
+export function kindLabel(paint) {
+  const type = TYPE_LABELS[paint.type ?? 'opaque'];
+  const finish = FINISH_LABELS[paint.finish ?? 'standard'];
+  if (!finish) return type;
+  return paint.type ? `${type}, ${finish.toLowerCase()}` : finish;
+}
 
 /** The most parts of a paint in a mix, and the most bottles of a paint in the collection. */
 export const MAX_AMOUNT = 99;

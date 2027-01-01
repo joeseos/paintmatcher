@@ -2,6 +2,7 @@
   import { page } from '$app/state';
   import { isApp } from '$lib/app.js';
   import { collection } from '$lib/collection.svelte.js';
+  import Icon from '$lib/components/Icon.svelte';
   import { isCurrent, navLinks } from '$lib/nav-links.js';
   import { recipes } from '$lib/recipes.svelte.js';
 
@@ -15,9 +16,7 @@
 <header>
   <div class="header-inner">
     <a class="brand" href="/">
-      <span class="logo-icon" aria-hidden="true">
-        <img src="/web-app-manifest-192x192.png" alt="" width="38" height="38" />
-      </span>
+      <img src="/web-app-manifest-192x192.png" alt="" width="38" height="38" />
       <span class="brand-text">
         <span class="title">Paint Matcher</span>
         <span class="subtitle">Find matching paints across miniature paint ranges</span>
@@ -35,10 +34,7 @@
       </nav>
     {/if}
     <a class="settings" href="/settings" aria-label="Settings" title="Settings" aria-current={page.url.pathname === '/settings' ? 'page' : undefined}>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="3"></circle>
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-2.88-1.2l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 3.09 14H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.3-2.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.88 1.2l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-      </svg>
+      <Icon name="settings" size={20} strokeWidth={1.75} />
     </a>
   </div>
 </header>
@@ -79,21 +75,9 @@
     text-decoration: none;
   }
 
-  .logo-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  img {
     flex-shrink: 0;
-    overflow: hidden;
-  }
-
-  .logo-icon img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
+    border-radius: 10px;
   }
 
   .brand-text {

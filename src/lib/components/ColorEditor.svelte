@@ -2,7 +2,7 @@
   import ColorSwatch from '$lib/components/ColorSwatch.svelte';
   import MoveButtons from '$lib/components/MoveButtons.svelte';
   import PaintPicker from '$lib/components/PaintPicker.svelte';
-  import XIcon from '$lib/components/XIcon.svelte';
+  import Icon from '$lib/components/Icon.svelte';
   import { MAX_AMOUNT } from '$lib/paint.js';
   import { colorHex } from '$lib/recipe-data.js';
 
@@ -33,18 +33,12 @@
     if (color.paints.length === 1) onremove();
     else color.paints.splice(paintIndex, 1);
   }
-
-  /** @param {number} paintIndex @param {number} change */
-  function changeParts(paintIndex, change) {
-    const paint = color.paints[paintIndex];
-    paint.parts = Math.min(MAX_AMOUNT, Math.max(1, paint.parts + change));
-  }
 </script>
 
 <div class="color">
   <label class="title">
     {#if count > 1}<span class="number">{index + 1}</span>{/if}
-    <input type="text" bind:value={color.title} placeholder="Base coat, layer, glaze…" aria-label="What you did with this paint or mix" maxlength="200" />
+    <input class="text-input" type="text" bind:value={color.title} placeholder="Base coat, layer, glaze…" aria-label="What you did with this paint or mix" maxlength="200" />
   </label>
 
   {#if isMix}
@@ -63,13 +57,13 @@
       </span>
       {#if isMix}
         <span class="parts" role="group" aria-label="Parts of {paint.name}">
-          <button onclick={() => changeParts(paintIndex, -1)} disabled={paint.parts <= 1} aria-label="Fewer parts">−</button>
+          <button onclick={() => paint.parts--} disabled={paint.parts <= 1} aria-label="Fewer parts">−</button>
           <span aria-live="polite">{paint.parts} <span class="muted">{paint.parts === 1 ? 'part' : 'parts'}</span></span>
-          <button onclick={() => changeParts(paintIndex, 1)} disabled={paint.parts >= MAX_AMOUNT} aria-label="More parts">+</button>
+          <button onclick={() => paint.parts++} disabled={paint.parts >= MAX_AMOUNT} aria-label="More parts">+</button>
         </span>
       {/if}
-      <button class="remove" onclick={() => removePaint(paintIndex)} aria-label="Remove {paint.name}" title="Remove">
-        <XIcon size={14} />
+      <button class="icon-button" onclick={() => removePaint(paintIndex)} aria-label="Remove {paint.name}" title="Remove">
+        <Icon name="x" size={14} />
       </button>
     </div>
   {/each}
@@ -111,17 +105,7 @@
     flex: 1;
     min-width: 0;
     padding: 6px 10px;
-    background: var(--bg);
-    border: 1px solid var(--border);
     border-radius: 6px;
-    color: var(--fg);
-    font: inherit;
-    /* Phones zoom in on a smaller field. */
-    font-size: 16px;
-  }
-  input:focus {
-    outline: none;
-    border-color: var(--fg-muted);
   }
 
   .mix-header,
@@ -176,17 +160,6 @@
   .parts button:disabled {
     opacity: 0.35;
     cursor: default;
-  }
-
-  .remove {
-    display: flex;
-    padding: 9px;
-    border-radius: 6px;
-    color: var(--fg-muted);
-  }
-  .remove:hover {
-    background: var(--bg-hover);
-    color: var(--fg);
   }
 
   .actions {

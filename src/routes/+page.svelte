@@ -7,17 +7,16 @@
   import { onMount } from 'svelte';
   import { page } from '$app/state';
   import { BRANDS, brandOf } from '$lib/brands.js';
+  import Icon from '$lib/components/Icon.svelte';
   import PaintResult from '$lib/components/PaintResult.svelte';
   import Switch from '$lib/components/Switch.svelte';
-  import XIcon from '$lib/components/XIcon.svelte';
   import { collection } from '$lib/collection.svelte.js';
-  import { buildLabCache, findMatches } from '$lib/color-utils.js';
   import { paintKey } from '$lib/paint.js';
+  import { buildLabCache, findMatches } from '$lib/paint-matching.js';
   import { loadPaints, searchPaints } from '$lib/paint-search.js';
   import { recipes } from '$lib/recipes.svelte.js';
   import { settings } from '$lib/settings.svelte.js';
 
-  // --- State ---
   /** @type {import('$lib/paint-data.js').Paint[]} */
   let allPaints = $state.raw([]);
   /** @type {'loading' | 'ready' | 'failed'} */
@@ -29,7 +28,6 @@
 
   /** @type {import('$lib/paint-data.js').Paint | null} */
   let selectedPaint = $state.raw(null);
-  let selectedName = $state('');
 
   /** Only match paints of the same type and finish. */
   let sameGroup = $state(true);
@@ -48,7 +46,6 @@
   const matches = $derived(selectedPaint ? findMatches(selectedPaint, candidates, labCache, { sameGroup }) : []);
   const equivalentCount = $derived(matches.filter((m) => m.quality !== 'poor').length);
 
-  // --- Load data ---
   onMount(load);
 
   async function load() {
@@ -78,19 +75,12 @@
     if (paint) selectPaint(paint);
   }
 
-  // --- Search suggestions ---
-  const suggestions = $derived.by(() => {
-    if (selectedPaint && query === selectedName) return [];
-    return searchPaints(allPaints, query);
-  });
-
+  const suggestions = $derived(selectedPaint ? [] : searchPaints(allPaints, query));
   const showSuggestions = $derived(isFocused && suggestions.length > 0);
 
-  // --- Actions ---
   /** @param {import('$lib/paint-data.js').Paint} paint */
   function selectPaint(paint) {
     query = paint.name;
-    selectedName = paint.name;
     selectedPaint = paint;
     lastPaint = paint;
     isFocused = false;
@@ -101,15 +91,11 @@
     query = '';
     selectedPaint = null;
     lastPaint = null;
-    selectedName = '';
     inputRef?.focus();
   }
 
   function handleInput() {
-    if (selectedPaint && query !== selectedName) {
-      selectedPaint = null;
-      selectedName = '';
-    }
+    if (query !== selectedPaint?.name) selectedPaint = null;
   }
 
   /** Moving on to a suggestion with the keyboard keeps the list open. @param {FocusEvent & { currentTarget: HTMLElement }} event */
@@ -128,10 +114,7 @@
     <section class="search-section">
       <div class="search-wrapper" onfocusout={handleFocusOut}>
         <div class="search-input-container">
-          <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"></circle>
-            <path d="m21 21-4.3-4.3"></path>
-          </svg>
+          <Icon name="search" size={20} />
           <input
             bind:this={inputRef}
             bind:value={query}
@@ -145,7 +128,7 @@
           />
           {#if query}
             <button class="clear-btn" onclick={clearQuery} aria-label="Clear search">
-              <XIcon size={18} />
+              <Icon name="x" size={18} />
             </button>
           {/if}
         </div>
@@ -177,9 +160,7 @@
           <p>Showing matches from {brandCount} of {BRANDS.length} brands. <a href="/settings">Change</a></p>
         {/if}
       </div>
-      <div class="results-list">
-        <PaintResult paint={selectedPaint} {matches} query={selectedName} />
-      </div>
+      <PaintResult paint={selectedPaint} {matches} />
     {:else if status === 'failed'}
       <div class="empty-state" role="alert">
         <p class="empty-primary">The paint list could not be loaded. Check your connection.</p>
@@ -193,10 +174,7 @@
     {:else}
       <div class="empty-state">
         <div class="empty-icon" aria-hidden="true">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"></circle>
-            <path d="m21 21-4.3-4.3"></path>
-          </svg>
+          <Icon name="search" size={28} strokeWidth={1.5} />
         </div>
         <p class="empty-primary">Search by paint name to find equivalents across brands</p>
       </div>
@@ -239,7 +217,7 @@
     align-items: center;
   }
 
-  .search-icon {
+  .search-input-container > :global(svg) {
     position: absolute;
     left: 16px;
     color: var(--fg-muted);
@@ -335,12 +313,6 @@
   }
   .filters a {
     color: var(--fg);
-  }
-
-  .results-list {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
   }
 
   .empty-state { text-align: center; padding: 56px 16px; }

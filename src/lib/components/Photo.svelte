@@ -12,7 +12,10 @@
     photos.version;
     let current = true;
     let created = '';
-    photos.get(id).catch(() => null).then((blob) => {
+    photos.get(id).catch((e) => {
+      console.error('Could not read a photo:', e);
+      return null;
+    }).then((blob) => {
       if (!current) return;
       missing = !blob;
       if (blob) url = created = URL.createObjectURL(blob);

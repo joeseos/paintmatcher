@@ -34,10 +34,8 @@ const FILE_VERSION = 1;
 /** Ids end up in file names, so nothing else is let through. @param {unknown} value */
 const isId = (value) => typeof value === 'string' && /^[0-9a-z-]{1,64}$/i.test(value);
 
-export const newId = () => crypto.randomUUID();
-
 /** @returns {Step} */
-export const emptyStep = () => ({ id: newId(), title: '', notes: '', colors: [], photos: [] });
+export const emptyStep = () => ({ id: crypto.randomUUID(), title: '', notes: '', colors: [], photos: [] });
 
 /** @returns {RecipeContent} */
 export const emptyRecipe = () => ({ name: '', notes: '', photos: [], steps: [emptyStep()] });
@@ -197,6 +195,9 @@ export function recipeList(recipes) {
     .filter((recipe) => !recipe.deleted)
     .sort((a, b) => b.updatedAt - a.updatedAt);
 }
+
+/** What a recipe is called. The name is optional. @param {RecipeContent} recipe */
+export const recipeName = (recipe) => recipe.name.trim() || 'Untitled recipe';
 
 /** What a step is called. The title is optional. @param {Step} step @param {number} index */
 export const stepName = (step, index) => step.title.trim() || `Step ${index + 1}`;

@@ -14,7 +14,7 @@
   <title>{title} | Paint Matcher</title>
 </svelte:head>
 
-<main>
+<main class="column">
   {#if recipes.loaded && (exists || (isNew && !recipes.isDeleted(id)))}
     <div class="heading">
       <h1>{title}</h1>

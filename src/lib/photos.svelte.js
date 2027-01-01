@@ -3,7 +3,6 @@
  * so they are kept in this browser's IndexedDB. A photo never changes once it is saved: a
  * new picture gets a new id.
  */
-import { newId } from './recipe-data.js';
 
 /** @typedef {{ id: string, blob: Blob, savedAt: number }} StoredPhoto */
 
@@ -51,6 +50,17 @@ async function run(mode, action) {
 /** The file is not a picture that this browser can open. */
 export class UnreadablePhotoError extends Error {}
 
+/** @param {HTMLCanvasElement} canvas @param {number} quality From 0 to 1. @returns {Promise<Blob>} */
+export function toJpeg(canvas, quality) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(new Error('Could not save the picture'))),
+      'image/jpeg',
+      quality
+    );
+  });
+}
+
 /**
  * Scale a picture down. Drawing it again also leaves out what the camera hid in the file,
  * such as where the picture was taken.
@@ -76,13 +86,7 @@ async function shrink(file) {
   context.imageSmoothingQuality = 'high';
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
   image.close();
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error('Could not save the picture'))),
-      'image/jpeg',
-      QUALITY
-    );
-  });
+  return toJpeg(canvas, QUALITY);
 }
 
 export const photos = {
@@ -92,7 +96,7 @@ export const photos = {
 
   /** Save a picture that the visitor picked. @param {Blob} file @returns {Promise<string>} its id */
   async add(file) {
-    const id = newId();
+    const id = crypto.randomUUID();
     await photos.store(id, await shrink(file));
     // Ask the browser not to clear the photos when it runs low on space. It may say no.
     navigator.storage?.persist?.().catch(() => {});

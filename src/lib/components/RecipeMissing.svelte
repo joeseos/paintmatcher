@@ -2,7 +2,7 @@
   import { cloud } from '$lib/sync.svelte.js';
 </script>
 
-<div class="missing">
+<div class="empty">
   {#if cloud.status === 'syncing'}
     <p>Looking for this recipe…</p>
   {:else}
@@ -10,18 +10,3 @@
     <p><a href="/recipes">See your recipes</a></p>
   {/if}
 </div>
-
-<style>
-  .missing {
-    padding: 40px 16px;
-    text-align: center;
-    font-size: 14px;
-    color: var(--fg-muted);
-  }
-  p + p {
-    margin-top: 6px;
-  }
-  a {
-    color: var(--fg);
-  }
-</style>

@@ -4,7 +4,7 @@
   import StorageWarning from '$lib/components/StorageWarning.svelte';
   import SyncNote from '$lib/components/SyncNote.svelte';
   import { paintKey } from '$lib/paint.js';
-  import { paintsIn, photosIn } from '$lib/recipe-data.js';
+  import { paintsIn, photosIn, recipeName } from '$lib/recipe-data.js';
   import { recipes } from '$lib/recipes.svelte.js';
 
   const SWATCHES = 8;
@@ -14,7 +14,7 @@
   <title>Recipes | Paint Matcher</title>
 </svelte:head>
 
-<main>
+<main class="column">
   <div class="heading">
     <h1>Recipes</h1>
     <a class="button" href="/recipes/new">New recipe</a>
@@ -33,7 +33,7 @@
               <span class="cover"><Photo id={cover} alt="" /></span>
             {/if}
             <span class="info">
-              <span class="name">{recipe.name || 'Untitled recipe'}</span>
+              <span class="name">{recipeName(recipe)}</span>
               <span class="meta">
                 {recipe.steps.length} step{recipe.steps.length === 1 ? '' : 's'},
                 {paints.length} paint{paints.length === 1 ? '' : 's'}
@@ -121,15 +121,4 @@
     gap: 4px;
     margin-top: 6px;
   }
-
-  .empty {
-    padding: 40px 16px;
-    text-align: center;
-    font-size: 14px;
-    color: var(--fg-muted);
-  }
-  .empty p + p {
-    margin-top: 6px;
-  }
-
 </style>

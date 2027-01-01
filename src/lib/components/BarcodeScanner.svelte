@@ -91,7 +91,10 @@
     // from a distance where they can.
     const [track] = stream.getVideoTracks();
     if (track.getCapabilities?.().zoom?.max >= 2) {
-      await track.applyConstraints({ advanced: [{ zoom: 2 }] }).catch(() => {});
+      await track.applyConstraints({ advanced: [{ zoom: 2 }] }).catch((e) => {
+        // Scanning works without it too.
+        console.warn('Could not zoom in:', e);
+      });
     }
     return stream;
   }

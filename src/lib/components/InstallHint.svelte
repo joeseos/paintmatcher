@@ -7,8 +7,8 @@
 
   let onIphone = $state(false);
 
-  // On an iPhone or iPad the installed site has a storage of its own.
-  const startsEmpty = $derived(
+  // On an iPhone or iPad the installed site has a storage of its own, so this does not come along.
+  const hasSaved = $derived(
     Object.keys(collectionDocument.entries).length > 0 || Object.keys(recipesDocument.entries).length > 0
   );
 
@@ -25,7 +25,7 @@
 {:else if onIphone}
   <p>
     To install Paint Matcher as an app, open the Share menu and choose <strong>Add to Home Screen</strong>.
-    {#if startsEmpty}
+    {#if hasSaved}
       The app starts empty. To bring your paints and recipes along, connect cloud storage on this page, both here and in the app.
     {/if}
   </p>

@@ -1,27 +1,16 @@
 <script>
   import { page } from '$app/state';
   import { isApp } from '$lib/app.js';
+  import Icon from '$lib/components/Icon.svelte';
   import { isCurrent, navLinks } from '$lib/nav-links.js';
 </script>
-
-{#snippet icon(/** @type {string} */ href)}
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    {#if href === '/'}
-      <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>
-    {:else if href === '/collection'}
-      <path d="M12 2.7 6.3 8.4a8 8 0 1 0 11.4 0Z"></path>
-    {:else}
-      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
-    {/if}
-  </svg>
-{/snippet}
 
 <!-- app.css decides when this bar shows, and makes room for it on every page. -->
 <nav class="tab-bar" class:always={isApp} data-sveltekit-preload-code="eager">
   <div class="tabs">
-    {#each navLinks as { href, label } (href)}
+    {#each navLinks as { href, label, icon } (href)}
       <a {href} aria-current={isCurrent(href, page.url.pathname) ? 'page' : undefined}>
-        {@render icon(href)}
+        <Icon name={icon} size={22} strokeWidth={1.75} />
         {label}
       </a>
     {/each}

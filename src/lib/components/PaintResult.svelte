@@ -1,28 +1,20 @@
 <script>
   import ColorSwatch from '$lib/components/ColorSwatch.svelte';
+  import Icon from '$lib/components/Icon.svelte';
   import SaveButtons from '$lib/components/SaveButtons.svelte';
-  import { getContrastColor, kindLabel } from '$lib/color-utils.js';
-  import { paintKey } from '$lib/paint.js';
+  import { getContrastColor } from '$lib/color-utils.js';
+  import { kindLabel, paintKey } from '$lib/paint.js';
+  import { MAX_MATCH_DELTA_E } from '$lib/paint-matching.js';
 
   /**
    * @type {{
    *   paint: import('$lib/paint-data.js').Paint,
-   *   matches: import('$lib/color-utils.js').PaintMatch[],
-   *   query: string
+   *   matches: import('$lib/paint-matching.js').PaintMatch[]
    * }}
    */
-  let { paint, matches, query } = $props();
+  let { paint, matches } = $props();
 
   let copiedHex = $state(false);
-
-  /** Split a name around the part that matches the search. @param {string} name @param {string} q */
-  function splitName(name, q) {
-    const norm = q.toLowerCase().trim();
-    const idx = norm ? name.toLowerCase().indexOf(norm) : -1;
-    if (idx === -1) return { before: name, match: '', after: '' };
-    const end = idx + norm.length;
-    return { before: name.slice(0, idx), match: name.slice(idx, end), after: name.slice(end) };
-  }
 
   async function copyHex() {
     try {
@@ -34,30 +26,25 @@
     }
   }
 
-  const nameParts = $derived(splitName(paint.name, query));
   const textColor = $derived(getContrastColor(paint.hex));
-  const closeMatches = $derived(matches.filter((m) => m.quality === 'match'));
-  const nearMatches = $derived(matches.filter((m) => m.quality === 'near'));
-  const farMatches = $derived(matches.filter((m) => m.quality === 'poor'));
 </script>
 
 <div class="result-card">
-  <!-- Selected paint header -->
   <div
     class="color-header"
     style="background-color: #{paint.hex}; color: {textColor};"
   >
     <div class="header-info">
-      <span class="header-name">{nameParts.before}{#if nameParts.match}<mark>{nameParts.match}</mark>{/if}{nameParts.after}</span>
+      <span class="header-name"><mark>{paint.name}</mark></span>
       <span class="header-range">{paint.range} · {kindLabel(paint)}</span>
     </div>
     <div class="header-actions">
       <button class="copy-btn" onclick={copyHex} style="color: {textColor};" aria-label="Copy hex code #{paint.hex}">
         {#if copiedHex}
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <Icon name="check" size={14} strokeWidth={2.5} />
           <span>Copied</span>
         {:else}
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
+          <Icon name="copy" size={14} />
           <span>#{paint.hex}</span>
         {/if}
       </button>
@@ -65,12 +52,12 @@
     </div>
   </div>
 
-  <!-- Match sections -->
-  {#snippet section(/** @type {string} */ label, /** @type {'match' | 'near' | 'far'} */ kind, /** @type {typeof matches} */ items)}
+  {#snippet section(/** @type {import('$lib/paint-matching.js').MatchQuality} */ quality, /** @type {string} */ label)}
+    {@const items = matches.filter((match) => match.quality === quality)}
     {#if items.length > 0}
       <div class="match-section">
         <div class="section-header">
-          <span class="section-label {kind}-label">{label}</span>
+          <span class="section-label {quality}-label">{label}</span>
           <span class="section-count">{items.length}</span>
         </div>
         {#each items as m (paintKey(m.paint))}
@@ -82,11 +69,11 @@
             </div>
             <div class="equiv-meta">
               <span class="equiv-hex">#{m.paint.hex}</span>
-              <span class="delta-badge {kind}-badge" title="ΔE {m.deltaE.toFixed(1)}">
-                {#if kind === 'far'}
+              <span class="delta-badge {quality}-badge" title="ΔE {m.deltaE.toFixed(1)}">
+                {#if quality === 'poor'}
                   ΔE {Math.round(m.deltaE)}
                 {:else}
-                  {Math.round(Math.max(0, 100 - (m.deltaE / 10) * 100))}%
+                  {Math.round(100 - (m.deltaE / MAX_MATCH_DELTA_E) * 100)}%
                 {/if}
               </span>
             </div>
@@ -97,14 +84,12 @@
     {/if}
   {/snippet}
 
-  {@render section('Match', 'match', closeMatches)}
-  {@render section('Near match', 'near', nearMatches)}
-  {@render section('Closest available, visibly different', 'far', farMatches)}
+  {@render section('match', 'Match')}
+  {@render section('near', 'Near match')}
+  {@render section('poor', 'Closest available, visibly different')}
 
   {#if matches.length === 0}
-    <div class="no-matches">
-      <p>No similar paints found</p>
-    </div>
+    <p class="no-matches">No similar paints found</p>
   {/if}
 </div>
 
@@ -202,7 +187,7 @@
     color: var(--warning);
   }
 
-  .far-label {
+  .poor-label {
     color: var(--fg-muted);
   }
 
@@ -276,7 +261,7 @@
     background: color-mix(in srgb, var(--warning) 10%, transparent);
   }
 
-  .far-badge {
+  .poor-badge {
     color: var(--fg-muted);
     background: var(--bg-hover);
   }

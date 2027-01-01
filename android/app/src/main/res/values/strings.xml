@@ -2,6 +2,4 @@
 <resources>
     <string name="app_name">Paint Matcher</string>
     <string name="title_activity_main">Paint Matcher</string>
-    <string name="package_name">app.paintmatcher</string>
-    <string name="custom_url_scheme">app.paintmatcher</string>
 </resources>

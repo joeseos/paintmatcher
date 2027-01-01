@@ -97,9 +97,6 @@
   .tab[aria-current] {
     color: var(--color-base-content);
   }
-  .tab[aria-current]::before {
-    color: var(--color-primary);
-  }
 
   @media (display-mode: standalone) and (max-width: 640px) {
     nav {

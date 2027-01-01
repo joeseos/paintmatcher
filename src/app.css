@@ -17,7 +17,7 @@
   --color-base-200: #f2f2f5;
   --color-base-300: #dfdfe5;
   --color-base-content: #1c1a20;
-  --color-primary: #c0262d;
+  --color-primary: #1c1a20;
   --color-primary-content: #ffffff;
   --color-secondary: #2f5d8c;
   --color-secondary-content: #ffffff;
@@ -50,8 +50,8 @@
   --color-base-200: #151318;
   --color-base-300: #38353e;
   --color-base-content: #eeecf1;
-  --color-primary: #dc4146;
-  --color-primary-content: #ffffff;
+  --color-primary: #eeecf1;
+  --color-primary-content: #1c1a20;
   --color-secondary: #7fb0dd;
   --color-secondary-content: #0d1a26;
   --color-accent: #7fb0dd;

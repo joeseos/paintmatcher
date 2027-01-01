@@ -50,7 +50,7 @@
   {/if}
 {/snippet}
 
-<main>
+<main class="column">
   {#if recipe}
     <div class="heading">
       <h1>{name}</h1>
@@ -138,13 +138,7 @@
   }
 
   .card {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 16px 20px 18px;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    padding-bottom: 18px;
   }
 
   h2 {

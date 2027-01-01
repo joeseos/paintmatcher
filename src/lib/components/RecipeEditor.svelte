@@ -129,7 +129,7 @@
   <section class="card">
     <label class="field">
       <span>Miniature</span>
-      <input class="name" type="text" bind:value={draft.name} placeholder="What did you paint?" maxlength="200" />
+      <input class="text-input" type="text" bind:value={draft.name} placeholder="What did you paint?" maxlength="200" />
     </label>
     <div class="field">
       <span>Photos of the finished miniature</span>
@@ -142,7 +142,7 @@
     </div>
     <label class="field">
       <span>Notes</span>
-      <textarea bind:value={draft.notes} rows="2" placeholder="Primer, basing, varnish, things to remember"></textarea>
+      <textarea class="text-input" bind:value={draft.notes} rows="2" placeholder="Primer, basing, varnish, things to remember"></textarea>
     </label>
   </section>
 
@@ -158,11 +158,11 @@
             label={name}
             onmove={(change) => move(draft.steps, index, change)}
           />
-          <button class="remove" onclick={() => removeStep(index)} aria-label="Remove {name}" title="Remove">
+          <button class="icon-button" onclick={() => removeStep(index)} aria-label="Remove {name}" title="Remove">
             <Icon name="x" />
           </button>
         </div>
-        <input id="title-{step.id}" type="text" bind:value={step.title} placeholder="Step {index + 1}" maxlength="200" />
+        <input class="text-input" id="title-{step.id}" type="text" bind:value={step.title} placeholder="Step {index + 1}" maxlength="200" />
       </div>
 
       <div class="field">
@@ -185,7 +185,7 @@
 
       <label class="field">
         <span>Notes</span>
-        <textarea bind:value={step.notes} rows="2" placeholder="Two thin coats, brush used, drying time"></textarea>
+        <textarea class="text-input" bind:value={step.notes} rows="2" placeholder="Two thin coats, brush used, drying time"></textarea>
       </label>
 
       <div class="field">
@@ -211,13 +211,8 @@
   }
 
   .card {
-    display: flex;
-    flex-direction: column;
     gap: 16px;
-    padding: 16px 20px 20px;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    padding-bottom: 20px;
   }
 
   .step-header {
@@ -225,16 +220,6 @@
     align-items: center;
     gap: 2px;
     margin-right: -8px;
-  }
-  .remove {
-    display: flex;
-    padding: 9px;
-    border-radius: 6px;
-    color: var(--fg-muted);
-  }
-  .remove:hover {
-    background: var(--bg-hover);
-    color: var(--fg);
   }
 
   .step-header label {
@@ -253,30 +238,10 @@
     color: var(--fg-muted);
   }
 
-  input,
-  textarea {
-    width: 100%;
-    padding: 10px 12px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    color: var(--fg);
-    font: inherit;
-    /* Phones zoom in on a smaller field. */
-    font-size: 16px;
-  }
-  input:focus,
-  textarea:focus {
-    outline: none;
-    border-color: var(--fg-muted);
-  }
   textarea {
     resize: vertical;
     field-sizing: content;
     min-height: 68px;
-  }
-  textarea::placeholder {
-    color: var(--fg-muted);
   }
 
   .button {

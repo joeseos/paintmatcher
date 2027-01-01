@@ -54,7 +54,7 @@
   <title>My paints | Paint Matcher</title>
 </svelte:head>
 
-<main>
+<main class="column">
   <div class="title">
     <h1>My collection</h1>
     <button class="scan" onclick={() => (scanning = true)}>
@@ -125,21 +125,6 @@
 {/if}
 
 <style>
-  main {
-    max-width: 680px;
-    margin: 0 auto;
-    padding: 24px 16px 40px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  h1 {
-    font-size: 20px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-
   .title {
     display: flex;
     align-items: center;
@@ -288,18 +273,5 @@
     .row {
       gap: 8px;
     }
-  }
-
-  .empty {
-    padding: 40px 16px;
-    text-align: center;
-    font-size: 14px;
-    color: var(--fg-muted);
-  }
-  .empty p + p {
-    margin-top: 6px;
-  }
-  .empty a {
-    color: var(--fg);
   }
 </style>

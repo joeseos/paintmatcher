@@ -89,11 +89,19 @@ body {
   background: color-mix(in srgb, var(--fg) 12%, transparent);
 }
 
-input::placeholder {
+h1 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+input::placeholder,
+textarea::placeholder {
   color: var(--fg-muted);
 }
 
-input:focus {
+input:focus,
+textarea:focus {
   outline: none;
 }
 
@@ -123,6 +131,70 @@ button {
   background: none;
   border-color: var(--border);
   color: var(--fg-muted);
+}
+
+.icon-button {
+  display: flex;
+  padding: 9px;
+  border-radius: 6px;
+  color: var(--fg-muted);
+}
+.icon-button:hover:enabled {
+  background: var(--bg-hover);
+  color: var(--fg);
+}
+.icon-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.text-input {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--fg);
+  font: inherit;
+  /* Phones zoom in on a smaller field. */
+  font-size: 16px;
+}
+.text-input:focus {
+  border-color: var(--fg-muted);
+}
+
+/* The layout of most pages. */
+.column {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* Shown where there is nothing to list yet. */
+.empty {
+  padding: 40px 16px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--fg-muted);
+}
+.empty p + p {
+  margin-top: 6px;
+}
+.empty a {
+  color: var(--fg);
 }
 
 ::-webkit-scrollbar {

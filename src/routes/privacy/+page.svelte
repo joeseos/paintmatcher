@@ -2,7 +2,7 @@
   <title>Privacy | Paint Matcher</title>
 </svelte:head>
 
-<main>
+<main class="column">
   <h1>Privacy</h1>
   <p class="updated">For paintmatcher.app and the Paint Matcher apps for Android and iOS. Last changed on 31 December 2026.</p>
 
@@ -49,15 +49,8 @@
 
 <style>
   main {
-    max-width: 680px;
-    margin: 0 auto;
-    padding: 24px 16px 40px;
+    display: block;
     font-size: 14px;
-  }
-  h1 {
-    font-size: 20px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
   }
   h2 {
     margin: 24px 0 4px;

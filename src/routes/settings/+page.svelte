@@ -26,7 +26,7 @@
   <title>Settings | Paint Matcher</title>
 </svelte:head>
 
-<main>
+<main class="column">
   <h1>Settings</h1>
 
   <section>
@@ -67,7 +67,7 @@
   <section>
     <h2><label for="name">Your name</label></h2>
     <div class="card">
-      <input id="name" type="text" bind:value={profile.name} autocomplete="nickname" maxlength="60" aria-describedby="name-hint" />
+      <input class="text-input" id="name" type="text" bind:value={profile.name} autocomplete="nickname" maxlength="60" aria-describedby="name-hint" />
       <p id="name-hint">Shown on the recipe PDFs you share. Leave it empty to share them without a name.</p>
     </div>
   </section>
@@ -108,22 +108,11 @@
 
 <style>
   main {
-    max-width: 680px;
-    margin: 0 auto;
-    padding: 24px 16px 40px;
-    display: flex;
-    flex-direction: column;
     gap: 24px;
   }
 
   section {
     scroll-margin-top: 16px;
-  }
-
-  h1 {
-    font-size: 20px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
   }
 
   h2 {
@@ -139,13 +128,6 @@
   }
 
   .card {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 16px 20px;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
     font-size: 13px;
     color: var(--fg-muted);
   }
@@ -203,21 +185,6 @@
   .themes button[aria-pressed='true'] {
     background: var(--bg-hover);
     color: var(--fg);
-  }
-
-  input {
-    width: 100%;
-    padding: 10px 12px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    color: var(--fg);
-    font: inherit;
-    /* Phones zoom in on a smaller field. */
-    font-size: 16px;
-  }
-  input:focus {
-    border-color: var(--fg-muted);
   }
 
   .button:disabled {

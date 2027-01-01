@@ -14,7 +14,7 @@
   <title>Recipes | Paint Matcher</title>
 </svelte:head>
 
-<main>
+<main class="column">
   <div class="heading">
     <h1>Recipes</h1>
     <a class="button" href="/recipes/new">New recipe</a>
@@ -121,15 +121,4 @@
     gap: 4px;
     margin-top: 6px;
   }
-
-  .empty {
-    padding: 40px 16px;
-    text-align: center;
-    font-size: 14px;
-    color: var(--fg-muted);
-  }
-  .empty p + p {
-    margin-top: 6px;
-  }
-
 </style>

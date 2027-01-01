@@ -38,7 +38,7 @@
 <div class="color">
   <label class="title">
     {#if count > 1}<span class="number">{index + 1}</span>{/if}
-    <input type="text" bind:value={color.title} placeholder="Base coat, layer, glaze…" aria-label="What you did with this paint or mix" maxlength="200" />
+    <input class="text-input" type="text" bind:value={color.title} placeholder="Base coat, layer, glaze…" aria-label="What you did with this paint or mix" maxlength="200" />
   </label>
 
   {#if isMix}
@@ -62,7 +62,7 @@
           <button onclick={() => paint.parts++} disabled={paint.parts >= MAX_AMOUNT} aria-label="More parts">+</button>
         </span>
       {/if}
-      <button class="remove" onclick={() => removePaint(paintIndex)} aria-label="Remove {paint.name}" title="Remove">
+      <button class="icon-button" onclick={() => removePaint(paintIndex)} aria-label="Remove {paint.name}" title="Remove">
         <Icon name="x" size={14} />
       </button>
     </div>
@@ -105,16 +105,7 @@
     flex: 1;
     min-width: 0;
     padding: 6px 10px;
-    background: var(--bg);
-    border: 1px solid var(--border);
     border-radius: 6px;
-    color: var(--fg);
-    font: inherit;
-    /* Phones zoom in on a smaller field. */
-    font-size: 16px;
-  }
-  input:focus {
-    border-color: var(--fg-muted);
   }
 
   .mix-header,
@@ -169,17 +160,6 @@
   .parts button:disabled {
     opacity: 0.35;
     cursor: default;
-  }
-
-  .remove {
-    display: flex;
-    padding: 9px;
-    border-radius: 6px;
-    color: var(--fg-muted);
-  }
-  .remove:hover {
-    background: var(--bg-hover);
-    color: var(--fg);
   }
 
   .actions {

@@ -9,15 +9,6 @@
 <style>
   /* Shared by every page about recipes. */
   .recipes :global {
-    main {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 24px 16px 40px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
     .heading {
       display: flex;
       align-items: center;
@@ -26,9 +17,6 @@
 
     h1 {
       flex: 1;
-      font-size: 20px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
     }
 
     .hint {

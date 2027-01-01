@@ -22,8 +22,12 @@ import { colorHex, paintsIn, photosIn, recipeName, stepName } from './recipe-dat
  *   height: number,
  *   gap: number,
  *   withNext?: boolean,
+ *   sideHeight?: number,
+ *   isBeside?: boolean,
  *   draw: (paper: Paper, y: number) => void | Promise<void>
  * }} Block `gap` is the space above it, and `withNext` keeps it on the same page as the next one.
+ *   A block with photos in the column on the right has their height as `sideHeight`. The blocks
+ *   after it that leave room for that column are `isBeside`, and the rest go below the photos.
  */
 
 /** A4. */
@@ -72,6 +76,12 @@ const PHOTO_GAP = 8;
 const PHOTOS_PER_ROW = 3;
 const PHOTO_HEIGHT = 220;
 const COVER_HEIGHT = 330;
+/** The column on the right, for the photos of a step. */
+const SIDE_WIDTH = 180;
+const SIDE_MAX_HEIGHT = 480;
+const BESIDE_WIDTH = WIDTH - SIDE_WIDTH - 24;
+/** From the line above a step to its name. */
+const HEADING_TOP = 14;
 const SWATCH = 26;
 /** The colors of a step stay on one page, unless there are more than this. */
 const COLORS_KEPT_TOGETHER = 8;
@@ -180,8 +190,20 @@ async function loadPhotos(recipe) {
   return loaded;
 }
 
-/** @param {Photo[]} row @param {number} maxHeight @param {number} gap @returns {Block} */
-function photoRow(row, maxHeight, gap) {
+/** @param {CanvasRenderingContext2D} context @param {Photo} photo @param {number} x @param {number} y @param {number} height */
+async function drawPhoto(context, { blob, ratio }, x, y, height) {
+  // Opened one at a time, because many open photos can be too much for a phone.
+  const image = await createImageBitmap(blob);
+  context.save();
+  roundedPath(context, [x, y, ratio * height, height], 10);
+  context.clip();
+  context.drawImage(image, x, y, ratio * height, height);
+  context.restore();
+  image.close();
+}
+
+/** @param {Photo[]} row @param {number} maxHeight @param {number} gap @param {boolean} centered @returns {Block} */
+function photoRow(row, maxHeight, gap, centered) {
   const gaps = (row.length - 1) * PHOTO_GAP;
   const ratios = row.reduce((sum, { ratio }) => sum + ratio, 0);
   const height = Math.min(maxHeight, (WIDTH - gaps) / ratios);
@@ -189,23 +211,33 @@ function photoRow(row, maxHeight, gap) {
     height,
     gap,
     async draw({ context }, y) {
-      roundedPath(context, [MARGIN, y, WIDTH, height], 10);
-      context.fillStyle = PALE;
-      context.fill();
-      let x = MARGIN + (WIDTH - gaps - ratios * height) / 2;
-      for (const { blob, ratio } of row) {
-        // Opened one at a time, because many open photos can be too much for a phone.
-        const image = await createImageBitmap(blob);
-        context.save();
-        roundedPath(context, [x, y, ratio * height, height], 10);
-        context.clip();
-        context.drawImage(image, x, y, ratio * height, height);
-        context.restore();
-        image.close();
-        x += ratio * height + PHOTO_GAP;
+      let x = MARGIN + (centered ? (WIDTH - gaps - ratios * height) / 2 : 0);
+      for (const photo of row) {
+        await drawPhoto(context, photo, x, y, height);
+        x += photo.ratio * height + PHOTO_GAP;
       }
     }
   };
+}
+
+/**
+ * The photos that go in the column on the right: the first one, and more as long as the text
+ * beside them is at least as tall.
+ * @param {Photo[]} found
+ * @param {number} textHeight
+ */
+function sidePhotos(found, textHeight) {
+  /** @type {{ photo: Photo, top: number, height: number }[]} */
+  const placed = [];
+  let bottom = 0;
+  for (const photo of found) {
+    const top = placed.length > 0 ? bottom + PHOTO_GAP : 0;
+    const height = Math.min(SIDE_WIDTH / photo.ratio, SIDE_MAX_HEIGHT);
+    if (placed.length > 0 && top + height > Math.min(textHeight, SIDE_MAX_HEIGHT)) break;
+    placed.push({ photo, top, height });
+    bottom = top + height;
+  }
+  return { placed, height: bottom };
 }
 
 /**
@@ -218,45 +250,51 @@ function recipeBlocks(context, recipe, loaded) {
   /** @type {Block[]} */
   const blocks = [];
 
-  /** @param {string[]} ids @param {number} maxHeight */
-  function addPhotos(ids, maxHeight) {
-    const found = ids.flatMap((id) => loaded.get(id) ?? []);
+  /** @param {string[]} ids */
+  const findPhotos = (ids) => ids.flatMap((id) => loaded.get(id) ?? []);
+
+  /** @param {Photo[]} found @param {number} maxHeight @param {boolean} [centered] */
+  function addPhotos(found, maxHeight, centered = false) {
     for (let i = 0; i < found.length; i += PHOTOS_PER_ROW) {
-      blocks.push(photoRow(found.slice(i, i + PHOTOS_PER_ROW), maxHeight, i === 0 ? 14 : PHOTO_GAP));
+      blocks.push(photoRow(found.slice(i, i + PHOTOS_PER_ROW), maxHeight, i === 0 ? 14 : PHOTO_GAP, centered));
     }
   }
 
-  /** A block per line, so that a long note can go on to the next page. @param {string} text */
-  function addNotes(text) {
+  /** A block per line, so that a long note can go on to the next page. @param {string} text @param {boolean} [isBeside] */
+  function addNotes(text, isBeside = false) {
     if (!text.trim()) return;
-    wrap(context, [{ text: text.trim(), style: STYLES.notes }], WIDTH).forEach((line, index) => {
+    wrap(context, [{ text: text.trim(), style: STYLES.notes }], isBeside ? BESIDE_WIDTH : WIDTH).forEach((line, index) => {
       blocks.push({
         height: STYLES.notes.height,
         gap: index === 0 ? 12 : 0,
+        isBeside,
         draw: ({ context }, y) => drawLines(context, [line], MARGIN, y)
       });
     });
   }
 
-  /** @param {string} text */
-  function addHeading(text) {
-    const lines = wrap(context, [{ text, style: STYLES.heading }], WIDTH);
+  /** @param {string} text @param {boolean} [isNarrow] Whether to leave room for photos on the right. @returns {Block} */
+  function addHeading(text, isNarrow = false) {
+    const lines = wrap(context, [{ text, style: STYLES.heading }], isNarrow ? BESIDE_WIDTH : WIDTH);
     const isFirst = blocks.length === 0;
-    blocks.push({
-      height: 14 + linesHeight(lines),
+    /** @type {Block} */
+    const heading = {
+      height: HEADING_TOP + linesHeight(lines),
       gap: isFirst ? 4 : 26,
       withNext: true,
       draw({ context }, y) {
         context.fillStyle = RULE;
         // It separates a step from what is above it, so not at the top of a page.
         if (!isFirst && y > TOP) context.fillRect(MARGIN, y, WIDTH, 0.75);
-        drawLines(context, lines, MARGIN, y + 14);
+        drawLines(context, lines, MARGIN, y + HEADING_TOP);
       }
-    });
+    };
+    blocks.push(heading);
+    return heading;
   }
 
-  /** @param {import('./recipe-data.js').Color} color @param {number | null} number @param {boolean} withNext */
-  function addColor(color, number, withNext) {
+  /** @param {import('./recipe-data.js').Color} color @param {number | null} number @param {boolean} withNext @param {boolean} isBeside */
+  function addColor(color, number, withNext, isBeside) {
     /** @type {Run[]} */
     const runs = [];
     if (color.title.trim()) runs.push({ text: `${color.title.trim()}\n`, style: STYLES.strong });
@@ -268,13 +306,14 @@ function recipeBlocks(context, recipe, loaded) {
     });
     const left = number === null ? 0 : 22;
     const textLeft = left + SWATCH + 12;
-    const lines = wrap(context, runs, WIDTH - textLeft);
+    const lines = wrap(context, runs, (isBeside ? BESIDE_WIDTH : WIDTH) - textLeft);
     const textHeight = linesHeight(lines);
     const height = Math.max(SWATCH, textHeight);
     blocks.push({
       height,
       gap: 11,
       withNext,
+      isBeside,
       draw({ context }, y) {
         const middle = y + height / 2;
         if (number !== null) drawText(context, String(number), STYLES.number, MARGIN, middle + 3.5);
@@ -307,18 +346,39 @@ function recipeBlocks(context, recipe, loaded) {
     });
   }
 
-  addPhotos(recipe.photos, COVER_HEIGHT);
-  addNotes(recipe.notes);
-  recipe.steps.forEach((step, index) => {
-    addHeading(stepName(step, index));
+  /** @param {import('./recipe-data.js').Step} step @param {number} index */
+  function addStep(step, index) {
+    const found = findPhotos(step.photos);
     const { length } = step.colors;
+    const hasSide = found.length > 0 && (length > 0 || step.notes.trim() !== '');
+    const heading = addHeading(stepName(step, index), hasSide);
+    const start = blocks.length;
     step.colors.forEach((color, colorIndex) => {
       const withNext = length <= COLORS_KEPT_TOGETHER && colorIndex < length - 1;
-      addColor(color, length > 1 ? colorIndex + 1 : null, withNext);
+      addColor(color, length > 1 ? colorIndex + 1 : null, withNext, hasSide);
     });
-    addNotes(step.notes);
-    addPhotos(step.photos, PHOTO_HEIGHT);
-  });
+    addNotes(step.notes, hasSide);
+    if (!hasSide) {
+      addPhotos(found, PHOTO_HEIGHT);
+      return;
+    }
+
+    const textHeight = blocks.slice(start).reduce((sum, { gap, height }) => sum + gap + height, heading.height);
+    const { placed, height } = sidePhotos(found, textHeight - HEADING_TOP);
+    const drawHeading = heading.draw;
+    heading.sideHeight = HEADING_TOP + height;
+    heading.draw = async (paper, y) => {
+      await drawHeading(paper, y);
+      for (const { photo, top, height } of placed) {
+        await drawPhoto(paper.context, photo, MARGIN + WIDTH - photo.ratio * height, y + HEADING_TOP + top, height);
+      }
+    };
+    addPhotos(found.slice(placed.length), PHOTO_HEIGHT);
+  }
+
+  addPhotos(findPhotos(recipe.photos), COVER_HEIGHT, true);
+  addNotes(recipe.notes);
+  recipe.steps.forEach(addStep);
 
   const paints = paintsIn(recipe);
   if (paints.length > 0) addHeading('Paints used');
@@ -377,16 +437,29 @@ function paginate(blocks, start) {
   /** @type {{ block: Block, y: number }[][]} */
   const pages = [[]];
   let y = start;
+  /** Where the photos in the column on the right end. */
+  let sideEnd = 0;
   blocks.forEach((block, index) => {
-    let end = y + block.gap + block.height;
-    for (let i = index; blocks[i].withNext && blocks[i + 1]; i++) end += blocks[i + 1].gap + blocks[i + 1].height;
+    if (!block.isBeside) y = Math.max(y, sideEnd);
+    // The end of this block, and of those that have to stay with it.
+    let end = 0;
+    let top = y;
+    for (let i = index; i < blocks.length; i++) {
+      const { gap, height, sideHeight = 0, withNext } = blocks[i];
+      top += gap;
+      end = Math.max(end, top + height, top + sideHeight);
+      top += height;
+      if (!withNext) break;
+    }
     if (end > BOTTOM && pages[pages.length - 1].length > 0) {
       pages.push([]);
       y = TOP;
+      sideEnd = 0;
     } else {
       y += block.gap;
     }
     pages[pages.length - 1].push({ block, y });
+    if (block.sideHeight) sideEnd = y + block.sideHeight;
     y += block.height;
   });
   const last = pages[pages.length - 1].at(-1);

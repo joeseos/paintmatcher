@@ -149,7 +149,7 @@
   }
   /* Shown where there is nothing to list yet. */
   .empty {
-    @apply flex flex-col gap-2 px-4 py-12 text-center text-sm text-muted;
+    @apply flex flex-col gap-2 px-4 py-12 text-center text-sm text-balance text-muted;
   }
 }
 

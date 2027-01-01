@@ -11,23 +11,12 @@
   import Icon from '$lib/components/Icon.svelte';
   import PaintResult from '$lib/components/PaintResult.svelte';
   import Switch from '$lib/components/Switch.svelte';
-  import { getContrastColor } from '$lib/color-utils.js';
   import { collection } from '$lib/collection.svelte.js';
   import { paintKey } from '$lib/paint.js';
   import { buildLabCache, findMatches } from '$lib/paint-matching.js';
   import { loadPaints, searchPaints } from '$lib/paint-search.js';
   import { recipes } from '$lib/recipes.svelte.js';
   import { settings } from '$lib/settings.svelte.js';
-
-  /** Shown before a search. Each three are the base, layer and highlight of a color. */
-  const STARTERS = [
-    'Mephiston Red', 'Evil Sunz Scarlet', 'Wild Rider Red',
-    'Averland Sunset', 'Yriel Yellow', 'Flash Gitz Yellow',
-    'Caliban Green', 'Warpstone Glow', 'Moot Green',
-    'Macragge Blue', 'Calgar Blue', 'Fenrisian Grey',
-    'Naggaroth Night', 'Xereus Purple', 'Genestealer Purple',
-    "Bugman's Glow", 'Cadian Fleshtone', 'Kislev Flesh'
-  ];
 
   /** @type {import('$lib/paint-data.js').Paint[]} */
   let allPaints = $state.raw([]);
@@ -86,12 +75,6 @@
       allPaints.find((p) => paintKey(p) === key) ?? collection.entries[key] ?? recipes.findPaint(key);
     if (paint) selectPaint(paint);
   }
-
-  /** Without their paints until the list is loaded. */
-  const starters = $derived(STARTERS.map((name) => ({
-    name,
-    paint: allPaints.find((paint) => paint.range === 'Warhammer Colour' && paint.name === name)
-  })));
 
   const suggestions = $derived(selectedPaint ? [] : searchPaints(allPaints, query));
   const showSuggestions = $derived(isFocused && suggestions.length > 0);
@@ -192,22 +175,7 @@
         <p>Try searching for a paint name like "Blood Red" or "Mephiston"</p>
       </div>
     {:else}
-      <div>
-        <h2 class="text-base font-bold tracking-tight">Find the same color in another brand</h2>
-        <p class="mt-0.5 text-[13px] text-muted">Search by name, or pick a Warhammer paint.</p>
-      </div>
-      <div class="grid grid-cols-3 overflow-hidden rounded-box sm:grid-cols-6">
-        {#each starters as { name, paint } (name)}
-          <button
-            class="flex h-14 cursor-pointer items-end bg-base-300 p-2 text-left text-[11px] leading-tight font-medium -outline-offset-4 sm:h-16"
-            style={paint && `background-color: #${paint.hex}; color: ${getContrastColor(paint.hex)};`}
-            disabled={!paint}
-            onclick={() => selectPaint(paint)}
-          >
-            {name}
-          </button>
-        {/each}
-      </div>
+      <p class="empty">Search by paint name to find equivalents across brands</p>
     {/if}
   </div>
 </main>

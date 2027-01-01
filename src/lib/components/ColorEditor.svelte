@@ -2,7 +2,7 @@
   import ColorSwatch from '$lib/components/ColorSwatch.svelte';
   import MoveButtons from '$lib/components/MoveButtons.svelte';
   import PaintPicker from '$lib/components/PaintPicker.svelte';
-  import XIcon from '$lib/components/XIcon.svelte';
+  import Icon from '$lib/components/Icon.svelte';
   import { MAX_AMOUNT } from '$lib/paint.js';
   import { colorHex } from '$lib/recipe-data.js';
 
@@ -63,7 +63,7 @@
         </span>
       {/if}
       <button class="remove" onclick={() => removePaint(paintIndex)} aria-label="Remove {paint.name}" title="Remove">
-        <XIcon size={14} />
+        <Icon name="x" size={14} />
       </button>
     </div>
   {/each}

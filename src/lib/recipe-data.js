@@ -196,6 +196,9 @@ export function recipeList(recipes) {
     .sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
+/** What a recipe is called. The name is optional. @param {RecipeContent} recipe */
+export const recipeName = (recipe) => recipe.name.trim() || 'Untitled recipe';
+
 /** What a step is called. The title is optional. @param {Step} step @param {number} index */
 export const stepName = (step, index) => step.title.trim() || `Step ${index + 1}`;
 

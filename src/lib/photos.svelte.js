@@ -50,6 +50,17 @@ async function run(mode, action) {
 /** The file is not a picture that this browser can open. */
 export class UnreadablePhotoError extends Error {}
 
+/** @param {HTMLCanvasElement} canvas @param {number} quality From 0 to 1. @returns {Promise<Blob>} */
+export function toJpeg(canvas, quality) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(new Error('Could not save the picture'))),
+      'image/jpeg',
+      quality
+    );
+  });
+}
+
 /**
  * Scale a picture down. Drawing it again also leaves out what the camera hid in the file,
  * such as where the picture was taken.
@@ -75,13 +86,7 @@ async function shrink(file) {
   context.imageSmoothingQuality = 'high';
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
   image.close();
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error('Could not save the picture'))),
-      'image/jpeg',
-      QUALITY
-    );
-  });
+  return toJpeg(canvas, QUALITY);
 }
 
 export const photos = {

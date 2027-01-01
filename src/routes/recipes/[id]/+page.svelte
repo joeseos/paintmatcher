@@ -7,12 +7,12 @@
   import SaveButtons from '$lib/components/SaveButtons.svelte';
   import ShareRecipe from '$lib/components/ShareRecipe.svelte';
   import { matchLink, paintKey } from '$lib/paint.js';
-  import { colorHex, paintsIn, stepName } from '$lib/recipe-data.js';
+  import { colorHex, paintsIn, recipeName, stepName } from '$lib/recipe-data.js';
   import { recipes } from '$lib/recipes.svelte.js';
 
   const id = $derived(page.params.id);
   const recipe = $derived(recipes.get(id));
-  const name = $derived(recipe?.name || 'Untitled recipe');
+  const name = $derived(recipe ? recipeName(recipe) : 'Recipe');
   const paints = $derived(recipe ? paintsIn(recipe) : []);
 
   /** The photo shown full size. @type {{ id: string, alt: string } | null} */
@@ -34,7 +34,7 @@
 </script>
 
 <svelte:head>
-  <title>{recipe ? name : 'Recipe'} | Paint Matcher</title>
+  <title>{name} | Paint Matcher</title>
 </svelte:head>
 
 {#snippet gallery(/** @type {string[]} */ ids, /** @type {string} */ label)}

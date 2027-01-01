@@ -8,8 +8,8 @@ import { COFFEE_URL, SITE_URL } from './app.js';
 import { COFFEE_ICON } from './coffee-icon.js';
 import { matchLink } from './paint.js';
 import { writePdf } from './pdf.js';
-import { photos } from './photos.svelte.js';
-import { colorHex, paintsIn, photosIn, stepName } from './recipe-data.js';
+import { photos, toJpeg } from './photos.svelte.js';
+import { colorHex, paintsIn, photosIn, recipeName, stepName } from './recipe-data.js';
 
 /**
  * @typedef {import('./recipe-data.js').Recipe} Recipe
@@ -407,7 +407,7 @@ export async function recipePdf(recipe, author) {
   context.scale(canvas.width / PAGE.width, canvas.height / PAGE.height);
   context.imageSmoothingQuality = 'high';
 
-  const name = recipe.name.trim() || 'Untitled recipe';
+  const name = recipeName(recipe);
   // The fonts are split by alphabet, and the browser only fetches the files that the text needs.
   const text = JSON.stringify(recipe) + author;
   const [loaded, logo] = await Promise.all([
@@ -447,14 +447,7 @@ export async function recipePdf(recipe, author) {
     drawText(context, bareAddress(SITE_URL), STYLES.small, MARGIN, footer);
     drawText(context, `${index + 1} / ${pages.length}`, STYLES.number, MARGIN + WIDTH, footer, 'right');
 
-    /** @type {Blob} */
-    const jpeg = await new Promise((resolve, reject) => {
-      canvas.toBlob(
-        (blob) => (blob ? resolve(blob) : reject(new Error('Could not save the page'))),
-        'image/jpeg',
-        QUALITY
-      );
-    });
+    const jpeg = await toJpeg(canvas, QUALITY);
     drawn.push({ jpeg, pixels: { width: canvas.width, height: canvas.height }, links: paper.links });
   }
   logo.close();

@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { page } from '$app/state';
   import ColorSwatch from '$lib/components/ColorSwatch.svelte';
+  import Icon from '$lib/components/Icon.svelte';
   import PaintCount from '$lib/components/PaintCount.svelte';
   import SaveButtons from '$lib/components/SaveButtons.svelte';
   import StorageWarning from '$lib/components/StorageWarning.svelte';
@@ -57,7 +58,7 @@
   <div class="title">
     <h1>My collection</h1>
     <button class="scan" onclick={() => (scanning = true)}>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5v14M7 5v14M11 5v14M14 5v14M18 5v14M21 5v14"></path></svg>
+      <Icon name="barcode" />
       Scan barcodes
     </button>
   </div>

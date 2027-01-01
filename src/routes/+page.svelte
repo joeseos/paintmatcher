@@ -7,9 +7,9 @@
   import { onMount } from 'svelte';
   import { page } from '$app/state';
   import { BRANDS, brandOf } from '$lib/brands.js';
+  import Icon from '$lib/components/Icon.svelte';
   import PaintResult from '$lib/components/PaintResult.svelte';
   import Switch from '$lib/components/Switch.svelte';
-  import XIcon from '$lib/components/XIcon.svelte';
   import { collection } from '$lib/collection.svelte.js';
   import { buildLabCache, findMatches } from '$lib/color-utils.js';
   import { paintKey } from '$lib/paint.js';
@@ -114,10 +114,7 @@
     <section class="search-section">
       <div class="search-wrapper" onfocusout={handleFocusOut}>
         <div class="search-input-container">
-          <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"></circle>
-            <path d="m21 21-4.3-4.3"></path>
-          </svg>
+          <Icon name="search" size={20} />
           <input
             bind:this={inputRef}
             bind:value={query}
@@ -131,7 +128,7 @@
           />
           {#if query}
             <button class="clear-btn" onclick={clearQuery} aria-label="Clear search">
-              <XIcon size={18} />
+              <Icon name="x" size={18} />
             </button>
           {/if}
         </div>
@@ -177,10 +174,7 @@
     {:else}
       <div class="empty-state">
         <div class="empty-icon" aria-hidden="true">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"></circle>
-            <path d="m21 21-4.3-4.3"></path>
-          </svg>
+          <Icon name="search" size={28} strokeWidth={1.5} />
         </div>
         <p class="empty-primary">Search by paint name to find equivalents across brands</p>
       </div>
@@ -223,7 +217,7 @@
     align-items: center;
   }
 
-  .search-icon {
+  .search-input-container > :global(svg) {
     position: absolute;
     left: 16px;
     color: var(--fg-muted);

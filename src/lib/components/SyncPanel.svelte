@@ -4,8 +4,6 @@
   import { loadGoogle, providers } from '$lib/cloud-access.js';
   import { cloud, PROVIDER_NAMES } from '$lib/sync.svelte.js';
 
-  const name = $derived(cloud.provider ? PROVIDER_NAMES[cloud.provider] : '');
-
   onMount(() => {
     // Connecting tries again if this fails.
     if (providers.includes('google')) loadGoogle().catch(() => {});
@@ -18,17 +16,17 @@
   <div class="row">
     <p role="status">
       {#if cloud.status === 'syncing'}
-        Syncing with {name}…
+        Syncing with {cloud.providerName}…
       {:else if cloud.status === 'signed-out' && cloud.provider === 'google'}
         Google Drive gives access for an hour at a time. Everything is saved on this device until you sync again.
       {:else if cloud.status === 'signed-out'}
-        {name} needs you to sign in again. Everything is still saved on this device.
+        {cloud.providerName} needs you to sign in again. Everything is still saved on this device.
       {:else if cloud.status === 'error'}
-        Could not sync with {name}. Everything is still saved on this device.
+        Could not sync with {cloud.providerName}. Everything is still saved on this device.
       {:else if cloud.status === 'synced'}
-        Saved to your {name}.
+        Saved to your {cloud.providerName}.
       {:else}
-        Connected to {name}.
+        Connected to {cloud.providerName}.
       {/if}
     </p>
     <div class="actions">

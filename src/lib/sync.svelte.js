@@ -175,6 +175,10 @@ export const cloud = {
   get provider() {
     return state.provider;
   },
+  /** What the provider is called, or empty when none is connected. */
+  get providerName() {
+    return state.provider ? PROVIDER_NAMES[state.provider] : '';
+  },
   get status() {
     return state.status;
   },

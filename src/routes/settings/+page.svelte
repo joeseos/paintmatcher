@@ -1,6 +1,7 @@
 <script>
   import { COFFEE_URL, isApp } from '$lib/app.js';
   import { BRANDS } from '$lib/brands.js';
+  import Icon from '$lib/components/Icon.svelte';
   import InstallHint from '$lib/components/InstallHint.svelte';
   import Switch from '$lib/components/Switch.svelte';
   import SyncPanel from '$lib/components/SyncPanel.svelte';
@@ -36,7 +37,7 @@
         {#each BRANDS as brand (brand)}
           {@const shown = !settings.hiddenBrands.includes(brand)}
           <button class="brand" aria-pressed={shown} onclick={() => toggle(brand)}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={shown ? 'M20 6 9 17l-5-5' : 'M12 5v14M5 12h14'}></path></svg>
+            <Icon name={shown ? 'check' : 'plus'} size={14} strokeWidth={2.5} />
             {brand}
           </button>
         {/each}
@@ -179,7 +180,7 @@
     border-color: var(--fg-muted);
     color: var(--fg);
   }
-  .brand[aria-pressed='true'] svg {
+  .brand[aria-pressed='true'] :global(svg) {
     color: var(--good);
   }
 

@@ -5,7 +5,7 @@
   import PaintPicker from '$lib/components/PaintPicker.svelte';
   import PhotoPicker from '$lib/components/PhotoPicker.svelte';
   import StorageWarning from '$lib/components/StorageWarning.svelte';
-  import XIcon from '$lib/components/XIcon.svelte';
+  import Icon from '$lib/components/Icon.svelte';
   import {
     cleanContent, emptyRecipe, emptyStep, isBlank, isBlankStep, stepName
   } from '$lib/recipe-data.js';
@@ -159,7 +159,7 @@
             onmove={(change) => move(draft.steps, index, change)}
           />
           <button class="remove" onclick={() => removeStep(index)} aria-label="Remove {name}" title="Remove">
-            <XIcon />
+            <Icon name="x" />
           </button>
         </div>
         <input id="title-{step.id}" type="text" bind:value={step.title} placeholder="Step {index + 1}" maxlength="200" />

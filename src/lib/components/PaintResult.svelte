@@ -1,5 +1,6 @@
 <script>
   import ColorSwatch from '$lib/components/ColorSwatch.svelte';
+  import Icon from '$lib/components/Icon.svelte';
   import SaveButtons from '$lib/components/SaveButtons.svelte';
   import { MAX_MATCH_DELTA_E, getContrastColor, kindLabel } from '$lib/color-utils.js';
   import { paintKey } from '$lib/paint.js';
@@ -39,10 +40,10 @@
     <div class="header-actions">
       <button class="copy-btn" onclick={copyHex} style="color: {textColor};" aria-label="Copy hex code #{paint.hex}">
         {#if copiedHex}
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <Icon name="check" size={14} strokeWidth={2.5} />
           <span>Copied</span>
         {:else}
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
+          <Icon name="copy" size={14} />
           <span>#{paint.hex}</span>
         {/if}
       </button>
